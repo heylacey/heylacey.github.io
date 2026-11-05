@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ark: Genesis Premier A-Z</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;500&display=swap');
+
+        :root { 
+            --gold: #f1e5ac; 
+            --wood: #2a1b0a; 
+            --paper: rgba(210, 180, 140, 0.9); 
+            --accent: #8b4513;
+            --red: #600000;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background: #000; font-family: 'Quicksand', sans-serif;
+            color: var(--gold);
+        }
+
+        /* --- GLOBAL OVERLAYS --- */
+        .overlay {
+            position: fixed; inset: 0; z-index: 20;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: rgba(0, 0, 0, 0.6); transition: opacity 0.8s ease; text-align: center;
+        }
+        .hidden { display: none !important; opacity: 0; }
+
+        /* --- VIDEO LAYERS --- */
+        #bg-video-container { position: fixed; inset: 0; z-index: 1; }
+        #main-video { width: 100%; height: 100%; object-fit: cover; transition: opacity 1s; }
+
+        /* --- UI COMPONENTS --- */
+        button {
+            margin-top: 20px; padding: 15px 40px; font-size: 1rem; text-transform: uppercase;
+            background: var(--wood); color: var(--gold); border: 1px solid var(--gold);
+            cursor: pointer; transition: 0.3s; letter-spacing: 3px; font-family: 'Cinzel', serif;
+        }
+        button:hover { background: var(--gold); color: var(--wood); transform: scale(1.05); box-shadow: 0 0 30px var(--gold); }
+
+        .form-card {
+            background: url('https://www.transparenttextures.com/patterns/paper-fibers.png'), #d2b48c;
+            color: #3d2b1f; padding: 50px; border-radius: 2px;
+            border: 8px double var(--accent); max-width: 450px; box-shadow: 0 0 100px #000;
+        }
+        .form-card.sign-card { max-width: 560px; padding: 44px 48px; }
+        .sign-message {
+            font-family: 'Cinzel', serif; font-size: 1.2rem; line-height: 1.85;
+            color: #3d2b1f; margin: 0 0 28px; text-align: center;
+        }
+        input.text-input {
+            width: 80%; padding: 12px; margin: 15px 0; background: rgba(255,255,255,0.2);
+            border: 1px solid var(--accent); font-size: 1.2rem; text-align: center; color: var(--wood);
+        }
+
+        /* --- ALPHABET CLOUD --- */
+        #cloud-container {
+            position: absolute; inset: 0; z-index: 25;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: radial-gradient(circle, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.95) 100%);
+        }
+        #alphabet-cloud { position: absolute; inset: 0; overflow: hidden; }
+
+        .floating-letter {
+            position: absolute; font-family: 'Cinzel', serif; font-weight: 700;
+            color: rgba(241, 229, 172, 0.1); cursor: default; user-select: none;
+            transition: all 0.5s ease; font-size: 2.2rem;
+        }
+
+        .active-letter {
+            color: var(--gold); cursor: pointer; font-size: 4.5rem;
+            text-shadow: 0 0 20px rgba(241, 229, 172, 0.4);
+        }
+        .active-letter:hover {
+            color: #fff; transform: scale(1.3); text-shadow: 0 0 50px var(--gold);
+            z-index: 100;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(50px, -70px) rotate(4deg); }
+            66% { transform: translate(-40px, 40px) rotate(-4deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* --- REVEAL DASHBOARD --- */
+        #animal-stage { position: fixed; inset: 0; z-index: 100; background: #000; }
+        #animal-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+        #curtain-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; pointer-events: none; }
+        
+        #ui-panel {
+            position: absolute; left: 40px; top: 40px; width: 350px; z-index: 10;
+            background: url('https://www.transparenttextures.com/patterns/paper-fibers.png'), var(--paper);
+            border: 8px double var(--accent); padding: 35px;
+            color: var(--wood); transform: translateX(-150%); transition: 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+        }
+        #ui-panel.visible { transform: translateX(0); }
+
+        .care-btn {
+            display: flex; align-items: center; padding: 12px; margin-top: 15px;
+            background: rgba(42, 27, 10, 0.05); border: 1px solid var(--accent);
+            cursor: pointer; transition: 0.3s; border-radius: 4px; text-align: left;
+        }
+        .care-btn:hover { background: rgba(255,255,255,0.4); }
+        .care-btn.active { background: var(--gold); border-style: solid; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .care-btn img { width: 45px; height: 45px; margin-right: 15px; border-radius: 50%; border: 1px solid var(--accent); background: #fff; }
+
+        #scrubber-box {
+            position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%);
+            width: 500px; z-index: 110; display: flex; align-items: center; gap: 20px;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(15px);
+            padding: 15px 30px; border-radius: 100px; border: 1px solid rgba(241, 229, 172, 0.3);
+        }
+        .slider-label { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 2px; color: var(--gold); opacity: 0.5; }
+
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; cursor: pointer; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 2px; background: rgba(241, 229, 172, 0.2); }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 40px; width: 12px; border-radius: 2px;
+            background: var(--gold); cursor: pointer; margin-top: -19px;
+            box-shadow: 0 0 20px var(--gold); border: 1px solid var(--wood);
+        }
+
+        .animal-back-btn {
+            position: absolute; top: 20px; right: 20px; z-index: 120;
+            margin-top: 0; padding: 10px 22px; font-size: 0.7rem; letter-spacing: 2px;
+        }
+
+        .holy-milk-btn {
+            position: fixed; left: 20px; bottom: 24px; z-index: 130;
+            margin: 0; padding: 0; border: none; background: none; cursor: pointer;
+            width: 88px; height: auto; line-height: 0;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.75)) drop-shadow(0 0 20px rgba(241, 229, 172, 0.35));
+            transition: transform 0.25s ease;
+        }
+        .holy-milk-btn:hover { transform: scale(1.08); }
+        .holy-milk-btn img { width: 100%; height: auto; display: block; pointer-events: none; }
+
+        #holy-milk-overlay {
+            position: fixed; inset: 0; z-index: 200;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 20px; background: rgba(0, 0, 0, 0.88); padding: 24px;
+        }
+        #holy-milk-video {
+            max-width: min(960px, 96vw); max-height: 78vh; width: 100%;
+            border: 2px solid rgba(241, 229, 172, 0.4); box-shadow: 0 0 60px rgba(0,0,0,0.8);
+        }
+        .holy-milk-dismiss {
+            margin-top: 0; padding: 10px 28px; font-size: 0.65rem; letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-video-container">
+        <video id="main-video" autoplay loop muted playsinline>
+            <source src="https://video.wixstatic.com/video/0caac7_2117beb079aa46269ca4879fc9fa928d/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- ENTRANCE -->
+    <div id="screen-landing" class="overlay">
+        <h1 style="font-family: 'Cinzel', serif; font-size: 4.5rem; margin: 0;">Genesis</h1>
+        <p style="letter-spacing: 15px; margin-bottom: 40px; opacity: 0.8;">PREMIER EXPERIENCE</p>
+        <button onclick="startExperience()">Board the Ark</button>
+    </div>
+
+    <!-- FORM -->
+    <div id="screen-form" class="overlay hidden">
+        <div class="form-card sign-card">
+            <p class="sign-message">are you ready to embark on a level of cuteness never before seen? Don't forget to pick up your Holy Milk on the way!</p>
+            <button onclick="submitManifest()">I'm ready</button>
+        </div>
+    </div>
+
+    <!-- ALPHABET CLOUD -->
+    <div id="cloud-container" class="overlay hidden">
+        <div style="z-index: 30; pointer-events: none; margin-top: -15vh;">
+            <p style="letter-spacing: 10px; color: var(--accent); font-weight: bold; margin: 0;">GENESIS MANIFEST</p>
+            <h1 style="font-family: 'Cinzel', serif; font-size: 3.5rem; margin: 0;">The Nursery</h1>
+            <p style="opacity: 0.5; font-size: 0.8rem; letter-spacing: 3px; margin-top: 10px;">SELECTION REQUIRED FOR SECTOR ACCESS</p>
+        </div>
+        <div id="alphabet-cloud"></div>
+    </div>
+
+    <!-- ANIMAL DASHBOARD -->
+    <div id="animal-stage" class="hidden">
+        <button type="button" class="animal-back-btn" onclick="backToNursery()">Back</button>
+        <video id="animal-vid" loop playsinline></video>
+        <canvas id="curtain-canvas"></canvas>
+        <video id="curtain-source" style="display:none" preload="auto" muted playsinline crossorigin="anonymous">
+            <source src="https://video.wixstatic.com/video/0caac7_f1943538306449afa08bf8f8f950c781/1080p/mp4/file.mp4" type="video/mp4">
+        </video>
+
+        <div id="ui-panel">
+            <div id="sector-info" style="font-family: 'Cinzel'; font-size: 0.75rem; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin-bottom: 20px;">ARK REGISTRY // SECTOR ACCESS</div>
+            <h1 id="animal-title" style="font-family: 'Cinzel', serif; font-size: 3rem; margin: 0; line-height: 1;">Animal</h1>
+            
+            <div id="btn-soother" class="care-btn" onclick="setBehavior('soother')">
+                <img src="https://static.wixstatic.com/media/0caac7_e303d1f76aba430ca490974872822145~mv2.png">
+                <div><b style="font-family: 'Cinzel';">Administer Soother</b><br><small>Stabilize Hatchling</small></div>
+            </div>
+
+            <div id="btn-ball" class="care-btn" onclick="setBehavior('ball')">
+                <img src="https://static.wixstatic.com/media/0caac7_42afb1255adc4dadb1c87d11f3654b5b~mv2.png">
+                <div><b style="font-family: 'Cinzel';">Deploy Enrichment</b><br><small>Initiate Play Cycle</small></div>
+            </div>
+
+            <div style="margin-top: 30px; font-size: 0.75rem; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 15px; opacity: 0.8;">
+                <b>Containment Status:</b> <span id="vitals" style="color: var(--red); font-weight: bold;">RESTLESS</span>
+            </div>
+        </div>
+
+        <div id="scrubber-box">
+            <span class="slider-label">SEALED</span>
+            <input type="range" id="reveal-slider" min="0" max="100" value="0">
+            <span class="slider-label">UNSEALED</span>
+        </div>
+    </div>
+
+    <button type="button" id="holy-milk-btn" class="holy-milk-btn hidden" aria-label="Holy Milk" onclick="playHolyMilkVideo()">
+        <img src="https://static.wixstatic.com/media/0caac7_5f1cc7a2d5214fe19597b8f94be46033~mv2.png" alt="Holy Milk">
+    </button>
+    <div id="holy-milk-overlay" class="hidden">
+        <video id="holy-milk-video" playsinline controls></video>
+        <button type="button" class="holy-milk-dismiss" onclick="closeHolyMilkOverlay()">Close</button>
+    </div>
+
+    <script>
+        const mainVid = document.getElementById('main-video');
+        const animalVid = document.getElementById('animal-vid');
+        const landing = document.getElementById('screen-landing');
+        const formScreen = document.getElementById('screen-form');
+        const nursery = document.getElementById('cloud-container');
+        const stage = document.getElementById('animal-stage');
+        const uiPanel = document.getElementById('ui-panel');
+        const slider = document.getElementById('reveal-slider');
+        const curtainVid = document.getElementById('curtain-source');
+        const canvas = document.getElementById('curtain-canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const cloud = document.getElementById('alphabet-cloud');
+
+        const conciergeVid = "https://video.wixstatic.com/video/0caac7_8862eb4171024b1682854c404c81213d/720p/mp4/file.mp4";
+
+        const holyMilkVideos = [
+            "https://video.wixstatic.com/video/0caac7_7673575ac98a4507b54598cc198b623f/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_7a6f23582a5d42fe820fe00cce436436/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_b5844e68f267446ab4a3e2b8386f66ad/720p/mp4/file.mp4"
+        ];
+
+        const holyMilkBtn = document.getElementById('holy-milk-btn');
+        const holyMilkOverlay = document.getElementById('holy-milk-overlay');
+        const holyMilkVideo = document.getElementById('holy-milk-video');
+        let animalOpenCount = 0;
+        let animalWasPlayingBeforeMilk = false;
+
+        function playHolyMilkVideo() {
+            const url = holyMilkVideos[Math.floor(Math.random() * holyMilkVideos.length)];
+            animalWasPlayingBeforeMilk = !stage.classList.contains('hidden') && !animalVid.paused;
+            if (!stage.classList.contains('hidden')) animalVid.pause();
+            holyMilkVideo.src = url;
+            holyMilkVideo.muted = false;
+            holyMilkOverlay.classList.remove('hidden');
+            holyMilkVideo.play().catch(function () {});
+        }
+
+        function closeHolyMilkOverlay() {
+            holyMilkOverlay.classList.add('hidden');
+            holyMilkVideo.pause();
+            holyMilkVideo.removeAttribute('src');
+            holyMilkVideo.load();
+            holyMilkBtn.classList.add('hidden');
+            if (animalWasPlayingBeforeMilk && !stage.classList.contains('hidden')) {
+                animalVid.play().catch(function () {});
+            }
+            animalWasPlayingBeforeMilk = false;
+        }
+
+        holyMilkVideo.addEventListener('ended', closeHolyMilkOverlay);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !holyMilkOverlay.classList.contains('hidden')) closeHolyMilkOverlay();
+        });
+
+        const registry = {
+            'A': { name: "Archibald", sector: "01", neutral: "https://video.wixstatic.com/video/0caac7_b73bf8fff57d456cab9ef09d6f2c1137/720p/mp4/file.mp4", soother: "https://video.wixstatic.com/video/0caac7_4f9d7edc6cd545198ee15c65ff1e1644/720p/mp4/file.mp4", ball: "https://video.wixstatic.com/video/0caac7_a3963e111f65431bbd4d8950adfb260a/720p/mp4/file.mp4" },
+            'B': { name: "Beatrice", sector: "02", neutral: "https://video.wixstatic.com/video/0caac7_34fe688e3f004586b3548edc3cbe1be5/720p/mp4/file.mp4", soother: "https://video.wixstatic.com/video/0caac7_7b99a1ac3e9141d5b7563e6bc5c18896/720p/mp4/file.mp4", ball: "https://video.wixstatic.com/video/0caac7_8ca5298ef1474f15871bd56017541125/720p/mp4/file.mp4" },
+            'C': { name: "Callum", sector: "03", neutral: "https://video.wixstatic.com/video/0caac7_aa21dda1fcab4501bfc50ee761b97e65/720p/mp4/file.mp4", soother: "https://video.wixstatic.com/video/0caac7_236f091c43c642dc8913984f4e0201b8/720p/mp4/file.mp4", ball: "https://video.wixstatic.com/video/0caac7_8dde76f33af94fc58dc1eed6df68bca0/720p/mp4/file.mp4" },
+            'D': { name: "Daphne", sector: "04", neutral: "https://video.wixstatic.com/video/0caac7_facf79217da5411dbf45968cda604d26/720p/mp4/file.mp4", soother: "https://video.wixstatic.com/video/0caac7_a7f9a2f1ba3d417ea22bcfff8fcd519f/720p/mp4/file.mp4", ball: "https://video.wixstatic.com/video/0caac7_ab97d74b5dae438899e0f8b02407cdb7/720p/mp4/file.mp4" },
+            'E': { name: "Elodie", sector: "05", neutral: "https://video.wixstatic.com/video/0caac7_d3a5f825a09b4afba1e805cd83aba9c4/720p/mp4/file.mp4", soother: "https://video.wixstatic.com/video/0caac7_bd14a173eb684a49bae44b4fc0c798da/720p/mp4/file.mp4", ball: "https://video.wixstatic.com/video/0caac7_65cbbf994ff343eebf2a3be89801d926/720p/mp4/file.mp4" },
+            'F': { name: "Finn", sector: "06", neutral: "https://video.wixstatic.com/video/0caac7_955678a2569a4678aa2b07467dd8f39b/720p/mp4/file.mp4", soother: "https://video.wixstatic.com/video/0caac7_f0a7c7417eb448f79c6c60a5c55ac4c9/720p/mp4/file.mp4", ball: "https://video.wixstatic.com/video/0caac7_65cbbf994ff343eebf2a3be89801d926/720p/mp4/file.mp4" },
+            'G': { name: "Barnaby", sector: "07", neutral: "https://video.wixstatic.com/video/0caac7_95fdeeca886641b5834c18497fb45bbb/720p/mp4/file.mp4", soother: "https://video.wixstatic.com/video/0caac7_c6163c0c2f16490db7c1ef756d8a9ab2/720p/mp4/file.mp4", ball: null },
+            'H': { name: "Hazel", sector: "08", neutral: "https://video.wixstatic.com/video/0caac7_4850bf16edd74e0caeed81b168d8ad2e/720p/mp4/file.mp4", soother: "https://video.wixstatic.com/video/0caac7_b19c4278d75c4f108452eba0bb7ddab6/720p/mp4/file.mp4", ball: "https://video.wixstatic.com/video/0caac7_6c2131fefdb6451bbebd996ca9dc9067/720p/mp4/file.mp4" }
+        };
+
+        function startExperience() {
+            landing.classList.add('hidden');
+            mainVid.style.opacity = 0;
+            setTimeout(() => {
+                mainVid.src = conciergeVid;
+                mainVid.loop = false; mainVid.muted = false; mainVid.play();
+                mainVid.style.opacity = 1;
+            }, 1000);
+        }
+
+        mainVid.onended = () => { if (mainVid.src.includes("8862eb41")) formScreen.classList.remove('hidden'); };
+
+        function submitManifest() {
+            formScreen.classList.add('hidden');
+            initCloud();
+            nursery.classList.remove('hidden');
+            mainVid.style.opacity = 0.2;
+            mainVid.loop = true;
+        }
+
+        function initCloud() {
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+            cloud.innerHTML = '';
+            letters.forEach(letter => {
+                const el = document.createElement('div');
+                el.className = 'floating-letter';
+                el.innerText = letter;
+                if (registry[letter]) {
+                    el.classList.add('active-letter');
+                    el.onclick = () => openAnimal(letter);
+                }
+                el.style.left = Math.random() * 80 + 10 + "%";
+                el.style.top = Math.random() * 60 + 20 + "%";
+                el.style.animation = `drift ${12 + Math.random() * 10}s infinite ease-in-out`;
+                el.style.animationDelay = `-${Math.random() * 10}s`;
+                cloud.appendChild(el);
+            });
+        }
+
+        let activeKey = null;
+        let currentBehavior = 'neutral';
+        let mainMutedBeforeAnimal = true;
+
+        function backToNursery() {
+            stage.classList.add('hidden');
+            uiPanel.classList.remove('visible');
+            animalVid.pause();
+            mainVid.muted = mainMutedBeforeAnimal;
+        }
+
+        function syncCurtainFromSlider() {
+            const v = Number(slider.value);
+            curtainVid.currentTime = 0.5 + (v / 100) * 6;
+            if (v > 35) uiPanel.classList.add('visible');
+            else uiPanel.classList.remove('visible');
+        }
+
+        function openAnimal(letter) {
+            animalOpenCount++;
+            if (animalOpenCount % 4 === 0) holyMilkBtn.classList.remove('hidden');
+
+            activeKey = letter;
+            const data = registry[letter];
+            currentBehavior = 'neutral';
+            document.getElementById('animal-title').innerText = data.name;
+            document.getElementById('sector-info').innerText = `ARK REGISTRY // SEC ${data.sector}`;
+            document.getElementById('btn-ball').style.display = data.ball ? 'flex' : 'none';
+            document.getElementById('btn-soother').classList.remove('active');
+            document.getElementById('btn-ball').classList.remove('active');
+            document.getElementById('vitals').innerText = "RESTLESS";
+
+            mainMutedBeforeAnimal = mainVid.muted;
+            mainVid.muted = true;
+
+            animalVid.muted = false;
+            animalVid.src = data.neutral;
+            stage.classList.remove('hidden');
+            slider.value = 0;
+            syncCurtainFromSlider();
+            initCanvas();
+            animalVid.play().catch(function () {});
+            requestAnimationFrame(drawFrame);
+        }
+
+        function setBehavior(type) {
+            const data = registry[activeKey];
+            const time = animalVid.currentTime;
+            currentBehavior = (currentBehavior === type) ? 'neutral' : type;
+            animalVid.muted = false;
+            animalVid.src = data[currentBehavior];
+            animalVid.currentTime = time;
+            animalVid.play().catch(function () {});
+            document.getElementById('btn-soother').classList.toggle('active', currentBehavior === 'soother');
+            document.getElementById('btn-ball').classList.toggle('active', currentBehavior === 'ball');
+            document.getElementById('vitals').innerText = currentBehavior === 'neutral' ? "RESTLESS" : currentBehavior.toUpperCase();
+        }
+
+        function initCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', initCanvas);
+
+        slider.addEventListener('input', syncCurtainFromSlider);
+
+        function drawFrame() {
+            if (stage.classList.contains('hidden')) return;
+            ctx.drawImage(curtainVid, 0, 0, canvas.width, canvas.height);
+            let f = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < f.data.length; i += 4) {
+                if (f.data[i+1] > 55 && (f.data[i+1] - f.data[i] > 18) && (f.data[i+1] - f.data[i+2] > 18)) f.data[i+3] = 0;
+            }
+            ctx.putImageData(f, 0, 0);
+            requestAnimationFrame(drawFrame);
+        }
+    </script>
+</body>
+</html>

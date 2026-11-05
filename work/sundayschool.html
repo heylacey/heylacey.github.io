@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NUTSHELL OS | The 52-Week Bible Journey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #000000;
+            --sidebar-bg: #ffde59;
+            --accent-blue: #5ce1e6;
+            --accent-pink: #ff66c4;
+            --accent-green: #7ed957;
+            --accent-purple: #a29bfe;
+            --accent-orange: #ff914d;
+            --border: 4px solid #1a1a1a;
+            --shadow: 8px 8px 0px #000;
+            --soft-shadow: 6px 6px 0px #000;
+        }
+
+        * { box-sizing: border-box; }
+
+        button, .week-btn, .tab-btn, .play-btn, .freq-btn, .intel-btn, .radio-btn, .radio-option-btn, .fullscreen-close {
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            height: 100vh;
+            color: #111;
+        }
+
+        /* LANDING PAGE */
+        #landing-page {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle, #1a1a1a 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; text-align: center; padding: 24px;
+        }
+
+        .origins-title {
+            font-size: clamp(4rem, 10vw, 8rem);
+            font-weight: 900;
+            color: var(--sidebar-bg);
+            text-transform: uppercase;
+            text-shadow: 10px 10px 0px var(--accent-pink);
+            margin: 0;
+            line-height: 0.95;
+        }
+
+        .enter-btn {
+            margin-top: 30px; background: var(--accent-blue); color: #000;
+            padding: 20px 50px; font-size: 1.5rem; font-weight: 900;
+            border: var(--border); box-shadow: var(--shadow); cursor: pointer; text-transform: uppercase;
+        }
+
+        .enter-btn:hover,
+        .radio-btn:hover,
+        .intel-btn:hover,
+        .freq-btn:hover,
+        .play-btn:hover,
+        .tab-btn:hover,
+        .week-btn:hover,
+        .radio-option-btn:hover,
+        .fullscreen-close:hover {
+            transform: translate(-2px, -2px);
+        }
+
+        /* SIDEBAR */
+        #sidebar {
+            width: 350px; background: var(--sidebar-bg); border-right: var(--border);
+            display: flex; flex-direction: column; height: 100vh; z-index: 10; flex-shrink: 0;
+        }
+
+        .logo-box {
+            padding: 30px 20px; font-weight: 900; font-size: 2rem;
+            text-align: center; border-bottom: var(--border); background: #fff;
+        }
+
+        #week-list { flex-grow: 1; overflow-y: auto; padding: 20px; scrollbar-width: thin; }
+
+        .week-btn {
+            width: 100%; padding: 15px; background: #fff; border: var(--border);
+            font-weight: 900; margin-bottom: 12px; cursor: pointer; text-align: left;
+            box-shadow: 4px 4px 0px #000; display: flex; align-items: center; gap: 10px;
+        }
+
+        .week-btn.active {
+            background: var(--accent-pink);
+            color: #fff;
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px #000;
+        }
+
+        .season-label {
+            font-size: 0.7rem; font-weight: 900; opacity: 0.7;
+            text-transform: uppercase; margin: 20px 0 10px 0;
+        }
+
+        .radio-box {
+            padding: 20px;
+            border-top: var(--border);
+            background: #fff3b5;
+        }
+
+        .radio-btn {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--accent-orange);
+            border: var(--border);
+            box-shadow: 4px 4px 0px #000;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            color: #111;
+        }
+
+        /* MAIN CONTENT AREA */
+        #main-stage {
+            flex-grow: 1; padding: 40px; display: flex; align-items: center; justify-content: center;
+            background: #e0e0e0; position: relative; min-width: 0;
+        }
+
+        .player-container {
+            width: 100%; max-width: 1100px; height: 86vh; background: #fff;
+            border: var(--border); box-shadow: 15px 15px 0px #000;
+            display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+
+        /* VIDEO LAYER */
+        #video-layer {
+            position: absolute; inset: 0; z-index: 0; opacity: 0;
+            pointer-events: none; transition: opacity 0.5s;
+        }
+
+        #video-layer.active { opacity: 1; }
+
+        .bg-vid { width: 100%; height: 100%; object-fit: cover; }
+
+        .video-overlay {
+            position: absolute; inset: 0;
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(1px);
+        }
+
+        /* RADIO CHOOSER */
+        #radio-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.72);
+            z-index: 1200;
+            padding: 24px;
+        }
+
+        #radio-modal.open {
+            display: flex;
+        }
+
+        .radio-modal-card {
+            width: min(560px, 100%);
+            background: #fff;
+            border: var(--border);
+            box-shadow: 18px 18px 0px #000;
+            padding: 28px;
+        }
+
+        .radio-option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .radio-option-btn {
+            background: var(--accent-blue);
+            border: var(--border);
+            box-shadow: 6px 6px 0px #000;
+            padding: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .radio-cancel-btn {
+            margin-top: 18px;
+            width: 100%;
+            background: #fff;
+            border: var(--border);
+            box-shadow: 6px 6px 0px #000;
+            padding: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        /* FULLSCREEN RADIO VIDEO */
+        #radio-video-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 1300;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #radio-video-overlay.active {
+            display: flex;
+        }
+
+        #radio-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .radio-video-shade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.38), rgba(0,0,0,0.08));
+            pointer-events: none;
+        }
+
+        .fullscreen-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 2;
+            background: #ff4d4d;
+            color: #fff;
+            border: 3px solid #000;
+            box-shadow: 6px 6px 0px #000;
+            padding: 12px 16px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .radio-now-playing {
+            position: absolute;
+            left: 20px;
+            bottom: 20px;
+            z-index: 2;
+            background: rgba(255,255,255,0.94);
+            color: #111;
+            border: var(--border);
+            box-shadow: 8px 8px 0px #000;
+            padding: 16px 18px;
+            max-width: 340px;
+        }
+
+        /* TABS */
+        .player-tabs { display: flex; border-bottom: var(--border); z-index: 5; background: #fff; }
+
+        .tab-btn {
+            flex: 1; padding: 18px; border: none; border-right: var(--border);
+            font-weight: 900; cursor: pointer; text-transform: uppercase; background: #fff;
+        }
+
+        .tab-btn:last-child { border-right: none; }
+
+        .tab-btn.active { background: var(--accent-blue); }
+
+        .player-body { padding: 35px; flex-grow: 1; z-index: 2; overflow-y: auto; position: relative; }
+
+        /* WORD TAB HERO COMPONENTS */
+        .word-layout { display: flex; flex-direction: column; gap: 25px; }
+
+        .verse-hero {
+            background: #fff; border: var(--border); padding: 40px;
+            box-shadow: 10px 10px 0px var(--accent-blue); text-align: center;
+            position: relative; margin-bottom: 5px;
+        }
+
+        .verse-hero .handwriting { margin: 0; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1; }
+
+        .word-grid-main { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 25px; }
+
+        .utility-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            border-top: var(--border); border-bottom: var(--border);
+            padding: 12px 0; margin: 5px 0; gap: 20px; flex-wrap: wrap;
+        }
+
+        .breakdown-column {
+            background: #f9f9f9; border: var(--border); padding: 25px; box-shadow: var(--soft-shadow);
+        }
+
+        /* JAM TAB COMPONENTS */
+        .jam-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+
+        .audio-player-box {
+            background: #111; color: #fff; padding: 30px; border: var(--border);
+            box-shadow: 10px 10px 0px var(--accent-purple);
+            display: flex; flex-direction: column; align-items: center; gap: 20px;
+        }
+
+        .play-btn {
+            width: 80px; height: 80px; border-radius: 50%; border: 4px solid #fff;
+            background: var(--accent-purple); color: #fff; font-size: 2rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .jam-lyrics {
+            background: #111; color: var(--accent-green); padding: 25px; font-family: monospace;
+            border: var(--border); box-shadow: var(--soft-shadow); white-space: pre-line;
+            line-height: 1.8; position: relative; overflow: hidden;
+        }
+
+        .jam-mood {
+            font-size: 0.75rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            margin-bottom: 14px;
+            letter-spacing: 0.06em;
+        }
+
+        .visualizer { display: flex; align-items: flex-end; gap: 3px; height: 30px; }
+
+        .vis-bar {
+            width: 4px; background: var(--accent-green); height: 20%;
+            transition: height 0.1s ease;
+        }
+
+        .freq-btn {
+            border: 2px solid #000; background: #fff; padding: 10px;
+            font-weight: 900; cursor: pointer; font-size: 0.8rem; flex: 1;
+        }
+
+        .freq-btn.selected { background: var(--accent-pink); color: #fff; }
+
+        /* SHARED UI */
+        .eyebrow {
+            display: inline-block; background: var(--sidebar-bg); border: 2px solid #000;
+            padding: 4px 10px; font-size: 0.75rem; font-weight: 900;
+            text-transform: uppercase; margin-bottom: 10px;
+        }
+
+        .lesson-title {
+            text-transform: uppercase; border-bottom: 5px solid var(--sidebar-bg);
+            display: inline-block; margin: 0; font-size: clamp(1.8rem, 4vw, 3rem);
+        }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.95); padding: 24px; border: var(--border);
+            box-shadow: 6px 6px 0px var(--accent-green); margin-bottom: 20px;
+        }
+
+        .content-card.pink { box-shadow: 6px 6px 0px var(--accent-pink); }
+        .content-card.blue { box-shadow: 6px 6px 0px var(--accent-blue); }
+        .content-card.orange { box-shadow: 6px 6px 0px var(--accent-orange); }
+
+        .section-title {
+            margin: 0 0 12px 0; font-size: 1rem; text-transform: uppercase;
+            letter-spacing: 0.05em; font-weight: 900;
+        }
+
+        .body-copy { font-size: 1rem; line-height: 1.7; }
+
+        .handwriting {
+            font-family: 'Caveat', cursive; font-size: clamp(2.5rem, 5vw, 4rem);
+            line-height: 1.05; margin: 18px 0 8px;
+        }
+
+        .break-card {
+            background: #fff; border: 2px solid #000; padding: 15px;
+            margin-bottom: 15px; box-shadow: 4px 4px 0px #000;
+        }
+
+        .break-card strong {
+            color: var(--accent-pink); font-size: 0.8rem; display: block;
+            margin-bottom: 5px; text-transform: uppercase;
+        }
+
+        .split-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+
+        .checklist { display: grid; gap: 12px; margin-top: 14px; }
+
+        .check-item {
+            background: #fff; border: 3px solid #000; padding: 14px;
+            font-weight: 700; box-shadow: 4px 4px 0px #000;
+        }
+
+        /* INTEL MODAL */
+        #intel-modal {
+            position: absolute; top: 56%; left: 62%;
+            transform: translate(-50%, -50%) scale(0.92);
+            width: 80%; max-width: 680px; background: #fff; border: var(--border);
+            box-shadow: 20px 20px 0px #000; z-index: 100; padding: 34px;
+            display: none; opacity: 0;
+        }
+
+        #intel-modal.open {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .intel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .intel-close {
+            cursor: pointer; background: #ff4d4d; color: white;
+            border: 2px solid #000; padding: 5px 10px; font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .intel-pill {
+            display: inline-block; background: var(--sidebar-bg); padding: 5px 15px;
+            font-weight: 900; font-size: 0.8rem; border: 2px solid #000;
+            text-transform: uppercase; margin-bottom: 10px;
+        }
+
+        .intel-btn {
+            background: var(--accent-green); border: var(--border); padding: 10px 18px;
+            font-weight: 900; cursor: pointer; box-shadow: 4px 4px 0px #000; text-transform: uppercase;
+        }
+
+        textarea {
+            font-family: 'Outfit', sans-serif;
+            resize: vertical;
+        }
+
+        @media (max-width: 1000px) {
+            .word-grid-main, .split-grid, .jam-layout, .radio-option-grid { grid-template-columns: 1fr; }
+            #intel-modal { left: 50%; top: 50%; width: 92%; }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                flex-direction: column;
+                overflow: auto;
+                height: auto;
+            }
+
+            #sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: var(--border);
+            }
+
+            #main-stage {
+                padding: 20px;
+            }
+
+            .player-container {
+                height: auto;
+                min-height: 70vh;
+            }
+
+            .player-tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                min-width: 50%;
+                border-bottom: var(--border);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="landing-page">
+        <div style="background: #fff; color: #000; padding: 5px 20px; font-weight: 900; border: var(--border); transform: rotate(-3deg);">BIBLE STUDY IN A</div>
+        <h1 class="origins-title">NUTSHELL</h1>
+        <p style="color: #ccc; max-width: 560px; font-size: 1.2rem; line-height: 1.6;">The entire Word of God, broken down into 52 weekly power-packs with story, truth, imagination, and real-life grind.</p>
+        <button class="enter-btn" onclick="startApp()">Enter The Nutshell</button>
+    </div>
+
+    <div id="intel-modal">
+        <div class="intel-header">
+            <h2 style="margin:0;">SYSTEM INTEL: <span id="intel-book-name"></span></h2>
+            <div class="intel-close" onclick="toggleIntel(false)">X</div>
+        </div>
+        <div id="intel-content"></div>
+    </div>
+
+    <div id="radio-modal">
+        <div class="radio-modal-card">
+            <div class="eyebrow">Vibe Radio</div>
+            <h2 style="margin:0 0 10px 0; text-transform:uppercase;">Choose a song</h2>
+            <p style="margin:0; line-height:1.6;">Pick one track and the app will launch a full-screen Jesus video while the music plays.</p>
+
+            <div class="radio-option-grid">
+                <button class="radio-option-btn" onclick="startVibeRadio(0)">▶ Song 1</button>
+                <button class="radio-option-btn" onclick="startVibeRadio(1)">▶ Song 2</button>
+            </div>
+
+            <button class="radio-cancel-btn" onclick="toggleRadioModal(false)">Cancel</button>
+        </div>
+    </div>
+
+    <div id="radio-video-overlay">
+        <video id="radio-video" autoplay muted loop playsinline></video>
+        <div class="radio-video-shade"></div>
+
+        <button class="fullscreen-close" onclick="closeRadioExperience()">✕ Close Radio</button>
+
+        <div class="radio-now-playing">
+            <div style="font-size:0.75rem; font-weight:900; text-transform:uppercase; opacity:0.6; margin-bottom:6px;">Now Playing</div>
+            <div id="radio-song-label" style="font-weight:900; font-size:1.1rem;">Song 1</div>
+            <div style="margin-top:8px; font-size:0.92rem; line-height:1.5;">Vibe Radio is live. Let it breathe for a minute.</div>
+        </div>
+    </div>
+
+    <aside id="sidebar">
+        <div class="logo-box">NUTSHELL OS</div>
+        <div id="week-list"></div>
+        <div class="radio-box">
+            <button class="radio-btn" onclick="toggleRadioModal(true)">📻 Start Vibe Radio</button>
+        </div>
+    </aside>
+
+    <main id="main-stage">
+        <div class="player-container">
+            <div id="video-layer">
+                <video id="main-video" class="bg-vid" autoplay muted loop playsinline>
+                    <source src="" type="video/mp4" />
+                </video>
+                <div class="video-overlay"></div>
+            </div>
+
+            <div class="player-tabs">
+                <button class="tab-btn active" onclick="showTab('word', this)">📖 Word</button>
+                <button class="tab-btn" onclick="showTab('vibe', this)">💡 Vibe</button>
+                <button class="tab-btn" onclick="showTab('jam', this)">🎶 Jam</button>
+                <button class="tab-btn" onclick="showTab('tale', this)">🎭 Tale</button>
+                <button class="tab-btn" onclick="showTab('grind', this)">🎨 Grind</button>
+            </div>
+
+            <div class="player-body" id="content-area"></div>
+        </div>
+    </main>
+
+    <audio id="jam-audio"></audio>
+    <audio id="radio-audio"></audio>
+
+    <script>
+        const genesisIntel = {
+            name: "GENESIS",
+            origin: "Greek: 'Origin'. Hebrew: 'Bereshit'.",
+            history: "Traditionally attributed to Moses, Genesis covers the first 2,000+ years of human history, from the stars being born to the family of Israel moving to Egypt.",
+            stats: ["Author: Moses", "Type: Law / History", "Theme: Origins"]
+        };
+
+        const exodusIntel = {
+            name: "EXODUS",
+            origin: "Greek for 'Departure' or 'Exit'.",
+            history: "Covers Israel's escape from slavery in Egypt and the receiving of the Law at Sinai.",
+            stats: ["Author: Moses", "Type: Deliverance", "Focus: Redemption"]
+        };
+
+        const joshuaIntel = {
+            name: "JOSHUA",
+            origin: "Hebrew: 'Yehoshua' (The Lord is Salvation).",
+            history: "Records the conquest of the Promised Land and the transition from Moses to Joshua.",
+            stats: ["Author: Joshua", "Type: History", "Theme: Courage"]
+        };
+
+        const radioSongs = [
+            {
+                label: "Song 1",
+                url: "https://static.wixstatic.com/mp3/0caac7_bd9ee4f767784debaed1b9cedcb34fbc.mp3"
+            },
+            {
+                label: "Song 2",
+                url: "https://static.wixstatic.com/mp3/0caac7_b1c99befb85e431da15d9c1a16824a8b.mp3"
+            }
+        ];
+
+        const jesusVideos = [
+            "https://video.wixstatic.com/video/0caac7_bc4dfba452cb45059f807de46989e2ab/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_32d8085d75f6482db9e3bd8c24c7cec4/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_9eb9745c125840ee90192c154d6b9add/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_b027f0b133174dadbe95dc232b1a6d11/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_ab8cba9c005b42cab42e6da8df2b00f4/720p/mp4/file.mp4"
+        ];
+
+        const curriculum = {
+            1: {
+                season: "Origins",
+                title: "The Ultimate Designer",
+                ref: "Genesis 1:1",
+                verse: "In the beginning God created the heaven and the earth.",
+                subtitle: "Before there was a world to stand on, a sun to warm us, or a sky to stare into, there was already God—full of power, beauty, intention, and authority.",
+                summary: "Week 1 starts where everything starts: not with people, not with problems—but with God. Genesis 1:1 is the cleanest opening line ever dropped. It tells us that the universe is not random, life is not an accident, and creation is not a leftover mess. Everything begins with a deliberate Creator who speaks with purpose.",
+                keyTakeaway: "God is not just powerful enough to make everything; He is wise enough to make it with order and beauty.",
+                bookIntel: genesisIntel,
+                jamMood: "Wonder / Stillness / Origin",
+                wordBreakdown: [
+                    { label: "IN THE BEGINNING", text: "God was there before time. He didn't arrive late; He started the clock." },
+                    { label: "GOD CREATED", text: "He didn't find materials; He is the source. It begins with His will." },
+                    { label: "HEAVEN & EARTH", text: "A way of saying everything. The unseen and the seen all belong to Him." }
+                ],
+                vibe: `<p>God creates with power, yes—but also with order. Light gets placed. Boundaries get set. Systems get formed. The universe is evidence of a mind, a voice, and a design.</p><p>And because the Creator is intentional, the created world carries intention too. That includes you. You are not filler in some giant cosmic background shot.</p>`,
+                jam: `Before the morning had a name
+Before the sky could hold its blue
+You were steady, full of wonder
+Making all things fresh and true
+
+No fear in You, no second guessing
+No scattered hands, no borrowed light
+You spoke once into the silence
+And mercy opened up the night`,
+                audioUrl: "https://static.wixstatic.com/mp3/0caac7_b94e357da57345e19ed70e21232c22b7.mp3",
+                tale: `<p>Picture the greatest creative studio imaginable—but there is absolute nothingness. Then God steps into the scene, not as somebody scrambling to figure it out, but as the only One who already sees the finished masterpiece before the first move is made.</p>`,
+                grind: `MISSION: Write down 5 things in nature that prove God is a genius.`,
+                prayer: "God, thank You for being there before everything. Open my eyes to Your power and beauty.",
+                video: "https://video.wixstatic.com/video/0caac7_a315f6345b48457d899504088393a69c/720p/mp4/file.mp4"
+            },
+            2: {
+                season: "Origins",
+                title: "The Hide & Seek",
+                ref: "Genesis 3:9",
+                verse: "And the Lord God called unto Adam... Where art thou?",
+                subtitle: "The perfect design was broken, but the Creator’s response wasn't a lightning bolt—it was a question.",
+                summary: "In Week 2, we see the first time humanity tries to run from God. Adam and Eve mess up and hide in the shadows. But look at God’s move: He doesn't wait for them to crawl back. He goes looking for them. This question, 'Where are you?', isn't about God being lost—it's about God inviting them out of hiding.",
+                keyTakeaway: "God's first reaction to our mess is to seek us out, not to drive us away.",
+                video: "https://video.wixstatic.com/video/0caac7_c494836143da47088c303a1d095cba2f/1080p/mp4/file.mp4",
+                bookIntel: genesisIntel,
+                jamMood: "Grace / Return / Honesty",
+                wordBreakdown: [
+                    { label: "AND THE LORD CALLED", text: "God didn't wait for an apology. He took the first step to restore the connection." },
+                    { label: "UNTO ADAM", text: "He calls us by name. God addresses us personally even in our failures." },
+                    { label: "WHERE ART THOU?", text: "An invitation to admit where we are. God wants honesty, not a hiding spot." }
+                ],
+                vibe: "<p>God seeks us even in our messes. Grace isn't just about forgiveness; it's about God refusing to leave us in the dark.</p>",
+                jam: `I tried to fade behind the leaves
+Quiet with my shame
+But Love came walking through the garden
+Still calling out my name
+
+Not with thunder, not with anger
+Not to crush what I became
+Just a voice so full of kindness
+Saying, child, come out again`,
+                tale: "The Cracked Screen: A kid hides a broken tablet, but the dad just wants to see them.",
+                grind: "MISSION: Mask Off. Talk to God about one thing you've been hiding.",
+                prayer: "Lord, thank You for seeking me when I'm lost. Help me trust Your voice."
+            },
+            3: {
+                season: "Origins",
+                title: "The Rainbow Contract",
+                ref: "Genesis 9:13",
+                verse: "I do set my bow in the cloud...",
+                subtitle: "After the storm of a lifetime, a neon sign of hope appears in the sky.",
+                summary: "The world was a mess, but God saved a remnant. After the flood, God didn't just walk away. He signed a contract with humanity using a rainbow as the ink. This is an unbreakable promise called a Covenant.",
+                keyTakeaway: "A Covenant is God's 'ride-or-die' commitment to never give up on the world.",
+                bookIntel: genesisIntel,
+                video: "https://video.wixstatic.com/video/0caac7_0fe6fccb26e44840b237979fb061a87c/1080p/mp4/file.mp4",
+                jamMood: "Hope / Covenant / After the Storm",
+                wordBreakdown: [
+                    { label: "I DO SET MY BOW", text: "In ancient times, a bow was a weapon. God 'hung up His bow' in the clouds as a sign of peace." },
+                    { label: "IN THE CLOUD", text: "He puts the promise right where the fear (the storm) used to be." },
+                    { label: "TOKEN OF A COVENANT", text: "A covenant is more than a promise; it's a legal, spiritual bond that God cannot break." }
+                ],
+                vibe: "<p>When life feels like a flood, look for the 'bow'. God is a promise-keeper even when the weather is bad.</p>",
+                jam: `When the clouds were heavy over us
+And the earth still held the rain
+You placed a promise in the distance
+Like color stitched through pain
+
+You did not leave us to the weather
+You did not turn Your eyes away
+You hung hope high above the storm line
+So weary hearts could learn to stay`,
+                tale: "In a storm, the Ark was God's Safety App for humanity.",
+                grind: "MISSION: Make a 'Promise List' of 3 things God promised never to leave.",
+                prayer: "Father, thank You for Your unbreakable promises."
+            },
+            4: {
+                season: "Origins",
+                title: "The Big Move",
+                ref: "Genesis 12:1",
+                verse: "Get thee out of thy country...",
+                subtitle: "Faith is leaving everything you know for a destination you haven't seen yet.",
+                summary: "God calls Abraham to leave his home. He doesn't give him a map; He gives him a command. This is where 'walking by faith' truly begins.",
+                keyTakeaway: "Faith is moving when God says 'Go,' even before you have the GPS coordinates.",
+                bookIntel: genesisIntel,
+                video: "https://video.wixstatic.com/video/0caac7_25afcd4363ea46cf8bbff66392dddd3b/720p/mp4/file.mp4",
+                jamMood: "Faith / Movement / Trust",
+                wordBreakdown: [
+                    { label: "GET THEE OUT", text: "You can't stay where you are and go where God is taking you." },
+                    { label: "THY KINDRED", text: "Trusting God more than your own history or family safety." },
+                    { label: "I WILL SHEW THEE", text: "God reveals the destination as we walk, not before we start." }
+                ],
+                vibe: "<p>Abraham became the 'Father of Faith' because he valued God's voice over his own comfort.</p>",
+                jam: `You told me leave the familiar road
+And trust the voice I know
+No map unfolded in my hands
+Just grace enough to go
+
+So I will walk with open fingers
+Looser than I’ve walked before
+Because the One who calls me forward
+Is better than the place I’m leaving for`,
+                tale: "Moving to a new city where God already pre-loaded your house.",
+                grind: "MISSION: Blindfold Obstacle Course. Have someone guide you using only their voice.",
+                prayer: "Lord, give me the courage to move when You speak."
+            },
+            5: {
+                season: "Origins",
+                title: "The Provider",
+                ref: "Genesis 22:14",
+                verse: "And Abraham called the name of that place Jehovah-jireh...",
+                subtitle: "At the very last second, on the edge of the mountain, God shows up.",
+                summary: "This is the ultimate test of heart. Abraham is asked to give up what he loves most. But at the peak of the mountain, God provides a substitute, teaching us a new name: Jehovah-Jireh.",
+                keyTakeaway: "God prepares the solution before you even see the problem.",
+                bookIntel: genesisIntel,
+                video: "https://video.wixstatic.com/video/0caac7_dd8a41d8d25046bbb100faeaaaa53046/720p/mp4/file.mp4",
+                jamMood: "Provision / Surrender / Trust",
+                wordBreakdown: [
+                    { label: "CALLED THE NAME", text: "We learn who God is through the trials we face." },
+                    { label: "JEHOVAH-JIREH", text: "Literally means 'The Lord will see to it.' He anticipates your needs." },
+                    { label: "IN THE MOUNT", text: "Provision often happens at the point of greatest pressure." }
+                ],
+                vibe: "<p>You don't have to stress about the supply when you know the Supplier.</p>",
+                jam: `On the mountain where it tightened
+Where my strength was running thin
+You were already in the answer
+Before I even noticed Him
+
+You see ahead with holy patience
+You provide in quiet ways
+And what I called my final breaking
+Became the place You filled with praise`,
+                tale: "Finding the missing Lego piece that was already inside the box.",
+                grind: "MISSION: Hidden Supply Scavenger Hunt.",
+                prayer: "Jehovah-Jireh, I trust You with my biggest needs today."
+            },
+            6: {
+                season: "Origins",
+                title: "The Dream Ladder",
+                ref: "Genesis 28:15",
+                verse: "I am with thee, and will keep thee in all places whither thou goest...",
+                subtitle: "God meets you where you are—even if you're sleeping on a rock.",
+                summary: "Jacob is on the run, alone and afraid. In a dream, he sees a ladder reaching to heaven. God stands at the top—not to shout at Jacob, but to promise His presence wherever he goes.",
+                keyTakeaway: "God's presence isn't based on your comfort; it's based on His character.",
+                bookIntel: genesisIntel,
+                video: "https://video.wixstatic.com/video/0caac7_a6b03e2c35ad49e190aedb1ca79352c9/720p/mp4/file.mp4",
+                jamMood: "Presence / Wilderness / Comfort",
+                wordBreakdown: [
+                    { label: "I AM WITH THEE", text: "The ultimate promise. God is the companion who never leaves." },
+                    { label: "WILL KEEP THEE", text: "God isn't just watching; He's protecting." },
+                    { label: "IN ALL PLACES", text: "Every coordinate is covered. There is no 'dead zone' for God." }
+                ],
+                vibe: "<p>You are never 'out of range' for God. He specializes in finding people who feel lost.</p>",
+                jam: `Stone for a pillow, night around me
+Nothing easy in that place
+Still You met me in the wilderness
+Still You covered me with grace
+
+No road too far, no field forgotten
+No lonely mile beyond Your care
+Heaven leaned low into my running
+Just to tell me You were there`,
+                tale: "Your parents' GPS still tracks you even when you're lost in a giant mall.",
+                grind: "MISSION: Safe Places. Build a small popsicle stick ladder.",
+                prayer: "God, thank You for being with me in the wilderness."
+            },
+            7: {
+                season: "Origins",
+                title: "The Plot Twist",
+                ref: "Genesis 50:20",
+                verse: "But God meant it unto good...",
+                subtitle: "Your setbacks are just setups for a glow-up.",
+                summary: "Joseph was sold, lied about, and jailed. But God used the 'bad' scenes to save a nation. It's the ultimate story of how God writes a story bigger than the pain.",
+                keyTakeaway: "The Designer can turn your mess into a masterpiece.",
+                bookIntel: genesisIntel,
+                video: "https://video.wixstatic.com/video/0caac7_466ae3b7154245369d075a6c4cc649c8/720p/mp4/file.mp4",
+                jamMood: "Redemption / Process / Good",
+                wordBreakdown: [
+                    { label: "YE THOUGHT EVIL", text: "People will let you down, but they don't have the final word." },
+                    { label: "BUT GOD", text: "The most powerful phrase in the Bible." },
+                    { label: "MEANT IT GOOD", text: "God uses the friction of life to refine us." }
+                ],
+                vibe: "<p>God is playing the long game. Don't judge the book by the chapter you're currently in.</p>",
+                jam: `They meant the wound, they meant the silence
+They meant the pit, the cell, the ache
+But You were writing deeper beauty
+Through every crack the hurt could make
+
+Now I can see with softer vision
+What I could not see back then
+That even sorrow in Your hands
+Can learn to feed a famine-stricken land`,
+                tale: "Turning burnt cookies into a gourmet ice cream topping.",
+                grind: "MISSION: Trade 'bad' drawings and turn them into art.",
+                prayer: "Lord, I trust You to turn my setbacks into setups."
+            },
+            8: {
+                season: "Origins",
+                title: "Basket in the Reeds",
+                ref: "Exodus 2:10",
+                verse: "Because I drew him out of the water.",
+                subtitle: "A tiny baby in a basket changes the course of an empire.",
+                summary: "Moses starts hidden by faith. God uses a princess and a river to protect the boy who would one day part the sea. It shows God's security is tighter than any palace guard.",
+                keyTakeaway: "God uses small beginnings to achieve big rescues.",
+                bookIntel: exodusIntel,
+                video: "https://video.wixstatic.com/video/0caac7_0ec54cfedca74cba9365020981e931f4/720p/mp4/file.mp4",
+                jamMood: "Protection / Small Beginnings / Rescue",
+                wordBreakdown: [
+                    { label: "SHE CALLED HIM MOSES", text: "His name means 'Drawn out'. It was a constant reminder of his rescue." },
+                    { label: "DREW HIM OUT", text: "God is the Great Rescuer." },
+                    { label: "OF THE WATER", text: "The very place that was dangerous became his place of safety." }
+                ],
+                vibe: "<p>You are never too small for God's security detail.</p>",
+                jam: `Small enough to hide in baskets
+Small enough to miss at first
+Still Your hand was on the story
+Even there beside the reeds and dirt
+
+What looked fragile floated safely
+What looked helpless carried fire
+You can guard a life so gently
+And still raise it for something higher`,
+                tale: "A diamond in a museum is tiny but has the best security.",
+                grind: "MISSION: Build a foil boat that can hold 50 pennies.",
+                prayer: "God, thank You for protecting me even when I don't see it."
+            },
+            9: {
+                season: "Origins",
+                title: "Holy Ground",
+                ref: "Exodus 3:5",
+                verse: "The place whereon thou standest is holy ground.",
+                subtitle: "When God enters the room, the vibe changes instantly.",
+                summary: "Moses sees a bush that burns but isn't consumed. God calls him to take off his shoes because holiness has arrived. Holiness isn't a set of rules; it's the weight of God's presence.",
+                keyTakeaway: "Holiness is the signature of God's presence.",
+                bookIntel: exodusIntel,
+                video: "https://video.wixstatic.com/video/0caac7_dc9ffcfa290c42fcbf8616e537d2fc33/720p/mp4/file.mp4",
+                jamMood: "Holiness / Reverence / Presence",
+                wordBreakdown: [
+                    { label: "DRAW NOT NIGH", text: "Respect the weight of God's presence." },
+                    { label: "PUT OFF THY SHOES", text: "Vulnerability and humility before the King." },
+                    { label: "HOLY GROUND", text: "Ordinary earth plus God equals Holy ground." }
+                ],
+                vibe: "<p>Holiness is when God enters the room and the conversation shifts.</p>",
+                jam: `Take these shoes off, lose the noise now
+Something holy’s in this place
+Common dust became a doorway
+Touched by glory, filled with grace
+
+You were never far from ordinary
+You just changed the air within
+And the ground beneath my questions
+Became a place to bow again`,
+                tale: "Walking into a normal room that turns out to be a pro studio.",
+                grind: "MISSION: Shoe check prayer over our future paths.",
+                prayer: "God, thank You for Your holy presence."
+            },
+            10: {
+                season: "Origins",
+                title: "The Great Divide",
+                ref: "Exodus 14:14",
+                verse: "The Lord shall fight for you, and ye shall hold your peace.",
+                subtitle: "Trapped between an army and an ocean, God says: Stand Still.",
+                summary: "Trapped with nowhere to go, God parts the Red Sea. He tells Israel they don't have to fight—they just have to trust and stay calm while He works the miracle.",
+                keyTakeaway: "God's power starts where your ability ends.",
+                bookIntel: exodusIntel,
+                video: "https://video.wixstatic.com/video/0caac7_d1bde6e3874b400092d608a37a1b6c92/720p/mp4/file.mp4",
+                jamMood: "Stillness / Deliverance / Trust",
+                wordBreakdown: [
+                    { label: "THE LORD SHALL FIGHT", text: "He is your Champion." },
+                    { label: "HOLD YOUR PEACE", text: "Quiet the panic and the noise." },
+                    { label: "FOR YOU", text: "You are the focus of His love and power." }
+                ],
+                vibe: "<p>God doesn't ask for your strength; He asks for your stillness.</p>",
+                jam: `Water ahead and fear behind me
+No clear road and nowhere wide
+Still You whispered, just be still now
+I will fight this on your side
+
+So I will lay my panic down here
+I will let Your power move
+Because the sea does not stay closed
+When the living God comes through`,
+                tale: "The big brother who shows up and ends the bullying without a word.",
+                grind: "MISSION: The Pepper & Soap Red Sea experiment.",
+                prayer: "Lord, I will hold my peace and let You fight for me."
+            },
+            11: {
+                season: "Origins",
+                title: "The Top Ten",
+                ref: "Exodus 20:3",
+                verse: "Thou shalt have no other gods before me.",
+                subtitle: "Commandments aren't a cage; they are the guardrails of freedom.",
+                summary: "At Sinai, God gives the blueprint for a healthy life. These aren't just 'don'ts'; they are the protection needed to live in relationship with God and others.",
+                keyTakeaway: "Boundaries are designed for your benefit.",
+                bookIntel: exodusIntel,
+                video: "https://video.wixstatic.com/video/0caac7_58ad6769402a407592c15de8e79814a5/720p/mp4/file.mp4",
+                jamMood: "Wisdom / Guardrails / Freedom",
+                wordBreakdown: [
+                    { label: "THOU SHALT HAVE", text: "Exclusive focus and dedication." },
+                    { label: "NO OTHER GODS", text: "Nothing beats the Original Designer." },
+                    { label: "BEFORE ME", text: "God must be the center of the orbit." }
+                ],
+                vibe: "<p>Rules without Relationship is a prison. Rules with Relationship is Protection.</p>",
+                jam: `Your commands are not a prison
+They are lamps along the bend
+Little lines of holy mercy
+Keeping love from meeting its end
+
+You are not taking joy from living
+You are teaching hearts to breathe
+There is freedom in Your order
+There is safety underneath`,
+                tale: "Roller coasters need lap bars so you can enjoy the drops safely.",
+                grind: "MISSION: Human guardrail obstacle game.",
+                prayer: "Lord, help me value Your guardrails in my life."
+            },
+            12: {
+                season: "Origins",
+                title: "The Courage Code",
+                ref: "Joshua 1:9",
+                verse: "Have not I commanded thee? Be strong and of a good courage...",
+                subtitle: "Brave people aren't fearless; they just trust the Father.",
+                summary: "Moses is gone and Joshua is leading into the Promised Land. God's message is simple: Be strong. Not because of Joshua's skills, but because of God's presence.",
+                keyTakeaway: "Courage is fear that has said its prayers.",
+                bookIntel: joshuaIntel,
+                video: "https://video.wixstatic.com/video/0caac7_345c0e991cd14cfcb51aa4c3d23f769d/720p/mp4/file.mp4",
+                jamMood: "Courage / Presence / Forward Motion",
+                wordBreakdown: [
+                    { label: "BE STRONG", text: "Mental and spiritual grit." },
+                    { label: "BE NOT AFRAID", text: "Command over your emotions through faith." },
+                    { label: "WITH THEE", text: "The source of the strength is the Designer." }
+                ],
+                vibe: "<p>You don't need a map if you have the Maker.</p>",
+                jam: `Courage is not loud like thunder
+Sometimes it just kneels and stays
+Sometimes it shakes but keeps on walking
+Because it trusts a better way
+
+So when the new land stands before me
+And fear begins to speak too soon
+I will borrow strength from presence
+And let Your promise fill the room`,
+                tale: "Jumping off the high dive because your dad is in the water.",
+                grind: "MISSION: Build and knock down a 'Fear Wall'.",
+                prayer: "Lord, I choose courage because You are with me."
+            },
+            13: {
+                season: "Origins",
+                title: "The Crimson Cord",
+                ref: "Joshua 2:11",
+                verse: "The Lord your God, he is God in heaven above, and in earth beneath.",
+                subtitle: "God uses anyone who has the faith to hang the cord.",
+                summary: "Rahab helps the spies. Her faith is marked by a simple red cord, proving God sees the heart and can use anyone to fulfill His purpose.",
+                keyTakeaway: "Faith is the thread that connects you to the King.",
+                bookIntel: joshuaIntel,
+                video: "https://video.wixstatic.com/video/0caac7_2e7604415fea401e94447d580cef803a/720p/mp4/file.mp4",
+                jamMood: "Faith / Mercy / Honest Hope",
+                wordBreakdown: [
+                    { label: "HE IS GOD", text: "Acknowledging the Source of all authority." },
+                    { label: "HEAVEN ABOVE", text: "He rules the unseen." },
+                    { label: "EARTH BENEATH", text: "He rules the seen world too." }
+                ],
+                vibe: "<p>God loves an underdog story. Your past doesn't disqualify you from His plan.</p>",
+                jam: `A scarlet thread against the window
+Simple faith for all to see
+Not a flex, not polished goodness
+Just a heart that chose to believe
+
+And You, who search beyond appearance
+Saw a soul reach through the dust
+So I will hang my hope before You
+Small but honest, red with trust`,
+                tale: "The 'walk-on' kid who makes the varsity team.",
+                grind: "MISSION: Connect the room with one long red thread.",
+                prayer: "Lord, help me hang my cord of faith today."
+            }
+        };
+
+        let currentWeek = 1;
+        let currentTab = "word";
+        let visualizerRunning = false;
+
+        const audio = document.getElementById('jam-audio');
+        const radioAudio = document.getElementById('radio-audio');
+        const radioVideo = document.getElementById('radio-video');
+
+        function startApp() {
+            document.getElementById("landing-page").style.display = "none";
+            initSidebar();
+            loadWeek(1);
+        }
+
+        function initSidebar() {
+            const list = document.getElementById("week-list");
+            let html = "";
+
+            for (let i = 1; i <= 13; i++) {
+                if (i === 1) html += `<div class="season-label">Season 1: Origins</div>`;
+                const data = curriculum[i] || { title: `Week ${i} Locked` };
+                html += `<button class="week-btn ${i === 1 ? 'active' : ''}" id="btn-${i}" onclick="loadWeek(${i})"><span>${i}.</span> ${data.title}</button>`;
+            }
+
+            list.innerHTML = html;
+        }
+
+        function loadWeek(n) {
+            currentWeek = n;
+            document.querySelectorAll(".week-btn").forEach(b => b.classList.remove("active"));
+            const activeBtn = document.getElementById(`btn-${n}`);
+            if (activeBtn) activeBtn.classList.add("active");
+            stopAudio();
+            render();
+        }
+
+        function showTab(t, el) {
+            currentTab = t;
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            if (el) el.classList.add("active");
+            stopAudio();
+            render();
+        }
+
+        function stopAudio() {
+            audio.pause();
+            audio.currentTime = 0;
+            visualizerRunning = false;
+            const btn = document.getElementById('play-jam-btn');
+            if (btn) btn.innerHTML = "▶";
+        }
+
+        function toggleJamAudio() {
+            const btn = document.getElementById('play-jam-btn');
+            if (!btn || !audio.src) return;
+
+            closeRadioExperience();
+
+            if (audio.paused) {
+                audio.play()
+                    .then(() => {
+                        btn.innerHTML = "⏸";
+                        startVisualizer();
+                    })
+                    .catch(() => {
+                        btn.innerHTML = "▶";
+                    });
+            } else {
+                audio.pause();
+                btn.innerHTML = "▶";
+                visualizerRunning = false;
+            }
+        }
+
+        function startVisualizer() {
+            if (visualizerRunning) return;
+            visualizerRunning = true;
+
+            function animate() {
+                const bars = document.querySelectorAll('.vis-bar');
+
+                if (bars.length === 0 || audio.paused) {
+                    visualizerRunning = false;
+                    return;
+                }
+
+                bars.forEach(bar => {
+                    bar.style.height = (Math.random() * 80 + 20) + '%';
+                });
+
+                setTimeout(animate, 100);
+            }
+
+            animate();
+        }
+
+        function selectFreq(btn) {
+            document.querySelectorAll('.freq-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function toggleIntel(show) {
+            const modal = document.getElementById("intel-modal");
+            const data = curriculum[currentWeek].bookIntel;
+
+            if (show && data) {
+                document.getElementById("intel-book-name").innerText = data.name;
+                document.getElementById("intel-content").innerHTML = `
+                    <div class="intel-pill">Etymology</div>
+                    <p>${data.origin}</p>
+                    <div class="intel-pill">The Lore</div>
+                    <p>${data.history}</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        ${data.stats.map(s => `
+                            <span style="border:2px solid #000; padding:5px; font-weight:900; font-size:0.75rem; background:#fff;">
+                                ${s}
+                            </span>
+                        `).join('')}
+                    </div>
+                `;
+                modal.classList.add("open");
+            } else {
+                modal.classList.remove("open");
+            }
+        }
+
+        function toggleRadioModal(show) {
+            const modal = document.getElementById("radio-modal");
+            modal.classList.toggle("open", show);
+        }
+
+        function getRandomJesusVideo() {
+            return jesusVideos[Math.floor(Math.random() * jesusVideos.length)];
+        }
+
+        function startVibeRadio(songIndex) {
+            const selectedSong = radioSongs[songIndex];
+            if (!selectedSong) return;
+
+            stopAudio();
+
+            radioAudio.pause();
+            radioAudio.currentTime = 0;
+            radioAudio.src = selectedSong.url;
+
+            radioVideo.pause();
+            radioVideo.currentTime = 0;
+            radioVideo.src = getRandomJesusVideo();
+
+            document.getElementById("radio-song-label").textContent = selectedSong.label;
+            document.getElementById("radio-video-overlay").classList.add("active");
+            toggleRadioModal(false);
+
+            const videoPlay = radioVideo.play();
+            const audioPlay = radioAudio.play();
+
+            if (videoPlay && typeof videoPlay.catch === "function") {
+                videoPlay.catch(() => {});
+            }
+
+            if (audioPlay && typeof audioPlay.catch === "function") {
+                audioPlay.catch(() => {});
+            }
+        }
+
+        function closeRadioExperience() {
+            document.getElementById("radio-video-overlay").classList.remove("active");
+
+            radioAudio.pause();
+            radioAudio.currentTime = 0;
+
+            radioVideo.pause();
+            radioVideo.currentTime = 0;
+        }
+
+        function wrapParagraphs(text) {
+            return String(text || "")
+                .split("\n")
+                .map(p => p.trim())
+                .filter(Boolean)
+                .map(p => `<p>${p}</p>`)
+                .join("");
+        }
+
+        function renderWordTab(data) {
+            return `
+                <div class="word-layout">
+                    <div>
+                        <div class="eyebrow">${data.season} / Week ${currentWeek}</div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+                            <h1 class="lesson-title">${data.title}</h1>
+                            ${data.bookIntel ? `<button class="intel-btn" onclick="toggleIntel(true)">📂 BOOK INTEL: ${data.bookIntel.name}</button>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="verse-hero">
+                        <div class="handwriting">"${data.verse}"</div>
+                        <div style="margin-top:15px; font-weight:900; opacity:0.5;">[ ${data.ref} ]</div>
+                    </div>
+
+                    <div class="utility-bar">
+                        <div style="font-weight:900; text-transform:uppercase; font-size:0.8rem;">
+                            <span style="color:var(--accent-pink)">●</span> BIG IDEA: ${data.keyTakeaway}
+                        </div>
+                        <div style="font-weight:900; text-transform:uppercase; font-size:0.8rem; opacity:0.4;">
+                            STATUS: LOGGED_IN
+                        </div>
+                    </div>
+
+                    <div class="word-grid-main">
+                        <div class="context-column">
+                            <div class="content-card orange" style="margin:0 0 20px 0;">
+                                <h3 class="section-title">The Opening Frame</h3>
+                                <div class="body-copy" style="font-style:italic; opacity:0.8;">${data.subtitle}</div>
+                            </div>
+
+                            <div class="content-card" style="margin:0;">
+                                <h3 class="section-title">Summary</h3>
+                                <div class="body-copy">${wrapParagraphs(data.summary)}</div>
+                            </div>
+                        </div>
+
+                        <div class="breakdown-column">
+                            <h3 class="section-title" style="border-bottom:2px solid #000; padding-bottom:10px;">Verse Mechanics</h3>
+                            ${data.wordBreakdown ? data.wordBreakdown.map(item => `
+                                <div class="break-card">
+                                    <strong>[ ${item.label} ]</strong>
+                                    <div>${item.text}</div>
+                                </div>
+                            `).join('') : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            const data = curriculum[currentWeek] || { title: "Coming Soon" };
+            const container = document.getElementById("content-area");
+            const vidLayer = document.getElementById("video-layer");
+            const vid = document.getElementById("main-video");
+
+            if (currentTab === "word" && data.video) {
+                vidLayer.classList.add("active");
+                if (vid.src !== data.video) {
+                    vid.src = data.video;
+                    vid.load();
+                }
+            } else {
+                vidLayer.classList.remove("active");
+            }
+
+            if (currentTab === "word") {
+                container.innerHTML = renderWordTab(data);
+            } else if (currentTab === "vibe") {
+                container.innerHTML = `
+                    <div class="eyebrow">The Vibe</div>
+                    <h1 class="lesson-title">${data.title}</h1>
+
+                    <div class="content-card pink">
+                        <h3 class="section-title">Heart of the Lesson</h3>
+                        <div class="body-copy">${data.vibe || ""}</div>
+                    </div>
+
+                    ${data.prayer ? `
+                        <div class="content-card blue">
+                            <h3 class="section-title">Prayer</h3>
+                            <div class="body-copy">${wrapParagraphs(data.prayer)}</div>
+                        </div>
+                    ` : ""}
+                `;
+            } else if (currentTab === "jam") {
+                audio.src = data.audioUrl || "";
+
+                container.innerHTML = `
+                    <div class="eyebrow">The Jam</div>
+                    <h1 class="lesson-title">${data.title}</h1>
+
+                    <div class="jam-layout">
+                        <div class="jam-lyrics">
+                            <div class="jam-mood">${data.jamMood || "Reflection"}</div>
+                            ${data.jam || ""}
+                            <div class="visualizer" style="margin-top:20px;">
+                                <div class="vis-bar"></div>
+                                <div class="vis-bar"></div>
+                                <div class="vis-bar"></div>
+                                <div class="vis-bar"></div>
+                                <div class="vis-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="audio-player-box">
+                            <button class="play-btn" id="play-jam-btn" onclick="toggleJamAudio()">▶</button>
+
+                            <h4 style="font-size:0.7rem; text-transform:uppercase; margin:0 0 10px 0;">Neural Response</h4>
+
+                            <div style="display:flex; gap:5px; margin-bottom:15px; width:100%;">
+                                <button class="freq-btn" onclick="selectFreq(this)">WONDER</button>
+                                <button class="freq-btn" onclick="selectFreq(this)">PEACE</button>
+                                <button class="freq-btn" onclick="selectFreq(this)">POWER</button>
+                            </div>
+
+                            <textarea placeholder="SYSTEM NOTE: Reflection..." style="width:100%; background:#222; border:2px solid #444; color:#fff; padding:10px; min-height:80px;"></textarea>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === "tale") {
+                container.innerHTML = `
+                    <div class="eyebrow">The Tale</div>
+                    <h1 class="lesson-title">${data.title}</h1>
+                    <div class="content-card">
+                        <h3 class="section-title">Story Angle</h3>
+                        <div class="body-copy">${data.tale || ""}</div>
+                    </div>
+                `;
+            } else if (currentTab === "grind") {
+                container.innerHTML = `
+                    <div class="eyebrow">The Grind</div>
+                    <h1 class="lesson-title">${data.title}</h1>
+
+                    <div class="split-grid">
+                        <div class="content-card" style="border-style:dashed; background:#fff8e1;">
+                            <h3 class="section-title">Challenge</h3>
+                            <div class="body-copy">${data.grind || ""}</div>
+                        </div>
+
+                        <div>
+                            <div class="content-card blue">
+                                <h3 class="section-title">Focus</h3>
+                                <div class="checklist">
+                                    <div class="check-item">Connect truth to reality.</div>
+                                    <div class="check-item">Listen for the Designer.</div>
+                                    <div class="check-item">Take the mission outside.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

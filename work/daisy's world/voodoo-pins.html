@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Voodoo Pin Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --safe-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      --pin-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Outfit', system-ui, sans-serif;
+      color: #e8dff5;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Atmospheric background */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 120% 80% at 50% 120%, #3d1538 0%, transparent 55%),
+        radial-gradient(ellipse 90% 60% at 15% 20%, rgba(138, 43, 226, 0.35) 0%, transparent 50%),
+        radial-gradient(ellipse 70% 50% at 85% 30%, rgba(180, 40, 80, 0.25) 0%, transparent 45%),
+        linear-gradient(165deg, #07030d 0%, #120818 40%, #1a0622 100%);
+    }
+
+    .bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 60, 120, 0.08) 0%, transparent 42%);
+      animation: breathe 12s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1px 1px at 30% 65%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(1px 1px at 72% 18%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 88% 42%, rgba(255,255,255,0.25), transparent),
+        radial-gradient(1px 1px at 55% 8%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(1px 1px at 22% 88%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(1px 1px at 95% 78%, rgba(255,255,255,0.28), transparent);
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 12px 16px var(--safe-bottom);
+      gap: 12px;
+    }
+
+    header {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 4vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffb8d9, #c9a8ff, #ff8cba);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 40px rgba(200, 120, 200, 0.35);
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.82rem;
+      opacity: 0.72;
+      font-weight: 400;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: min(520px, 100%);
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .doll-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: min(68vh, 640px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      padding: 8px;
+      background: linear-gradient(145deg, rgba(40, 20, 55, 0.5), rgba(15, 8, 28, 0.65));
+      box-shadow:
+        0 0 0 1px rgba(255, 120, 180, 0.12),
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .doll-wrap {
+      position: relative;
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      touch-action: none;
+    }
+
+    .doll-wrap img.doll {
+      display: block;
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.5));
+      -webkit-user-drag: none;
+    }
+
+    /* Pin instances on doll — tip anchors at bottom center; rotation around tip */
+    .pin-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .pin-on-doll {
+      --pin-w: 38px;
+      --pin-h: 148px;
+      position: absolute;
+      width: var(--pin-w);
+      height: var(--pin-h);
+      margin-left: calc(var(--pin-w) / -2);
+      margin-top: calc(-1 * var(--pin-h));
+      left: 50%;
+      top: 50%;
+      pointer-events: auto;
+      cursor: grab;
+      filter: drop-shadow(var(--pin-shadow));
+      touch-action: none;
+      transform-origin: 50% 100%;
+      transform: rotate(0deg);
+    }
+
+    .pin-on-doll.is-rotating {
+      cursor: crosshair;
+    }
+
+    .pin-on-doll:active {
+      cursor: grabbing;
+    }
+
+    .pin-on-doll svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .palette {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: min(520px, 100%);
+      padding: 12px 14px 14px;
+      border-radius: 16px;
+      background: rgba(12, 6, 22, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 140, 200, 0.14);
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .palette-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      opacity: 0.55;
+      margin-bottom: 10px;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .palette-pin {
+      width: 52px;
+      height: 84px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.04);
+      cursor: grab;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      touch-action: none;
+    }
+
+    .palette-pin:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .palette-pin.selected {
+      border-color: rgba(255, 180, 230, 0.65);
+      background: rgba(255, 100, 180, 0.12);
+    }
+
+    .palette-pin:active {
+      cursor: grabbing;
+    }
+
+    .palette-pin svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      width: 38px;
+      height: 148px;
+      margin-left: -19px;
+      margin-top: -148px;
+      transform-origin: 50% 100%;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.92;
+      filter: drop-shadow(var(--pin-shadow));
+      display: none;
+    }
+
+    .drag-ghost.visible {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    button.ghost-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 140, 200, 0.35);
+      background: rgba(255, 60, 140, 0.12);
+      color: #f5d0e8;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button.ghost-btn:hover {
+      background: rgba(255, 60, 140, 0.22);
+      border-color: rgba(255, 180, 220, 0.55);
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      opacity: 0.5;
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-glow"></div>
+    <div class="stars"></div>
+  </div>
+
+  <div class="app">
+    <header>
+      <h1>Voodoo Pin Lab</h1>
+      <p>Pick a color, drag onto the doll — grab the head or hold Shift while dragging to spin the pin. Scroll wheel also rotates.</p>
+    </header>
+
+    <div class="stage-wrap">
+      <div class="doll-frame">
+        <div class="doll-wrap" id="dollWrap" role="application" aria-label="Voodoo doll canvas">
+          <img
+            class="doll"
+            id="dollImg"
+            src="https://static.wixstatic.com/media/0caac7_be6b0bd14a7543e5b1b14b45207d6498~mv2.png"
+            alt="Voodoo doll"
+            draggable="false"
+          />
+          <div class="pin-layer" id="pinLayer" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="palette">
+      <div class="palette-label">Pin colors</div>
+      <div class="palette-row" id="palette"></div>
+      <div class="toolbar">
+        <button type="button" class="ghost-btn" id="undoBtn" title="Remove last pin">Undo last</button>
+        <button type="button" class="ghost-btn" id="clearBtn" title="Clear all pins">Clear all</button>
+      </div>
+      <p class="hint">Move: drag the shaft · Rotate: drag the head, or Shift+drag anywhere on the pin, or scroll wheel while hovering.</p>
+    </div>
+  </div>
+
+  <div class="drag-ghost" id="dragGhost" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      var PIN_COLORS = [
+        { id: 'blood', hex: '#c41e3a', name: 'Blood' },
+        { id: 'gold', hex: '#e8c547', name: 'Gold' },
+        { id: 'violet', hex: '#9b59ff', name: 'Violet' },
+        { id: 'toxic', hex: '#39ff14', name: 'Toxic' },
+        { id: 'ice', hex: '#5ce1ff', name: 'Ice' },
+        { id: 'hot', hex: '#ff2d95', name: 'Hot pink' },
+        { id: 'ember', hex: '#ff6b2c', name: 'Ember' },
+        { id: 'bone', hex: '#e8e0d5', name: 'Bone' }
+      ];
+
+      function pinSvgMarkup(hex, gradId) {
+        gradId = gradId || 'lg' + Math.random().toString(36).slice(2, 11);
+        return (
+          '<svg viewBox="0 0 40 172" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#9a9a9a"/>' +
+                '<stop offset="50%" stop-color="#d8d8d8"/>' +
+                '<stop offset="100%" stop-color="#6a6a6a"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<ellipse cx="20" cy="24" rx="15" ry="16" fill="' + hex + '" stroke="rgba(0,0,0,0.35)" stroke-width="1.2"/>' +
+            '<ellipse cx="20" cy="21" rx="7" ry="5" fill="rgba(255,255,255,0.38)"/>' +
+            '<rect x="16.5" y="40" width="7" height="118" rx="2" fill="url(#' + gradId + ')"/>' +
+            '<path d="M20 158 L11 172 L29 172 Z" fill="#3a3a3a"/>' +
+          '</svg>'
+        );
+      }
+
+      function angleDiff(a, b) {
+        var d = a - b;
+        while (d > 180) d -= 360;
+        while (d < -180) d += 360;
+        return d;
+      }
+
+      function pivotClient(el) {
+        var wrap = dollWrap.getBoundingClientRect();
+        var px = parseFloat(el.style.left);
+        var py = parseFloat(el.style.top);
+        return {
+          x: wrap.left + (px / 100) * wrap.width,
+          y: wrap.top + (py / 100) * wrap.height
+        };
+      }
+
+      function angleFromPivot(clientX, clientY, el) {
+        var p = pivotClient(el);
+        return Math.atan2(clientY - p.y, clientX - p.x) * 180 / Math.PI;
+      }
+
+      function setPinRotation(el, deg) {
+        var r = deg;
+        while (r >= 360) r -= 360;
+        while (r < 0) r += 360;
+        el.dataset.rotation = String(r);
+        el.style.transform = 'rotate(' + r + 'deg)';
+      }
+
+      function onPinWheel(e) {
+        e.preventDefault();
+        var el = e.currentTarget;
+        var cur = parseFloat(el.dataset.rotation || '0');
+        var step = e.deltaY > 0 ? 4 : -4;
+        setPinRotation(el, cur + step);
+      }
+
+      var dollWrap = document.getElementById('dollWrap');
+      var dollImg = document.getElementById('dollImg');
+      var pinLayer = document.getElementById('pinLayer');
+      var paletteEl = document.getElementById('palette');
+      var dragGhost = document.getElementById('dragGhost');
+      var undoBtn = document.getElementById('undoBtn');
+      var clearBtn = document.getElementById('clearBtn');
+
+      var selectedHex = PIN_COLORS[0].hex;
+      var dragState = null;
+
+      function buildPalette() {
+        PIN_COLORS.forEach(function (c, i) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'palette-pin' + (i === 0 ? ' selected' : '');
+          btn.dataset.hex = c.hex;
+          btn.title = c.name;
+          btn.setAttribute('aria-label', 'Select ' + c.name + ' pin');
+          btn.innerHTML = pinSvgMarkup(c.hex, 'pal-' + c.id);
+          btn.addEventListener('pointerdown', onPalettePointerDown);
+          paletteEl.appendChild(btn);
+        });
+      }
+
+      function setSelected(hex) {
+        selectedHex = hex;
+        var pins = paletteEl.querySelectorAll('.palette-pin');
+        pins.forEach(function (p) {
+          p.classList.toggle('selected', p.dataset.hex === hex);
+        });
+      }
+
+      function onPalettePointerDown(e) {
+        if (e.button !== 0 && e.pointerType !== 'touch') return;
+        var btn = e.currentTarget;
+        setSelected(btn.dataset.hex);
+        dragGhost.innerHTML = pinSvgMarkup(selectedHex, 'ghost');
+        dragGhost.classList.add('visible');
+        moveGhost(e.clientX, e.clientY);
+        dragState = {
+          mode: 'fromPalette',
+          pointerId: e.pointerId,
+          hex: selectedHex
+        };
+        btn.setPointerCapture(e.pointerId);
+        btn.addEventListener('pointermove', onPalettePointerMove);
+        btn.addEventListener('pointerup', onPalettePointerUp);
+        btn.addEventListener('pointercancel', onPalettePointerUp);
+      }
+
+      function onPalettePointerMove(e) {
+        if (!dragState || dragState.pointerId !== e.pointerId) return;
+        moveGhost(e.clientX, e.clientY);
+      }
+
+      function onPalettePointerUp(e) {
+        var btn = e.currentTarget;
+        if (!dragState || dragState.pointerId !== e.pointerId) return;
+        btn.releasePointerCapture(e.pointerId);
+        btn.removeEventListener('pointermove', onPalettePointerMove);
+        btn.removeEventListener('pointerup', onPalettePointerUp);
+        btn.removeEventListener('pointercancel', onPalettePointerUp);
+        var pt = pointInDoll(e.clientX, e.clientY);
+        if (pt) {
+          addPinAtPercent(pt.px, pt.py, dragState.hex);
+        }
+        dragGhost.classList.remove('visible');
+        dragState = null;
+      }
+
+      function moveGhost(x, y) {
+        dragGhost.style.left = x + 'px';
+        dragGhost.style.top = y + 'px';
+      }
+
+      function pointInDoll(clientX, clientY) {
+        var rect = dollWrap.getBoundingClientRect();
+        if (
+          clientX < rect.left ||
+          clientX > rect.right ||
+          clientY < rect.top ||
+          clientY > rect.bottom
+        ) {
+          return null;
+        }
+        return {
+          px: ((clientX - rect.left) / rect.width) * 100,
+          py: ((clientY - rect.top) / rect.height) * 100
+        };
+      }
+
+      function addPinAtPercent(px, py, hex) {
+        var el = document.createElement('div');
+        el.className = 'pin-on-doll';
+        el.style.left = px + '%';
+        el.style.top = py + '%';
+        el.dataset.hex = hex;
+        el.dataset.rotation = '0';
+        el.style.transform = 'rotate(0deg)';
+        el.innerHTML = pinSvgMarkup(hex, 'pin-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+        el.addEventListener('pointerdown', onPlacedPinDown);
+        el.addEventListener('wheel', onPinWheel, { passive: false });
+        el.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        pinLayer.appendChild(el);
+      }
+
+      var movePinState = null;
+
+      function onPlacedPinDown(e) {
+        if (e.button !== 0 && e.pointerType !== 'touch') return;
+        e.stopPropagation();
+        var el = e.currentTarget;
+        var rect = el.getBoundingClientRect();
+        var localY = e.clientY - rect.top;
+        var headFrac = 0.29;
+        var inHead = localY < rect.height * headFrac;
+        var rotateMode = !!e.shiftKey || inHead;
+
+        movePinState = {
+          pointerId: e.pointerId,
+          el: el,
+          mode: rotateMode ? 'rotate' : 'move',
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+
+        if (rotateMode) {
+          movePinState.baseRotation = parseFloat(el.dataset.rotation || '0');
+          movePinState.startPointerAngle = angleFromPivot(e.clientX, e.clientY, el);
+          el.classList.add('is-rotating');
+        }
+
+        el.setPointerCapture(e.pointerId);
+        el.addEventListener('pointermove', onPlacedPinMove);
+        el.addEventListener('pointerup', onPlacedPinUp);
+        el.addEventListener('pointercancel', onPlacedPinUp);
+      }
+
+      function onPlacedPinMove(e) {
+        if (!movePinState || movePinState.pointerId !== e.pointerId) return;
+        var el = movePinState.el;
+
+        if (movePinState.mode === 'rotate') {
+          var a = angleFromPivot(e.clientX, e.clientY, el);
+          var delta = angleDiff(a, movePinState.startPointerAngle);
+          setPinRotation(el, movePinState.baseRotation + delta);
+          movePinState.moved = true;
+          return;
+        }
+
+        var dx = e.clientX - movePinState.startX;
+        var dy = e.clientY - movePinState.startY;
+        if (Math.abs(dx) + Math.abs(dy) > 4) movePinState.moved = true;
+        var pt = pointInDoll(e.clientX, e.clientY);
+        if (pt) {
+          el.style.left = pt.px + '%';
+          el.style.top = pt.py + '%';
+        }
+      }
+
+      function onPlacedPinUp(e) {
+        var el = e.currentTarget;
+        if (!movePinState || movePinState.pointerId !== e.pointerId) return;
+        el.classList.remove('is-rotating');
+        el.releasePointerCapture(e.pointerId);
+        el.removeEventListener('pointermove', onPlacedPinMove);
+        el.removeEventListener('pointerup', onPlacedPinUp);
+        el.removeEventListener('pointercancel', onPlacedPinUp);
+        movePinState = null;
+      }
+
+      function undoLast() {
+        var pins = pinLayer.querySelectorAll('.pin-on-doll');
+        if (pins.length) pins[pins.length - 1].remove();
+      }
+
+      function clearAll() {
+        pinLayer.innerHTML = '';
+      }
+
+      undoBtn.addEventListener('click', undoLast);
+      clearBtn.addEventListener('click', clearAll);
+
+      dollWrap.addEventListener('click', function (e) {
+        if (dragState) return;
+        if (e.target.closest && e.target.closest('.pin-on-doll')) return;
+        var pt = pointInDoll(e.clientX, e.clientY);
+        if (pt) addPinAtPercent(pt.px, pt.py, selectedHex);
+      });
+
+      buildPalette();
+      dragGhost.innerHTML = pinSvgMarkup(selectedHex, 'ghost');
+
+      dollImg.addEventListener('error', function () {
+        dollImg.alt = 'Doll image failed to load — check the image URL.';
+      });
+    })();
+  </script>
+</body>
+</html>

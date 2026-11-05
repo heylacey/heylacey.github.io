@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puzzle Gallery — Daisy’s world</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --card: #141416;
+      --border: #2a2a2e;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #7dd3c0;
+      --accent-dim: rgba(125, 211, 192, 0.15);
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      border: none;
+      min-height: 100dvh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: #020203;
+      color: var(--text);
+    }
+
+    /* --- Floating neon puzzle pieces (background) --- */
+    #neon-field {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Outer: slow drift (transform lives here so hover scale won’t fight the drift) */
+    #neon-field .neon-drift {
+      position: absolute;
+      pointer-events: auto;
+      cursor: default;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* Inner: glow + hover scale */
+    #neon-field .neon-wrap {
+      transform-origin: center center;
+      will-change: transform, filter;
+      filter: drop-shadow(0 0 5px rgba(180, 220, 255, 0.4)) drop-shadow(0 0 16px rgba(120, 200, 255, 0.22));
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    #neon-field .neon-wrap img {
+      display: block;
+      height: auto;
+      vertical-align: middle;
+      user-select: none;
+      -webkit-user-drag: none;
+      animation: neonHueCycle linear infinite;
+    }
+
+    #neon-field .neon-drift:hover {
+      z-index: 3;
+    }
+
+    #neon-field .neon-drift:hover .neon-wrap {
+      transform: scale(1.18);
+      filter:
+        drop-shadow(0 0 4px rgba(255, 255, 255, 0.95))
+        drop-shadow(0 0 16px rgba(0, 255, 255, 0.9))
+        drop-shadow(0 0 34px rgba(180, 100, 255, 0.8))
+        drop-shadow(0 0 52px rgba(255, 50, 180, 0.65));
+    }
+
+    #neon-field .neon-drift:hover .neon-wrap img {
+      animation-play-state: paused;
+      filter: brightness(1.38) saturate(1.4);
+    }
+
+    @keyframes neonHueCycle {
+      from { filter: hue-rotate(0deg); }
+      to { filter: hue-rotate(360deg); }
+    }
+
+    @keyframes neonDriftA {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(4vw, -3vh) rotate(7deg); }
+      50% { transform: translate(-3vw, 2vh) rotate(-5deg); }
+      75% { transform: translate(2vw, 4vh) rotate(4deg); }
+    }
+
+    @keyframes neonDriftB {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(-5vw, 4vh) rotate(-9deg); }
+      66% { transform: translate(4vw, -2vh) rotate(6deg); }
+    }
+
+    @keyframes neonDriftC {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(3vw, 5vh) rotate(5deg); }
+      40% { transform: translate(-4vw, -2vh) rotate(-7deg); }
+      60% { transform: translate(2vw, -4vh) rotate(8deg); }
+      80% { transform: translate(-2vw, 3vh) rotate(-4deg); }
+    }
+
+    /* --- Hub --- */
+    #hub {
+      position: relative;
+      z-index: 1;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Full-bleed title splash */
+    .hub-splash {
+      width: 100%;
+      padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 5vw, 4rem) clamp(1.25rem, 3vw, 2.5rem);
+      text-align: center;
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .splash-title {
+      margin: 0;
+      padding: 0;
+      font-family: "Bebas Neue", Impact, sans-serif;
+      font-weight: 400;
+      font-size: clamp(2.25rem, 11vw, 12.5rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-align: center;
+      filter: drop-shadow(0 0 40px rgba(94, 234, 212, 0.35)) drop-shadow(0 0 80px rgba(167, 139, 250, 0.2));
+    }
+
+    .splash-title .splash-char {
+      display: inline-block;
+      vertical-align: baseline;
+      cursor: default;
+      transform-origin: 50% 100%;
+      background: linear-gradient(
+        105deg,
+        #5eead4 0%,
+        #7dd3f0 18%,
+        #a78bfa 40%,
+        #f472b6 62%,
+        #fbbf24 82%,
+        #5eead4 100%
+      );
+      background-size: 280% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: splashGradient 10s ease-in-out infinite;
+    }
+
+    .splash-title .splash-char.splash-space {
+      width: 0.28em;
+      min-width: 0.15em;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .splash-title .splash-char:hover {
+        animation: splashGradient 10s ease-in-out infinite, splashLetterJump 0.55s ease;
+      }
+    }
+
+    @keyframes splashLetterJump {
+      0% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-0.22em) scale(1.06); }
+      45% { transform: translateY(-0.06em) scale(1.02); }
+      65% { transform: translateY(-0.14em) scale(1.04); }
+      85% { transform: translateY(-0.03em) scale(1.01); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes splashGradient {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .landing-screen {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.5rem, 5vw, 3rem);
+      gap: clamp(1.5rem, 4vw, 2.75rem);
+    }
+
+    .landing-screen__header {
+      padding-bottom: 0;
+    }
+
+    .btn-lets-go {
+      font: inherit;
+      font-family: "Nunito", "DM Sans", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.9rem 2.4rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      color: #0a1210;
+      background: linear-gradient(165deg, #8fe3d4 0%, #5ebfad 48%, #4a9d8a 100%);
+      box-shadow:
+        0 4px 24px rgba(94, 191, 173, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-lets-go:hover {
+      transform: translateY(-3px) scale(1.02);
+      filter: brightness(1.06);
+      box-shadow:
+        0 8px 36px rgba(94, 191, 173, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+    }
+
+    .btn-lets-go:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .gallery-screen {
+      position: relative;
+      z-index: 1;
+      padding: clamp(1rem, 3vw, 2rem) 0 4rem;
+    }
+
+    .hub-content {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .gallery--planets {
+      grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+    }
+
+    .puzzle-card {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .puzzle-card:hover {
+      border-color: rgba(125, 211, 192, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .puzzle-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-dim), 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .puzzle-card .thumb-wrap {
+      aspect-ratio: 16 / 9;
+      background: #0e0e10;
+      position: relative;
+    }
+
+    .planet-card__video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .planet-card__title-float {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.65rem, 2vw, 1.1rem);
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, transparent 55%);
+    }
+
+    .planet-card__title-text {
+      font-family: "Bebas Neue", Impact, sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.35rem, 4.2vw, 2.15rem);
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      text-align: center;
+      text-transform: uppercase;
+      color: #fafafa;
+      text-shadow:
+        0 2px 18px rgba(0, 0, 0, 0.95),
+        0 0 42px rgba(94, 234, 212, 0.35),
+        0 0 80px rgba(167, 139, 250, 0.2);
+      animation: titleFloat 5s ease-in-out infinite;
+    }
+
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .puzzle-card .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .puzzle-card .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 4;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #e4e4e7;
+    }
+
+    .puzzle-card .badge.prototype {
+      background: rgba(125, 211, 192, 0.25);
+      color: var(--accent);
+      border: 1px solid rgba(125, 211, 192, 0.35);
+    }
+
+    .puzzle-card .badge.placeholder {
+      color: var(--warn);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .puzzle-card .badge.live {
+      background: rgba(94, 191, 173, 0.2);
+      color: var(--accent);
+      border: 1px solid rgba(94, 191, 173, 0.4);
+    }
+
+    .puzzle-card .meta {
+      padding: 1rem 1.1rem 1.15rem;
+    }
+
+    .puzzle-card .meta h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .puzzle-card .meta span {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* --- Puzzle picker modal --- */
+    .puzzle-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1rem, 4vw, 2rem);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .puzzle-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .puzzle-modal__backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 2, 3, 0.82);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+
+    .puzzle-modal__panel {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 520px);
+      max-height: min(92dvh, 900px);
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(18, 18, 22, 0.96);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(125, 211, 192, 0.08);
+      padding: clamp(1rem, 3vw, 1.5rem);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+    }
+
+    .puzzle-modal__close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .puzzle-modal__close:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .puzzle-modal__title {
+      margin: 0;
+      padding-right: 2.5rem;
+      font-size: clamp(1.25rem, 3vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .puzzle-modal__preview {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0e0e10;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+      max-height: min(48vh, 420px);
+    }
+
+    .puzzle-modal__preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      vertical-align: middle;
+    }
+
+    .puzzle-modal__overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .puzzle-modal__overlay canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .puzzle-modal__pieces-label {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .puzzle-modal__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .puzzle-modal__row select {
+      font: inherit;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      min-width: 120px;
+    }
+
+    .puzzle-modal__row select:disabled {
+      opacity: 0.85;
+      cursor: default;
+      border-style: dashed;
+      color: var(--muted);
+    }
+
+    #puzzle-collection-modal .collection-modal__panel {
+      width: min(100%, 640px);
+      max-height: min(90dvh, 760px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: clamp(1.15rem, 3vw, 1.65rem);
+      background: linear-gradient(165deg, rgba(24, 26, 32, 0.98) 0%, rgba(10, 11, 14, 0.99) 100%);
+      border: 1px solid rgba(125, 211, 192, 0.14);
+      box-shadow:
+        0 28px 90px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(125, 211, 192, 0.06) inset,
+        0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    }
+
+    .collection-modal__intro {
+      text-align: center;
+      padding: 0 2.25rem 1rem;
+      margin: 0 -0.25rem 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .collection-modal__heading {
+      margin: 0 0 0.4rem;
+      padding: 0;
+      font-family: "Bebas Neue", Impact, sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.85rem, 5.5vw, 2.5rem);
+      line-height: 1.05;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      background: linear-gradient(105deg, #d2faf1 0%, #9fe8ff 42%, #e9d8ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 16px rgba(94, 234, 212, 0.15));
+    }
+
+    .collection-modal__hint {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .collection-modal__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 520px) {
+      .collection-modal__list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @keyframes pickTileIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .pick-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      color: var(--text);
+      background: #121318;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.35);
+      transition:
+        transform 0.28s cubic-bezier(0.34, 1.2, 0.64, 1),
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+      animation: pickTileIn 0.5s ease backwards;
+    }
+
+    .pick-tile--ready:hover {
+      transform: translateY(-5px);
+      border-color: rgba(125, 211, 192, 0.55);
+      box-shadow:
+        0 18px 52px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(125, 211, 192, 0.25),
+        0 0 48px rgba(94, 191, 173, 0.12);
+    }
+
+    .pick-tile--ready:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .pick-tile--locked {
+      cursor: not-allowed;
+      opacity: 0.88;
+      filter: saturate(0.72) brightness(0.92);
+    }
+
+    .pick-tile__media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #0a0a0d;
+      overflow: hidden;
+    }
+
+    .pick-tile__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .pick-tile--ready:hover .pick-tile__img {
+      transform: scale(1.05);
+    }
+
+    .pick-tile__ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      box-shadow:
+        inset 0 0 0 2px rgba(125, 211, 192, 0.35),
+        inset 0 -80px 70px -40px rgba(94, 191, 173, 0.15);
+      pointer-events: none;
+    }
+
+    .pick-tile__soon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(15, 15, 20, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+    }
+
+    .pick-tile__footer {
+      padding: 0.85rem 1rem 1.05rem;
+      background: linear-gradient(180deg, rgba(22, 23, 30, 1) 0%, rgba(14, 14, 18, 1) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-height: 5.25rem;
+    }
+
+    .pick-tile__title {
+      font-family: "Nunito", "DM Sans", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .pick-tile__desc {
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pick-tile__cta {
+      margin-top: auto;
+      padding-top: 0.45rem;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .pick-tile__cta span {
+      margin-left: 0.15rem;
+      transition: transform 0.2s ease;
+    }
+
+    .pick-tile--ready:hover .pick-tile__cta span {
+      transform: translateX(4px);
+      display: inline-block;
+    }
+
+    .pick-tile--locked .pick-tile__cta {
+      display: none;
+    }
+
+    .puzzle-modal__start {
+      font: inherit;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      margin-top: 0.25rem;
+      background: linear-gradient(165deg, #8fe3d4 0%, #5ebfad 100%);
+      color: #0a1a18;
+      box-shadow: 0 4px 20px rgba(94, 191, 173, 0.35);
+    }
+
+    .puzzle-modal__start:hover {
+      filter: brightness(1.06);
+    }
+
+    /* --- Loading --- */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+      background: rgba(10, 10, 11, 0.92);
+      backdrop-filter: blur(6px);
+    }
+
+    #loading-screen.show {
+      display: flex;
+    }
+
+    .loader {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loading-screen p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* --- Game shell --- */
+    #game-shell {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40000;
+      background: var(--bg);
+    }
+
+    #game-shell.active {
+      display: block;
+    }
+
+    #forPuzzle {
+      border: none;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+    }
+
+    /* Tray where the solved picture belongs — loose pieces live outside this frame */
+    #game-shell {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(125, 211, 192, 0.06), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 10% 80%, rgba(167, 139, 250, 0.05), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 90% 80%, rgba(244, 114, 182, 0.05), transparent 60%),
+        var(--bg);
+    }
+
+    #game-shell .puzzle-assembly-frame {
+      --assembly-accent: rgba(125, 211, 192, 0.55);
+      border-radius: 8px;
+      border: 3px solid var(--assembly-accent, rgba(125, 211, 192, 0.55));
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+        inset 0 0 32px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(125, 211, 192, 0.12),
+        0 0 40px rgba(125, 211, 192, 0.12),
+        0 16px 56px rgba(0, 0, 0, 0.35);
+      background: rgba(12, 12, 16, 0.72);
+      animation: assemblyPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes assemblyPulse {
+      0%, 100% { box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45), inset 0 0 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(125,211,192,0.12), 0 0 32px rgba(125,211,192,0.1), 0 16px 56px rgba(0,0,0,0.35); }
+      50% { box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45), inset 0 0 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(125,211,192,0.2), 0 0 52px rgba(125,211,192,0.22), 0 16px 56px rgba(0,0,0,0.35); }
+    }
+
+    #game-shell .puzzle-ghost {
+      opacity: 0.16;
+      border-radius: 4px;
+    }
+
+    #game-shell .puzzle-tray {
+      border-radius: 12px;
+      border: 1px dashed rgba(125, 211, 192, 0.14);
+      background: linear-gradient(165deg, rgba(255,255,255,0.025), rgba(255,255,255,0.008));
+      pointer-events: none;
+    }
+
+    #game-shell .puzzle-tray.tray-left {
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+    }
+
+    #game-shell .puzzle-tray.tray-right {
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+    }
+
+    #game-shell .puzzle-tray.tray-bottom {
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+    }
+
+    #game-shell .puzzle-piece {
+      filter:
+        drop-shadow(2px 5px 10px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 10px rgba(125, 211, 192, 0.12));
+      transition: filter 0.18s ease, transform 0.12s ease;
+      will-change: transform, filter;
+    }
+
+    #game-shell .puzzle-piece.is-dragging {
+      cursor: grabbing !important;
+      filter:
+        drop-shadow(4px 10px 22px rgba(0, 0, 0, 0.7))
+        drop-shadow(0 0 22px rgba(125, 211, 192, 0.45))
+        drop-shadow(0 0 36px rgba(167, 139, 250, 0.25));
+      transform: scale(1.02);
+    }
+
+    #game-shell .puzzle-piece canvas {
+      display: block;
+      vertical-align: middle;
+    }
+
+    /* In-game menu (from classic puzzle) — tuned for dark shell */
+    #divmenu {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      width: 0;
+      height: 0;
+      cursor: default;
+      z-index: 50001;
+      border-radius: 8px;
+    }
+
+    #divmenu.open {
+      width: auto;
+      min-width: 140px;
+      min-height: 80px;
+      height: auto !important;
+      background-color: rgba(30, 30, 34, 0.92);
+      border: 1px solid var(--border);
+      z-index: 50001;
+      backdrop-filter: blur(8px);
+    }
+
+    #divmenu .title {
+      font-family: "DM Sans", Verdana, sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      position: absolute;
+      top: 0;
+      left: 24px;
+      color: var(--accent);
+      background-color: rgba(30, 30, 34, 0.95);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    #divmenu .line {
+      font-family: "DM Sans", Verdana, sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      text-align: center;
+      position: absolute;
+      width: 120px;
+      left: 8px;
+      color: var(--text);
+      padding: 6px;
+      display: none;
+      border-radius: 8px;
+    }
+
+    #divmenu.open .line {
+      display: block;
+    }
+
+    #divmenu.open .line:hover {
+      background-color: rgba(125, 211, 192, 0.15);
+      cursor: pointer;
+    }
+
+    /* Reward video overlay */
+    #reward-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55000;
+      background: rgba(0, 0, 0, 0.88);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 14px;
+    }
+
+    #reward-overlay.show {
+      display: flex;
+    }
+
+    #reward-overlay video {
+      max-width: min(92vw, 920px);
+      max-height: 78vh;
+      border-radius: 12px;
+      background: #000;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    #reward-overlay button {
+      font: inherit;
+      padding: 10px 22px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    #reward-overlay p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #neon-field .neon-drift {
+        animation: none !important;
+      }
+      #neon-field .neon-wrap img {
+        animation: none !important;
+        filter: hue-rotate(160deg) brightness(1.05);
+      }
+      .splash-title .splash-char {
+        animation: none;
+        background-position: 40% 50%;
+      }
+      .splash-title .splash-char:hover {
+        animation: none;
+      }
+      .planet-card__title-text {
+        animation: none;
+      }
+      .btn-lets-go:hover {
+        transform: none;
+      }
+      .pick-tile {
+        animation: none;
+      }
+      .pick-tile--ready:hover .pick-tile__img {
+        transform: none;
+      }
+      .pick-tile--ready:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="neon-field" aria-hidden="true"></div>
+
+  <section id="hub" aria-label="Puzzle Gallery">
+    <div id="landing-screen" class="landing-screen">
+      <header class="hub-splash landing-screen__header">
+        <h1 class="splash-title" id="splash-heading" aria-label="Puzzle Gallery">
+          <span class="splash-char">P</span><span class="splash-char">u</span><span class="splash-char">z</span><span class="splash-char">z</span><span class="splash-char">l</span><span class="splash-char">e</span><span class="splash-char splash-space" role="presentation">&nbsp;</span><span class="splash-char">G</span><span class="splash-char">a</span><span class="splash-char">l</span><span class="splash-char">l</span><span class="splash-char">e</span><span class="splash-char">r</span><span class="splash-char">y</span>
+        </h1>
+      </header>
+      <button type="button" class="btn-lets-go" id="btnLetsGo">Let’s go!</button>
+    </div>
+
+    <div id="gallery-screen" class="gallery-screen is-hidden" aria-hidden="true">
+      <div class="hub-content">
+        <div class="gallery gallery--planets" id="gallery"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="puzzle-pick-modal" class="puzzle-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="puzzle-modal-title">
+    <div class="puzzle-modal__backdrop" data-close-modal tabindex="-1" aria-hidden="true"></div>
+    <div class="puzzle-modal__panel">
+      <button type="button" class="puzzle-modal__close" data-close-modal aria-label="Close dialog">×</button>
+      <h2 id="puzzle-modal-title" class="puzzle-modal__title"></h2>
+      <div class="puzzle-modal__preview">
+        <img id="puzzle-modal-img" src="" alt="" width="640" height="360" />
+        <div id="puzzle-modal-grid" class="puzzle-modal__overlay" aria-hidden="true">
+          <canvas id="puzzle-modal-canvas" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <p id="puzzle-modal-pieces-label" class="puzzle-modal__pieces-label">How many pieces?</p>
+      <div id="puzzle-modal-pieces-row" class="puzzle-modal__row">
+        <label for="piecePick" class="visually-hidden">Number of pieces</label>
+        <select id="piecePick">
+          <option value="12">12</option>
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="200">200</option>
+          <option value="500">500</option>
+        </select>
+      </div>
+      <button type="button" class="puzzle-modal__start" id="btnModalStart">Start puzzle</button>
+    </div>
+  </div>
+
+  <div id="puzzle-collection-modal" class="puzzle-modal collection-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="collection-modal-title">
+    <div class="puzzle-modal__backdrop" data-close-collection tabindex="-1" aria-hidden="true"></div>
+    <div class="puzzle-modal__panel collection-modal__panel">
+      <button type="button" class="puzzle-modal__close" data-close-collection aria-label="Close dialog">×</button>
+      <div class="collection-modal__intro">
+        <h2 id="collection-modal-title" class="collection-modal__heading"></h2>
+        <p class="collection-modal__hint">Pick an artwork to solve as a jigsaw.</p>
+      </div>
+      <div id="collection-puzzle-list" class="collection-modal__list" role="list"></div>
+    </div>
+  </div>
+
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="loader" aria-hidden="true"></div>
+    <p id="loading-text">Preparing puzzle…</p>
+  </div>
+
+  <div id="game-shell">
+    <div id="forPuzzle"></div>
+  </div>
+
+  <div id="reward-overlay" aria-hidden="true">
+    <video id="reward-video" playsinline controls></video>
+    <p>Nice — here’s the full clip.</p>
+    <button type="button" id="reward-close">Close</button>
+  </div>
+
+  <script src="classic_puzzle.js"></script>
+  <script>
+(function () {
+  /* ─── Lock click ───────────────────────────────────────────────────────────
+     Plays a short synthesized "snap" whenever two puzzle pieces lock together.
+     Hooks into Puzzle.prototype.merge after classic_puzzle.js has loaded so we
+     don't touch the underlying library. Web Audio = no asset to download. */
+  var hubAudioCtx = null;
+  function hubGetAudioCtx() {
+    if (hubAudioCtx) return hubAudioCtx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { hubAudioCtx = new AC(); } catch (e) { return null; }
+    return hubAudioCtx;
+  }
+
+  var lastClickTime = 0;
+  function playLockClick() {
+    var ctx = hubGetAudioCtx();
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      try { ctx.resume(); } catch (e) {}
+    }
+    // throttle so a multi-merge drop fires one click, not several stacked
+    var nowMs = Date.now();
+    if (nowMs - lastClickTime < 60) return;
+    lastClickTime = nowMs;
+
+    var now = ctx.currentTime;
+
+    // tiny noise burst — the "click" body
+    var burstDur = 0.045;
+    var bufSize = Math.max(1, Math.floor(ctx.sampleRate * burstDur));
+    var buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < bufSize; i++) {
+      var env = Math.pow(1 - i / bufSize, 2.4);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    var noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    var nFilter = ctx.createBiquadFilter();
+    nFilter.type = "bandpass";
+    nFilter.frequency.value = 2400;
+    nFilter.Q.value = 1.1;
+    var nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.32, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + burstDur);
+    noise.connect(nFilter); nFilter.connect(nGain); nGain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + burstDur + 0.01);
+
+    // tonal tail — the "snap" pitch sweep
+    var osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+    var oGain = ctx.createGain();
+    oGain.gain.setValueAtTime(0.0001, now);
+    oGain.gain.exponentialRampToValueAtTime(0.18, now + 0.005);
+    oGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    osc.connect(oGain); oGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  }
+
+  if (typeof Puzzle === "function" && Puzzle.prototype && typeof Puzzle.prototype.merge === "function") {
+    var originalMerge = Puzzle.prototype.merge;
+    Puzzle.prototype.merge = function () {
+      var rv = originalMerge.apply(this, arguments);
+      try { playLockClick(); } catch (e) {}
+      return rv;
+    };
+  }
+
+  /* ─── Grid lock ───────────────────────────────────────────────────────────
+     When a piece is dropped close enough to its correct absolute grid spot,
+     snap the entire polyPiece to its exact target position and mark it as
+     locked so the player can no longer drag it. Locked pieces still act as
+     valid merge neighbors for other pieces dropped beside them.            */
+
+  function findPolyForPiece(puzzle, piece) {
+    if (!puzzle || !piece) return null;
+    for (var i = 0; i < puzzle.polyPieces.length; i++) {
+      var pieces = puzzle.polyPieces[i].pieces;
+      for (var j = 0; j < pieces.length; j++) {
+        if (pieces[j] === piece) return puzzle.polyPieces[i];
+      }
+    }
+    return null;
+  }
+
+  function pieceTargetLeft(puzzle, pc) {
+    if (pc.targetLeft) return pc.targetLeft(puzzle);
+    return puzzle.assemblyOffX + pc.kx * puzzle.dx - (pc.pad || 0);
+  }
+
+  function pieceTargetTop(puzzle, pc) {
+    if (pc.targetTop) return pc.targetTop(puzzle);
+    return puzzle.assemblyOffY + pc.ky * puzzle.dy - (pc.pad || 0);
+  }
+
+  function isPolyAtGridSpot(puzzle, poly) {
+    if (!poly || !poly.pieces || !poly.pieces.length) return false;
+    var tol = puzzle.dCoupling;
+    for (var i = 0; i < poly.pieces.length; i++) {
+      var pc = poly.pieces[i];
+      var x = parseFloat(pc.theDiv.style.left);
+      var y = parseFloat(pc.theDiv.style.top);
+      if (Math.abs(x - pieceTargetLeft(puzzle, pc)) > tol) return false;
+      if (Math.abs(y - pieceTargetTop(puzzle, pc)) > tol) return false;
+    }
+    return true;
+  }
+
+  function snapPolyToGrid(puzzle, poly) {
+    for (var i = 0; i < poly.pieces.length; i++) {
+      var pc = poly.pieces[i];
+      pc.theDiv.style.left = pieceTargetLeft(puzzle, pc) + "px";
+      pc.theDiv.style.top = pieceTargetTop(puzzle, pc) + "px";
+      pc.theDiv.style.zIndex = "2";
+    }
+    poly.gridLocked = true;
+  }
+
+  if (typeof Puzzle === "function" && Puzzle.prototype && typeof Puzzle.prototype.mouseUpGame === "function") {
+    var originalMouseUp = Puzzle.prototype.mouseUpGame;
+    Puzzle.prototype.mouseUpGame = function (event) {
+      // capture the actual Piece object being dragged so we can find it after merges
+      var anchorPiece = null;
+      if (this.pieceMove && typeof this.pieceMove.pp === "number") {
+        var poly = this.polyPieces[this.pieceMove.pp];
+        if (poly && poly.pieces && poly.pieces.length) anchorPiece = poly.pieces[0];
+      }
+
+      originalMouseUp.call(this, event);
+
+      if (!anchorPiece) return;
+      var newPoly = findPolyForPiece(this, anchorPiece);
+      if (!newPoly || newPoly.gridLocked) return;
+
+      if (isPolyAtGridSpot(this, newPoly)) {
+        snapPolyToGrid(this, newPoly);
+        try { playLockClick(); } catch (e) {}
+      }
+    };
+  }
+
+  /* Skip locked polyPieces when looking for a piece to drag. */
+  if (typeof Puzzle === "function" && Puzzle.prototype && typeof Puzzle.prototype.lookForPiece === "function") {
+    var originalLookFor = Puzzle.prototype.lookForPiece;
+    Puzzle.prototype.lookForPiece = function (event) {
+      var x = event.x - this.mouseOffsX;
+      var y = event.y - this.mouseOffsY;
+      for (var kp = this.polyPieces.length - 1; kp >= 0; kp--) {
+        if (this.polyPieces[kp].gridLocked) continue;
+        var pieces = this.polyPieces[kp].pieces;
+        for (var kn = pieces.length - 1; kn >= 0; kn--) {
+          if (pieces[kn].insidePiece(x, y)) return { pp: kp, pc: kn };
+        }
+      }
+      return false;
+    };
+  }
+
+  /** Optional palette of three #hex accents — each placeholder gets its own frame border color. */
+  function threePlaceholderPuzzles(accents) {
+    accents = accents || [];
+    return [0, 1, 2].map(function (i) {
+      var o = {
+        title: "Coming soon",
+        placeholder: true,
+        blurb: "Placeholder — add your puzzle here."
+      };
+      if (accents[i]) o.assemblyAccent = accents[i];
+      return o;
+    });
+  }
+
+  var BRAIN_BEAN_SRC = "https://static.wixstatic.com/media/0caac7_3286ae7a05b349e3985a6a324b7c6764~mv2.jpg";
+
+  var GALLERY = [
+    {
+      title: "Planet Zee",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_79482a1e700843e08464c50db54f9f70/1080p/mp4/file.mp4",
+      puzzles: [
+        {
+          title: "Brain Bean Coffee",
+          blurb: "Brain Bean artwork.",
+          imageSrc: BRAIN_BEAN_SRC,
+          fixedPieceCount: 100,
+          assemblyAccent: "#c62828"
+        }
+      ].concat(threePlaceholderPuzzles(["#fb923c", "#f97316", "#ea580c"]))
+    },
+    {
+      title: "Yaaargh's Revenge",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_9382c02862e1482e86271f75ff75dc1f/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#c084fc", "#a855f7", "#7c3aed"])
+    },
+    {
+      title: "OOGH-IV",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_a53f86e691504629ad75eaa660b3ca0c/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#22d3ee", "#06b6d4", "#0891b2"])
+    },
+    {
+      title: "Prearth",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_5e871bafdf5e440e8cfc613ac386f9fd/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#4ade80", "#22c55e", "#15803d"])
+    },
+    {
+      title: "That Other Planet",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_72c26fb141fb4ba9984015abe3d3be14/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#f472b6", "#ec4899", "#db2777"])
+    },
+    {
+      title: "Figuria",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_abd1be771f7d4c08a5a2b4dcafedbe29/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#6ee7b7", "#34d399", "#059669"])
+    },
+    {
+      title: "Den's Crevice",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_8ecfb33454044103813ab1c25ae5e126/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#a8a29e", "#78716c", "#57534e"])
+    },
+    {
+      title: "Heliumdrum",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_e794ab14bb95473c81dceb886b8b8754/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#fde047", "#facc15", "#ca8a04"])
+    },
+    {
+      title: "Washy Washy II",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_1fb04def546547f2a2ddc11c2f66ba3b/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#7dd3fc", "#38bdf8", "#0284c7"])
+    },
+    {
+      title: "Yarnia",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_bcde7d0aad1d49e0867808e3b3fe528e/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#fca5a5", "#fb7185", "#e11d48"])
+    },
+    {
+      title: "Hungary",
+      videoSrc: "https://video.wixstatic.com/video/6c593b_dc809093b8174480bab7761bd4519802/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#93c5fd", "#3b82f6", "#1d4ed8"])
+    },
+    {
+      title: "Guffaw-7",
+      videoSrc: "https://video.wixstatic.com/video/f08d21_e0fe5177066b441baf1a318c823b000a/1080p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#ddd6fe", "#a78bfa", "#7c3aed"])
+    },
+    {
+      title: "Spee-ider Grove",
+      videoSrc: "https://video.wixstatic.com/video/0caac7_d276cd571c864d4185a1d1987e47ee3c/720p/mp4/file.mp4",
+      puzzles: threePlaceholderPuzzles(["#86efac", "#4ade80", "#16a34a"])
+    }
+  ];
+
+  var hub = document.getElementById("hub");
+  var landingScreen = document.getElementById("landing-screen");
+  var galleryScreen = document.getElementById("gallery-screen");
+  var btnLetsGo = document.getElementById("btnLetsGo");
+  var galleryEl = document.getElementById("gallery");
+  var loadingScreen = document.getElementById("loading-screen");
+  var loadingText = document.getElementById("loading-text");
+  var gameShell = document.getElementById("game-shell");
+  var forPuzzle = document.getElementById("forPuzzle");
+  var puzzleModal = document.getElementById("puzzle-pick-modal");
+  var puzzleModalImg = document.getElementById("puzzle-modal-img");
+  var puzzleModalTitle = document.getElementById("puzzle-modal-title");
+  var btnModalStart = document.getElementById("btnModalStart");
+  var collectionModal = document.getElementById("puzzle-collection-modal");
+  var collectionModalTitle = document.getElementById("collection-modal-title");
+  var collectionPuzzleList = document.getElementById("collection-puzzle-list");
+
+  var selectedIndex = -1;
+  var selectedLeafIndex = -1;
+  var lastModalTrigger = null;
+
+  function getSelectedPuzzle() {
+    if (selectedIndex < 0) return null;
+    var g = GALLERY[selectedIndex];
+    if (g.puzzles && g.puzzles.length) {
+      if (selectedLeafIndex < 0 || selectedLeafIndex >= g.puzzles.length) return null;
+      return g.puzzles[selectedLeafIndex];
+    }
+    return g;
+  }
+
+  var NEON_PIECE_SRC =
+    "https://static.wixstatic.com/media/0caac7_fac80efa1fff4ee1b7574c10fbcc527b~mv2.png";
+
+  function initNeonField() {
+    var field = document.getElementById("neon-field");
+    if (!field) return;
+    var drifts = ["neonDriftA", "neonDriftB", "neonDriftC"];
+    var count = 78;
+    for (var i = 0; i < count; i++) {
+      var outer = document.createElement("div");
+      outer.className = "neon-drift";
+      outer.style.left = Math.random() * 110 - 8 + "%";
+      outer.style.top = Math.random() * 120 - 12 + "%";
+      outer.style.opacity = String(0.34 + Math.random() * 0.62);
+      var driftDur = 20 + Math.random() * 32;
+      var driftDel = -(Math.random() * 45);
+      outer.style.animation =
+        drifts[(i + Math.floor(Math.random() * 3)) % drifts.length] +
+        " " +
+        driftDur +
+        "s ease-in-out " +
+        driftDel +
+        "s infinite";
+
+      var inner = document.createElement("div");
+      inner.className = "neon-wrap";
+
+      var img = document.createElement("img");
+      img.src = NEON_PIECE_SRC;
+      img.alt = "";
+      img.decoding = "async";
+      img.loading = "lazy";
+      var pieceW = 24 + Math.random() * 88;
+      img.style.width = pieceW + "px";
+      var hueDur = 6.5 + Math.random() * 17;
+      var hueDel = -(Math.random() * 28);
+      img.style.animationDuration = hueDur + "s";
+      img.style.animationDelay = hueDel + "s";
+      if (Math.random() > 0.48) img.style.animationDirection = "reverse";
+
+      inner.appendChild(img);
+      outer.appendChild(inner);
+      field.appendChild(outer);
+    }
+  }
+
+  function placeholderDataUrl(title, index) {
+    var w = 960, h = 540;
+    var c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    var g = c.getContext("2d");
+    var hue = (index * 47 + 210) % 360;
+    var grd = g.createLinearGradient(0, 0, w, h);
+    grd.addColorStop(0, "hsl(" + hue + ",42%,22%)");
+    grd.addColorStop(1, "hsl(" + (hue + 40) + ",38%,12%)");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,255,255,0.06)";
+    for (var i = 0; i < 40; i++) {
+      g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 2 + Math.random() * 80);
+    }
+    g.fillStyle = "rgba(255,255,255,0.88)";
+    g.font = "bold 52px DM Sans, system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(title, w / 2, h / 2 - 12);
+    g.font = "22px DM Sans, system-ui, sans-serif";
+    g.fillStyle = "rgba(255,255,255,0.55)";
+    g.fillText("Placeholder", w / 2, h / 2 + 38);
+    return c.toDataURL("image/jpeg", 0.92);
+  }
+
+  var frameCache = {};
+
+  function captureVideoDataURL(url) {
+    if (frameCache[url]) return Promise.resolve(frameCache[url]);
+    return new Promise(function (resolve, reject) {
+      var v = document.createElement("video");
+      v.crossOrigin = "anonymous";
+      v.playsInline = true;
+      v.preload = "auto";
+      v.muted = true;
+      var done = false;
+      function finish(ok, err) {
+        if (done) return;
+        done = true;
+        v.removeAttribute("src");
+        v.load();
+        if (ok) {
+          frameCache[url] = ok;
+          resolve(ok);
+        } else reject(err);
+      }
+      function draw() {
+        try {
+          var wi = v.videoWidth, he = v.videoHeight;
+          if (!wi || !he) {
+            finish(null, new Error("Could not read video dimensions."));
+            return;
+          }
+          var c = document.createElement("canvas");
+          c.width = wi;
+          c.height = he;
+          c.getContext("2d").drawImage(v, 0, 0);
+          finish(c.toDataURL("image/jpeg", 0.92));
+        } catch (e) {
+          finish(null, e);
+        }
+      }
+      v.addEventListener("error", function () {
+        finish(null, new Error("Video failed to load."));
+      }, { once: true });
+      v.addEventListener("seeked", function () {
+        requestAnimationFrame(draw);
+      }, { once: true });
+      v.addEventListener("loadedmetadata", function () {
+        v.currentTime = 0;
+      }, { once: true });
+      v.src = url;
+      if (v.readyState >= 1) v.currentTime = 0;
+      setTimeout(function () {
+        if (!done && v.readyState >= 2 && v.videoWidth) requestAnimationFrame(draw);
+      }, 700);
+    });
+  }
+
+  function buildGallery() {
+    GALLERY.forEach(function (item, index) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "puzzle-card puzzle-card--planet";
+      btn.dataset.index = String(index);
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", item.title + " — open puzzles");
+
+      var thumbWrap = document.createElement("div");
+      thumbWrap.className = "thumb-wrap";
+
+      var vid = document.createElement("video");
+      vid.className = "planet-card__video";
+      vid.src = item.videoSrc;
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.setAttribute("playsinline", "");
+      vid.preload = "metadata";
+      vid.addEventListener("loadeddata", function () {
+        vid.play().catch(function () {});
+      });
+
+      var titleFloat = document.createElement("div");
+      titleFloat.className = "planet-card__title-float";
+      var titleText = document.createElement("span");
+      titleText.className = "planet-card__title-text";
+      titleText.textContent = item.title;
+      titleText.style.animationDelay = ((index * 0.14) % 1.6).toFixed(2) + "s";
+      titleFloat.appendChild(titleText);
+
+      thumbWrap.appendChild(vid);
+      thumbWrap.appendChild(titleFloat);
+
+      btn.appendChild(thumbWrap);
+
+      btn.addEventListener("click", function () {
+        lastModalTrigger = btn;
+        galleryEl.querySelectorAll(".puzzle-card").forEach(function (c) {
+          c.classList.remove("selected");
+          c.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", "true");
+        selectedIndex = index;
+        selectedLeafIndex = -1;
+        openCollectionModal(index);
+      });
+
+      galleryEl.appendChild(btn);
+    });
+  }
+
+  function closeCollectionModal(opts) {
+    var returnFocus = !opts || opts.returnFocus !== false;
+    if (!collectionModal) return;
+    collectionModal.classList.remove("is-open");
+    collectionModal.setAttribute("aria-hidden", "true");
+    if (!puzzleModal || !puzzleModal.classList.contains("is-open")) {
+      document.body.style.overflow = "";
+    }
+    if (returnFocus && lastModalTrigger && typeof lastModalTrigger.focus === "function") {
+      lastModalTrigger.focus();
+    }
+  }
+
+  function openCollectionModal(galleryIndex) {
+    var pack = GALLERY[galleryIndex];
+    if (!pack || !pack.puzzles || !pack.puzzles.length || !collectionModal || !collectionPuzzleList) return;
+    selectedIndex = galleryIndex;
+    selectedLeafIndex = -1;
+    collectionModalTitle.textContent = pack.title;
+    collectionPuzzleList.innerHTML = "";
+
+    pack.puzzles.forEach(function (puz, j) {
+      var opt = document.createElement("button");
+      opt.type = "button";
+      opt.className = "pick-tile " + (puz.placeholder ? "pick-tile--locked" : "pick-tile--ready");
+      opt.style.animationDelay = j * 0.07 + "s";
+      opt.setAttribute("role", "listitem");
+
+      if (puz.placeholder) {
+        opt.disabled = true;
+        opt.setAttribute("aria-disabled", "true");
+      }
+
+      var media = document.createElement("div");
+      media.className = "pick-tile__media";
+
+      var th = document.createElement("img");
+      th.className = "pick-tile__img";
+      th.alt = "";
+      if (puz.placeholder) {
+        th.src = placeholderDataUrl(puz.title, galleryIndex * 10 + j);
+      } else if (puz.imageSrc) {
+        th.src = puz.imageSrc;
+      } else if (puz.videoSrc) {
+        th.decoding = "async";
+        captureVideoDataURL(puz.videoSrc).then(function (u) {
+          th.src = u;
+        }).catch(function () {
+          th.src = placeholderDataUrl(puz.title, galleryIndex * 100 + j);
+        });
+      } else {
+        th.src = placeholderDataUrl(puz.title, galleryIndex * 100 + j);
+      }
+
+      media.appendChild(th);
+
+      if (puz.placeholder) {
+        var soon = document.createElement("span");
+        soon.className = "pick-tile__soon";
+        soon.textContent = "Soon";
+        media.appendChild(soon);
+      } else {
+        var ring = document.createElement("span");
+        ring.className = "pick-tile__ring";
+        ring.setAttribute("aria-hidden", "true");
+        media.appendChild(ring);
+      }
+
+      var foot = document.createElement("div");
+      foot.className = "pick-tile__footer";
+
+      var titleEl = document.createElement("span");
+      titleEl.className = "pick-tile__title";
+      titleEl.textContent = puz.title;
+      foot.appendChild(titleEl);
+
+      if (puz.blurb) {
+        var desc = document.createElement("span");
+        desc.className = "pick-tile__desc";
+        desc.textContent = puz.blurb;
+        foot.appendChild(desc);
+      }
+
+      if (!puz.placeholder) {
+        var cta = document.createElement("span");
+        cta.className = "pick-tile__cta";
+        cta.innerHTML = 'Play <span aria-hidden="true">→</span>';
+        foot.appendChild(cta);
+        opt.addEventListener("click", function () {
+          selectedLeafIndex = j;
+          closeCollectionModal({ returnFocus: false });
+          openPuzzleModal(galleryIndex);
+        });
+      }
+
+      opt.appendChild(media);
+      opt.appendChild(foot);
+
+      collectionPuzzleList.appendChild(opt);
+    });
+
+    collectionModal.classList.add("is-open");
+    collectionModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function showLoading(msg) {
+    loadingText.textContent = msg || "Preparing puzzle…";
+    loadingScreen.classList.add("show");
+  }
+
+  function hideLoading() {
+    loadingScreen.classList.remove("show");
+  }
+
+  function getImageForItem(item, index) {
+    if (item.imageSrc) return Promise.resolve(item.imageSrc);
+    if (item.videoSrc) return captureVideoDataURL(item.videoSrc);
+    return Promise.resolve(placeholderDataUrl(item.title, index));
+  }
+
+  /** Preview uses the same cut as classic_puzzle.js (interlocking tabs, seeded). */
+  function buildPreviewPieceMatrix(npieces, imgW, imgH, seed) {
+    if (window.ClassicPuzzle && typeof ClassicPuzzle.buildPieceMatrixFromSeed === "function") {
+      return ClassicPuzzle.buildPieceMatrixFromSeed(npieces, imgW, imgH, seed >>> 0);
+    }
+    return { pieces: [], nx: 4, ny: 4, dx: imgW / 4, dy: imgH / 4 };
+  }
+
+  function previewOverlaySeed(galleryIndex, leafIndex, np, iw, ih) {
+    var leaf = leafIndex != null && leafIndex >= 0 ? (leafIndex + 1) * 1315423911 : 0;
+    var x = galleryIndex * 373587911 + leaf + np * 7919 + iw * 64513 + ih * 12289;
+    return (x ^ (x >>> 16)) >>> 0;
+  }
+
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0;
+      seed = (seed + 0x6d2b79f5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getEffectivePieceCount() {
+    var leaf = getSelectedPuzzle();
+    if (leaf && leaf.fixedPieceCount != null) return leaf.fixedPieceCount;
+    var pick = document.getElementById("piecePick");
+    return pick ? parseInt(pick.value, 10) || 25 : 25;
+  }
+
+  function applyModalPieceControlsForItem(item) {
+    var piecePick = document.getElementById("piecePick");
+    var label = document.getElementById("puzzle-modal-pieces-label");
+    if (!piecePick || !label) return;
+    label.textContent = "How many pieces?";
+    if (item && item.fixedPieceCount != null) {
+      piecePick.value = String(item.fixedPieceCount);
+      piecePick.disabled = true;
+    } else {
+      piecePick.disabled = false;
+    }
+  }
+
+  function updateModalPieceGrid() {
+    var canvas = document.getElementById("puzzle-modal-canvas");
+    var pick = document.getElementById("piecePick");
+    if (!canvas || !pick || !puzzleModalImg) return;
+    var np = getEffectivePieceCount();
+    var iw = puzzleModalImg.naturalWidth;
+    var ih = puzzleModalImg.naturalHeight;
+    var ctx = canvas.getContext("2d");
+    if (!iw || !ih) {
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    var rw = puzzleModalImg.offsetWidth;
+    var rh = puzzleModalImg.offsetHeight;
+    if (rw < 2 || rh < 2) return;
+
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rw * dpr);
+    canvas.height = Math.round(rh * dpr);
+
+    var gi = selectedIndex >= 0 ? selectedIndex : 0;
+    var seed = previewOverlaySeed(gi, selectedLeafIndex, np, iw, ih);
+    var geom;
+    try {
+      geom = buildPreviewPieceMatrix(np, iw, ih, seed);
+    } catch (e) {
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    var scale = Math.max(rw / iw, rh / ih);
+    var u0 = (iw - rw / scale) / 2;
+    var v0 = (ih - rh / scale) / 2;
+
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, -u0 * scale * dpr, -v0 * scale * dpr);
+
+    var lineCssPx = 1.35;
+    ctx.lineWidth = lineCssPx / (scale * dpr);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    var pc;
+    for (var py = 0; py < geom.ny; py++) {
+      for (var px = 0; px < geom.nx; px++) {
+        pc = geom.pieces[py][px];
+        ctx.beginPath();
+        pc.drawPath(ctx, 0, 0);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function closePuzzleModal() {
+    if (!puzzleModal) return;
+    puzzleModal.classList.remove("is-open");
+    puzzleModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (lastModalTrigger && typeof lastModalTrigger.focus === "function") {
+      lastModalTrigger.focus();
+    }
+  }
+
+  function openPuzzleModal(index) {
+    selectedIndex = index;
+    var item = getSelectedPuzzle();
+    if (!item || !puzzleModal) return;
+    applyModalPieceControlsForItem(item);
+    puzzleModalTitle.textContent = item.title;
+    puzzleModalImg.alt = item.title;
+
+    var card = galleryEl.querySelector('.puzzle-card[data-index="' + index + '"]');
+    var thumb = card && card.querySelector(".thumb-wrap img");
+    var galleryEntry = GALLERY[index];
+    var skipThumb = galleryEntry && galleryEntry.puzzles && galleryEntry.puzzles.length;
+    if (thumb && thumb.src && !skipThumb) {
+      puzzleModalImg.src = thumb.src;
+    }
+
+    getImageForItem(item, index).then(function (url) {
+      puzzleModalImg.src = url;
+      if (puzzleModalImg.complete && puzzleModalImg.naturalWidth) updateModalPieceGrid();
+    });
+
+    puzzleModal.classList.add("is-open");
+    puzzleModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function () {
+      if (btnModalStart) btnModalStart.focus();
+    }, 50);
+  }
+
+  function startGameFromModal() {
+    if (selectedIndex < 0) return;
+    var item = getSelectedPuzzle();
+    if (!item) return;
+    var piecePick = document.getElementById("piecePick");
+    var np =
+      item.fixedPieceCount != null
+        ? item.fixedPieceCount
+        : piecePick
+          ? Number(piecePick.value)
+          : 25;
+    closePuzzleModal();
+    showLoading("Loading puzzle…");
+    getImageForItem(item, selectedIndex)
+      .then(function (dataUrl) {
+        return new Promise(function (resolve, reject) {
+          var im = new Image();
+          im.onload = function () {
+            resolve({ dataUrl: dataUrl, w: im.naturalWidth, h: im.naturalHeight });
+          };
+          im.onerror = function () {
+            reject(new Error("Could not decode puzzle image."));
+          };
+          im.src = dataUrl;
+        });
+      })
+      .then(function (pack) {
+        var seed = previewOverlaySeed(selectedIndex, selectedLeafIndex, np, pack.w, pack.h);
+        hub.style.display = "none";
+        hideLoading();
+        gameShell.classList.add("active");
+        forPuzzle.innerHTML = "";
+        window.gamePuzzle = new Puzzle({
+          img: pack.dataUrl,
+          width: window.innerWidth,
+          height: window.innerHeight,
+          idiv: "forPuzzle",
+          npieces: np,
+          hubMode: true,
+          randomSeed: seed,
+          rewardVideoUrl: item.rewardVideo && item.videoSrc ? item.videoSrc : (item.rewardVideoUrl || ""),
+          assemblyAccent: typeof item.assemblyAccent === "string" ? item.assemblyAccent : ""
+        });
+      })
+      .catch(function (err) {
+        hideLoading();
+        alert(err && err.message ? err.message : String(err));
+      });
+  }
+
+  if (btnModalStart) btnModalStart.addEventListener("click", startGameFromModal);
+
+  if (puzzleModal) {
+    puzzleModal.querySelectorAll("[data-close-modal]").forEach(function (el) {
+      el.addEventListener("click", closePuzzleModal);
+    });
+  }
+
+  if (collectionModal) {
+    collectionModal.querySelectorAll("[data-close-collection]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        closeCollectionModal();
+      });
+    });
+  }
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    if (collectionModal && collectionModal.classList.contains("is-open")) {
+      ev.preventDefault();
+      closeCollectionModal();
+      return;
+    }
+    if (!puzzleModal || !puzzleModal.classList.contains("is-open")) return;
+    ev.preventDefault();
+    closePuzzleModal();
+  });
+
+  var piecePickEl = document.getElementById("piecePick");
+  if (piecePickEl) piecePickEl.addEventListener("change", updateModalPieceGrid);
+  if (puzzleModalImg) puzzleModalImg.addEventListener("load", updateModalPieceGrid);
+
+  var puzzleModalPreview = document.querySelector(".puzzle-modal__preview");
+  if (puzzleModalPreview && typeof ResizeObserver !== "undefined") {
+    var modalPreviewRo = new ResizeObserver(function () {
+      if (puzzleModal && puzzleModal.classList.contains("is-open")) updateModalPieceGrid();
+    });
+    modalPreviewRo.observe(puzzleModalPreview);
+  }
+
+  window.exitPuzzleToHub = function () {
+    try {
+      if (window.gamePuzzle && typeof window.gamePuzzle.removeAllListeners === "function") {
+        window.gamePuzzle.removeAllListeners();
+      }
+    } catch (e) {}
+    forPuzzle.innerHTML = "";
+    window.gamePuzzle = null;
+    gameShell.classList.remove("active");
+    hub.style.display = "";
+    if (landingScreen) landingScreen.classList.add("is-hidden");
+    if (galleryScreen) {
+      galleryScreen.classList.remove("is-hidden");
+      galleryScreen.setAttribute("aria-hidden", "false");
+    }
+  };
+
+  if (btnLetsGo && landingScreen && galleryScreen) {
+    btnLetsGo.addEventListener("click", function () {
+      landingScreen.classList.add("is-hidden");
+      galleryScreen.classList.remove("is-hidden");
+      galleryScreen.setAttribute("aria-hidden", "false");
+      btnLetsGo.setAttribute("aria-hidden", "true");
+    });
+  }
+
+  var rewardOverlay = document.getElementById("reward-overlay");
+  var rewardVideo = document.getElementById("reward-video");
+  document.getElementById("reward-close").addEventListener("click", function () {
+    rewardVideo.pause();
+    rewardOverlay.classList.remove("show");
+    rewardOverlay.setAttribute("aria-hidden", "true");
+  });
+
+  window.addEventListener("puzzleRewardVideo", function (ev) {
+    var url = ev.detail && ev.detail.url;
+    if (!url) return;
+    rewardVideo.src = url;
+    rewardOverlay.classList.add("show");
+    rewardOverlay.setAttribute("aria-hidden", "false");
+    rewardVideo.currentTime = 0;
+    rewardVideo.play().catch(function () {
+      rewardVideo.muted = true;
+      rewardVideo.play();
+    });
+  });
+
+  window.addEventListener("resize", function () {
+    if (!gameShell.classList.contains("active") || !window.gamePuzzle) return;
+  });
+
+  initNeonField();
+  buildGallery();
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inside Her Head</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --font: 'Outfit', sans-serif;
+      --font-serif: 'Playfair Display', serif;
+      --ink: #0d0c0b;
+      --smoke: #1a1816;
+      --cream: #e8e4df;
+      --muted: #6b6560;
+      --glow: rgba(200, 180, 160, 0.15);
+      --accent: #c9a86c;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--ink);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      cursor: auto;
+    }
+
+    /* A thought caught in motion. Native pointer remains the fallback. */
+    #thoughtTrail { position:fixed; inset:0; width:100%; height:100%;
+      pointer-events:none; z-index:99999; }
+    @media (hover:hover) and (pointer:fine) {
+      html.thought-cursor, html.thought-cursor * { cursor:none!important; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .cover-title span { animation:none!important; }
+    }
+
+    /* ---------- COVER ---------- */
+    .cover {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      cursor: pointer;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    .cover.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-bg-video {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .cover-bg-video video {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(0.6) brightness(0.5) contrast(1.05);
+      animation: coverVideoDrift 25s ease-in-out infinite alternate;
+    }
+    @keyframes coverVideoDrift {
+      0% { transform: scale(1) translate(0, 0); }
+      100% { transform: scale(1.08) translate(1%, 0.5%); }
+    }
+
+    .cover-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.7) 100%);
+    }
+    .cover-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 100% 80% at 50% 45%, transparent 0%, transparent 35%, rgba(0,0,0,0.4) 100%);
+    }
+    .cover-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% 45%, var(--glow) 0%, transparent 55%);
+    }
+
+    /* ----- Cover hero: your image, one central reveal ----- */
+    .cover-bloom {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin-bottom: 2rem;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-bloom-center {
+      width: 160px;
+      height: 160px;
+      background: url('https://static.wixstatic.com/media/0caac7_152558d99755492a9807423cadcbea00~mv2.png') center/contain no-repeat;
+      filter: drop-shadow(0 0 30px rgba(201, 168, 108, 0.25)) sepia(0.08) contrast(1.02) brightness(1.02);
+      opacity: 0;
+      transform: scale(0.3);
+      animation: coverReveal 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards, coverBreathe 5s ease-in-out 1.8s infinite;
+    }
+
+    @keyframes coverReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.25);
+        filter: drop-shadow(0 0 40px rgba(201, 168, 108, 0.15)) sepia(0.08) contrast(1.02) brightness(1.02) blur(8px);
+      }
+      50% {
+        opacity: 0.7;
+        filter: drop-shadow(0 0 35px rgba(201, 168, 108, 0.2)) sepia(0.08) contrast(1.02) brightness(1.02) blur(2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: drop-shadow(0 0 30px rgba(201, 168, 108, 0.25)) sepia(0.08) contrast(1.02) brightness(1.02) blur(0);
+      }
+    }
+
+    @keyframes coverBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .cover-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeInUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.4s forwards;
+    }
+    .cover-title span {
+      font-style: italic; font-weight: 400;
+      color: #ddc596;
+      background: linear-gradient(115deg, #b89760 5%, #dfc391 26%,
+        #f6eada 43%, #dbc7a8 55%, #c2a072 75%, #eee0c9 95%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 8px rgba(201,168,108,.09));
+      animation: pearlLight 16s ease-in-out infinite alternate;
+    }
+    @keyframes pearlLight {
+      from { background-position: 0% 50%; }
+      to { background-position: 100% 50%; }
+    }
+    .cover-title { margin-bottom: 1.25rem; }
+    .cover-story {
+      font-family: var(--font-serif);
+      font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--cream);
+      opacity: 0;
+      max-width: 28ch;
+      margin: 0 auto 2rem;
+      text-align: center;
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.7s ease-out 1.75s forwards;
+    }
+    .cover-hint {
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.6s ease-out 2.1s forwards, breathe 2.5s ease-in-out 2.7s infinite;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* ---------- SNIPPET VIEW ---------- */
+    .snippet-view {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+    }
+    .snippet-view.active { display: block; }
+
+    .snippet-video-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    .snippet-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .snippet-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 35%, transparent 70%, rgba(0,0,0,0.3) 100%);
+      pointer-events: none;
+    }
+    .snippet-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 90% 90% at 50% 50%, transparent 50%, rgba(0,0,0,0.4) 100%);
+      pointer-events: none;
+    }
+    /* Floating thought — like her inner voice / magical thinking */
+    .snippet-thought {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 3.5vw, 1.5rem);
+      font-weight: 400;
+      font-style: italic;
+      color: rgba(255,255,255,0.92);
+      text-align: center;
+      max-width: 85%;
+      line-height: 1.4;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    }
+    .snippet-thought.visible { opacity: 1; }
+    .snippet-thought.fade-out { opacity: 0; transition-duration: 0.8s; }
+
+    /* Counter: "1 / 6" and timer "0:10" */
+    .snippet-counter {
+      position: absolute;
+      top: 1.5rem;
+      left: 1.5rem;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.85);
+      z-index: 2;
+    }
+    .snippet-timer {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.9);
+      z-index: 2;
+    }
+
+    /* "Inside her head" label */
+    .snippet-label {
+      position: absolute;
+      bottom: 5.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      z-index: 2;
+    }
+
+    /* Scrollable strip — seeds that bloom when you pick a moment */
+    .daisy-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5.5rem;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1rem;
+      overflow: hidden;
+    }
+    .daisy-strip-inner {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.75rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      max-width: 100%;
+    }
+    .daisy-strip-inner::-webkit-scrollbar {
+      display: none;
+    }
+    .daisy-strip-item {
+      position: relative;
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      cursor: pointer;
+      border-radius: 50%;
+      /* Seed: small dark dot by default */
+      transform: scale(0.4);
+      transition: transform 0.45s cubic-bezier(0.34, 1.2, 0.64, 1), filter 0.4s ease, opacity 0.35s ease, box-shadow 0.35s ease;
+      background: url('https://static.wixstatic.com/media/0caac7_152558d99755492a9807423cadcbea00~mv2.png') center/contain no-repeat;
+      filter: sepia(0.5) contrast(0.8) brightness(0.5);
+      opacity: 0.9;
+      box-shadow: 0 0 0 0 rgba(201, 168, 108, 0);
+    }
+    /* Seed shell — covers the daisy until it blooms */
+    .daisy-strip-item::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, #5c4a32 0%, #3d3228 50%, #2a231c 100%);
+      opacity: 1;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .daisy-strip-item:hover {
+      transform: scale(0.65);
+      filter: sepia(0.35) contrast(0.9) brightness(0.75);
+      opacity: 1;
+    }
+    .daisy-strip-item:hover::before {
+      opacity: 0.6;
+    }
+    /* Bloomed: seed shell fades, daisy grows and glows */
+    .daisy-strip-item.active {
+      transform: scale(1.12);
+      filter: sepia(0.12) contrast(1.02) brightness(0.98);
+      opacity: 1;
+      box-shadow: 0 0 0 2px rgba(201, 168, 108, 0.5), 0 0 20px rgba(201, 168, 108, 0.2);
+    }
+    .daisy-strip-item.active::before {
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* One-time bloom animation when you pick a moment — spin + pop */
+    .daisy-strip-item.blooming {
+      animation: daisyBloom 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .daisy-strip-item.blooming::before {
+      animation: seedCrack 0.5s ease-out forwards;
+    }
+    @keyframes daisyBloom {
+      0% {
+        transform: scale(0.4) rotate(-180deg);
+        filter: sepia(0.5) contrast(0.8) brightness(0.5);
+      }
+      55% {
+        transform: scale(1.2) rotate(8deg);
+        filter: sepia(0.1) contrast(1.05) brightness(1.05);
+      }
+      100% {
+        transform: scale(1.12) rotate(0deg);
+        filter: sepia(0.12) contrast(1.02) brightness(0.98);
+      }
+    }
+    @keyframes seedCrack {
+      0% { opacity: 1; transform: scale(1); }
+      40% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(1.4); }
+    }
+    /* Optional: gentle idle sway on the bloomed daisy */
+    .daisy-strip-item.active.idle {
+      animation: daisyIdle 4s ease-in-out infinite;
+    }
+    @keyframes daisyIdle {
+      0%, 100% { transform: scale(1.12) rotate(0deg); }
+      25% { transform: scale(1.14) rotate(2deg); }
+      75% { transform: scale(1.1) rotate(-1deg); }
+    }
+
+    /* Interference / glitch — only on the flower & ladybug moment */
+    .snippet-interference {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: visibility 0.2s ease, opacity 0.15s ease;
+    }
+    .snippet-interference.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .snippet-interference-text {
+      font-family: var(--font);
+      font-size: clamp(1.5rem, 6vw, 4rem);
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow:
+        0 0 20px rgba(201, 168, 108, 0.6),
+        -2px 0 0 rgba(255, 80, 80, 0.8),
+        2px 0 0 rgba(80, 200, 255, 0.8);
+      animation: interferenceFlicker 0.12s ease-in-out infinite, interferenceGlitch 3s ease-in-out infinite;
+    }
+    @keyframes interferenceFlicker {
+      0%, 40%, 60%, 100% { opacity: 1; }
+      50% { opacity: 0.75; }
+      55% { opacity: 0.95; }
+    }
+    @keyframes interferenceGlitch {
+      0%, 90%, 100% {
+        transform: translate(0, 0) skew(0deg);
+        text-shadow: -2px 0 0 rgba(255, 80, 80, 0.7), 2px 0 0 rgba(80, 200, 255, 0.7);
+      }
+      92% {
+        transform: translate(-3px, 1px) skew(-1deg);
+        text-shadow: -4px 2px 0 rgba(255, 80, 80, 0.9), 4px -2px 0 rgba(80, 200, 255, 0.9);
+      }
+      94% {
+        transform: translate(2px, -1px) skew(0.5deg);
+        text-shadow: 2px -1px 0 rgba(255, 80, 80, 0.8), -2px 1px 0 rgba(80, 200, 255, 0.8);
+      }
+      96% {
+        transform: translate(0, 0) skew(0deg);
+      }
+    }
+    .snippet-interference-scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.03) 2px,
+        rgba(0, 0, 0, 0.03) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* Progress bar */
+    .snippet-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.15);
+      z-index: 2;
+    }
+    .snippet-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    /* ---------- TRANSITION BETWEEN SNIPPETS ---------- */
+    .snippet-view.transitioning .snippet-video-wrap {
+      filter: brightness(0.35);
+      transition: filter 0.4s ease-out;
+    }
+    .snippet-video-wrap {
+      transition: filter 0.35s ease-out;
+    }
+
+    /* ---------- OUTRO (after the last snippet) ---------- */
+    .outro {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: var(--ink);
+      cursor: pointer;
+    }
+    .outro.visible {
+      display: flex;
+      animation: outroIn 1s ease-out forwards;
+    }
+    @keyframes outroIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .outro-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      font-weight: 400;
+      font-style: italic;
+      text-align: center;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+      max-width: 18ch;
+      line-height: 1.5;
+    }
+    .outro-sub {
+      font-size: 0.75rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+    .outro-hint {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0.6;
+    }
+
+    /* Leave experience — always visible above the moment strip */
+    .exit-experience {
+      position: fixed;
+      left: 1rem;
+      bottom: 6.25rem;
+      z-index: 100001;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(232, 228, 223, 0.92);
+      text-decoration: none;
+      padding: 0.55rem 0.95rem;
+      border: 1px solid rgba(201, 168, 108, 0.45);
+      border-radius: 999px;
+      background: rgba(13, 12, 11, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    .exit-experience:hover {
+      color: #fff;
+      background: rgba(26, 24, 22, 0.9);
+      border-color: rgba(201, 168, 108, 0.7);
+    }
+    .exit-experience:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="../../index.html#work" class="exit-experience" id="exitExperience" aria-label="Leave and return to Meet Lacey">← Back out</a>
+
+  <canvas id="thoughtTrail" aria-hidden="true"></canvas>
+
+  <!-- COVER -->
+  <section class="cover" id="cover" aria-label="Cover">
+    <div class="cover-bg-video">
+      <video id="coverBgVideo" autoplay muted loop playsinline>
+        <source src="https://video.wixstatic.com/video/0caac7_518e8bd4fb8e45be83006060e8c767ff/1080p/mp4/file.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="cover-bg"></div>
+    <div class="cover-bloom" aria-hidden="true">
+      <div class="cover-bloom-center"></div>
+    </div>
+    <h1 class="cover-title">Inside <span>Her Head</span></h1>
+    <p class="cover-story">Same street. Headphones on. What she hears—you hear.</p>
+    <p class="cover-hint">Tap to walk</p>
+  </section>
+
+  <!-- SNIPPET VIEW (one at a time) -->
+  <div class="snippet-view" id="snippetView" aria-hidden="true">
+    <div class="snippet-video-wrap">
+      <video id="snippetVideo" playsinline muted></video>
+    </div>
+    <div class="snippet-overlay"></div>
+    <div class="snippet-vignette"></div>
+    <p class="snippet-thought" id="snippetThought" aria-live="polite"></p>
+    <div class="snippet-interference" id="snippetInterference" aria-hidden="true">
+      <span class="snippet-interference-scanlines" aria-hidden="true"></span>
+      <span class="snippet-interference-text">INTERFERENCE</span>
+    </div>
+    <div class="snippet-counter" id="snippetCounter">1 / 8</div>
+    <div class="snippet-timer" id="snippetTimer">0:00 / 0:00</div>
+    <p class="snippet-label">what she's hearing</p>
+    <div class="daisy-strip" id="daisyStrip" role="listbox" aria-label="Pick a moment" tabindex="0">
+      <div class="daisy-strip-inner" id="daisyStripInner"></div>
+    </div>
+    <div class="snippet-progress">
+      <div class="snippet-progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- OUTRO (after last snippet) -->
+  <section class="outro" id="outro" aria-label="End">
+    <p class="outro-title">The pipes are still banging. She still thinks what she thinks.</p>
+    <p class="outro-sub" id="outroSub">Eight moments. One walk.</p>
+    <p class="outro-hint">Tap to walk again</p>
+  </section>
+
+  <audio id="sharedAudio" preload="auto"></audio>
+
+  <script>
+    (function () {
+      // One thin ribbon, with a brief wave travelling along it on click.
+      (function thoughtCursor() {
+        const canvas = document.getElementById('thoughtTrail');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const fine = matchMedia('(hover:hover) and (pointer:fine)');
+        const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+        let w=0, h=0, x=0, y=0, active=false, points=[], frame=0;
+        let lastTime=0, lastMove=0, pluck=-10000;
+        function resize() {
+          w=innerWidth; h=innerHeight;
+          const dpr=Math.min(devicePixelRatio||1,2);
+          canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+          ctx.setTransform(dpr,0,0,dpr,0,0);
+        }
+        function clear() {
+          active=false; points=[];
+          document.documentElement.classList.remove('thought-cursor');
+          cancelAnimationFrame(frame); frame=0;
+          ctx.clearRect(0,0,w,h);
+        }
+        function draw(now) {
+          frame=0;
+          if (!active) return;
+          const dt=Math.min((now-lastTime)/16.67||1,3); lastTime=now;
+          ctx.clearRect(0,0,w,h);
+          const quiet=reduced.matches;
+          if (!quiet) {
+            // Each link follows the previous one; the tail relaxes into the tip.
+            for (let i=0;i<points.length;i++) {
+              const leader=i?points[i-1]:{x,y};
+              const follow=1-Math.pow(.64,dt);
+              points[i].x+=(leader.x-points[i].x)*follow;
+              points[i].y+=(leader.y-points[i].y)*follow;
+            }
+            const elapsed=(now-pluck)/1000;
+            const amp=elapsed>=0&&elapsed<1 ? 4.5*Math.exp(-elapsed*4):0;
+            const path=points.map((p,i)=>{
+              const before=i?points[i-1]:{x,y};
+              const dx=p.x-before.x, dy=p.y-before.y, len=Math.hypot(dx,dy)||1;
+              const flutter=amp*Math.sin(i*.65-elapsed*23)*Math.sin(i/points.length*Math.PI);
+              return {x:p.x-dy/len*flutter,y:p.y+dx/len*flutter};
+            });
+            // Soft translucent outer filament; fine luminous thread inside.
+            for (let pass=0;pass<2;pass++) {
+              for(let i=1;i<path.length;i++) {
+                const fade=Math.pow(1-i/path.length,1.7);
+                ctx.beginPath(); ctx.moveTo(path[i-1].x,path[i-1].y);
+                ctx.lineTo(path[i].x,path[i].y);
+                ctx.strokeStyle=pass ? `rgba(235,215,181,${fade*.52})` : `rgba(199,177,146,${fade*.07})`;
+                ctx.lineWidth=pass?.85:5; ctx.lineCap='round'; ctx.stroke();
+              }
+            }
+          }
+          const glow=ctx.createRadialGradient(x,y,0,x,y,9);
+          glow.addColorStop(0,'rgba(246,229,200,.3)'); glow.addColorStop(1,'rgba(235,213,178,0)');
+          ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#f2dfbd';ctx.beginPath();ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill();
+          // Stop drawing once the ribbon has settled. Wake on the next move.
+          const unsettled=points.some(p=>Math.hypot(p.x-x,p.y-y)>.12);
+          if(unsettled || now-lastMove<150 || now-pluck<1000) frame=requestAnimationFrame(draw);
+        }
+        function wake() { if(!frame) {lastTime=performance.now(); frame=requestAnimationFrame(draw);} }
+        document.addEventListener('pointermove',e=>{
+          if(!fine.matches || e.pointerType==='touch') return;
+          x=e.clientX; y=e.clientY; lastMove=performance.now();
+          if(!active) {points=Array.from({length:28},()=>({x,y}));active=true;}
+          document.documentElement.classList.add('thought-cursor');wake();
+        },{passive:true});
+        document.addEventListener('pointerdown',e=>{
+          if(active && e.pointerType!=='touch') {pluck=performance.now();wake();}
+        },{passive:true});
+        document.documentElement.addEventListener('pointerleave',clear);
+        window.addEventListener('blur',clear);
+        document.addEventListener('visibilitychange',()=>{if(document.hidden) clear();});
+        fine.addEventListener('change',clear);
+        window.addEventListener('resize',()=>{resize(); if(active) wake();});
+        resize();
+      })();
+      var exitExperience = document.getElementById('exitExperience');
+      if (exitExperience) exitExperience.addEventListener('click', function(e){e.stopPropagation();});
+
+      var coverBgVideo = document.getElementById('coverBgVideo');
+      if (coverBgVideo) coverBgVideo.playbackRate = 0.78;
+
+      const audios = [
+        'https://static.wixstatic.com/mp3/0caac7_741206e487ff47c79f9859f5a8b31d18.mp3',
+        'https://static.wixstatic.com/mp3/0caac7_dcf1c973ee4847f6a9be37d35845b5c6.m4a',
+        'https://static.wixstatic.com/mp3/0caac7_7777e69b5e814634bb83e671dc94d73f.m4a',
+        'https://static.wixstatic.com/mp3/0caac7_c6b0cc4e99614d8b9af85e42aa5db92f.m4a',
+        'https://static.wixstatic.com/mp3/0caac7_0900b740f06b423ebce74bce571608bd.m4a',
+        'https://static.wixstatic.com/mp3/0caac7_4ac02140fa8c49f3be1c686cac58539e.m4a',
+        'https://static.wixstatic.com/mp3/0caac7_117c023293c54856b296a13d9192a3d4.m4a',
+        'https://static.wixstatic.com/mp3/0caac7_ad91e11a98d04de1b49154866ba7ad01.m4a'
+      ];
+
+      const videos = [
+        'https://video.wixstatic.com/video/0caac7_bb84163bd65d4562ab36c95d5042d451/1080p/mp4/file.mp4',
+        'https://video.wixstatic.com/video/0caac7_eb8ff2139a1d4bda8fa6031b7e757f31/1080p/mp4/file.mp4',
+        'https://video.wixstatic.com/video/0caac7_e2621ceb88f84a3fab0054dd0899650b/1080p/mp4/file.mp4',
+        'https://video.wixstatic.com/video/0caac7_3e965fd6d8b645478a3c48aefd61b0ac/1080p/mp4/file.mp4',
+        'https://video.wixstatic.com/video/0caac7_9206f92de8654151ba6640e94a6c6f84/1080p/mp4/file.mp4',
+        'https://video.wixstatic.com/video/0caac7_c31f49ca59b84df7a0d3e028a415d56c/1080p/mp4/file.mp4',
+        /* The "different" moment — flower & ladybug (keep it!) */
+        'https://video.wixstatic.com/video/0caac7_518e8bd4fb8e45be83006060e8c767ff/1080p/mp4/file.mp4',
+        'https://video.wixstatic.com/video/0caac7_bb84163bd65d4562ab36c95d5042d451/1080p/mp4/file.mp4'
+      ];
+
+      // One floating thought per snippet — inner voice / magical thinking
+      const thoughts = [
+        'Just traffic. Or a heartbeat.',
+        'Someone else\'s song through the wall.',
+        'She doesn\'t mind the noise.',
+        'Sounds like something leaving.',
+        'The street gets quiet when she turns it up.',
+        'Maybe it was never just the pipes.',
+        'Nothing else in the room.',
+        'Same street. Different minute.'
+      ];
+
+      const cover = document.getElementById('cover');
+      const snippetView = document.getElementById('snippetView');
+      const snippetVideo = document.getElementById('snippetVideo');
+      const sharedAudio = document.getElementById('sharedAudio');
+      const snippetCounter = document.getElementById('snippetCounter');
+      const snippetTimer = document.getElementById('snippetTimer');
+      const progressFill = document.getElementById('progressFill');
+      const daisyStrip = document.getElementById('daisyStrip');
+      const daisyStripInner = document.getElementById('daisyStripInner');
+      const snippetThought = document.getElementById('snippetThought');
+      const snippetInterference = document.getElementById('snippetInterference');
+      const outro = document.getElementById('outro');
+      const outroSub = document.getElementById('outroSub');
+
+      const SEGMENTS = audios.length;
+      const INTERFERENCE_INDEX = 6;  /* flower & ladybug moment — show glitch */
+
+      // Build scrollable strip of daisies — one per moment, scales to any number
+      daisyStripInner.innerHTML = '';
+      for (var i = 0; i < SEGMENTS; i++) {
+        var item = document.createElement('div');
+        item.className = 'daisy-strip-item';
+        item.setAttribute('data-index', String(i));
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-label', 'Moment ' + (i + 1));
+        item.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+        daisyStripInner.appendChild(item);
+      }
+      if (outroSub) outroSub.textContent = SEGMENTS + ' moments. One walk.';
+
+      let currentIndex = 0;
+      let progressId = null;
+      let thoughtTimeoutId = null;
+      let thoughtFadeId = null;
+
+      function showCover() {
+        cover.classList.remove('hidden');
+        snippetView.classList.remove('active');
+        snippetView.setAttribute('aria-hidden', 'true');
+      }
+
+      function hideCover() {
+        cover.classList.add('hidden');
+        snippetView.classList.add('active');
+        snippetView.setAttribute('aria-hidden', 'false');
+        goToSnippet(0);
+      }
+
+      function clearThoughtTimers() {
+        if (thoughtTimeoutId) clearTimeout(thoughtTimeoutId);
+        if (thoughtFadeId) clearTimeout(thoughtFadeId);
+        thoughtTimeoutId = thoughtFadeId = null;
+      }
+
+      function showThought(index, audioDuration) {
+        clearThoughtTimers();
+        snippetThought.textContent = thoughts[index] || '';
+        snippetThought.classList.remove('visible', 'fade-out');
+        snippetThought.offsetHeight;
+        var fadeOutMs = (typeof audioDuration === 'number' && audioDuration > 4)
+          ? (audioDuration - 2) * 1000
+          : 8000;
+        thoughtTimeoutId = setTimeout(function () {
+          snippetThought.classList.add('visible');
+          thoughtFadeId = setTimeout(function () {
+            snippetThought.classList.add('fade-out');
+          }, fadeOutMs);
+        }, 1500);
+      }
+
+      function setThoughtFadeFromDuration(audioDuration) {
+        if (thoughtFadeId) clearTimeout(thoughtFadeId);
+        if (typeof audioDuration !== 'number' || audioDuration <= 4) return;
+        var fadeAt = (audioDuration - 2) * 1000;
+        var elapsed = sharedAudio.currentTime * 1000;
+        var delay = Math.max(0, fadeAt - elapsed);
+        thoughtFadeId = setTimeout(function () {
+          snippetThought.classList.add('fade-out');
+        }, delay);
+      }
+
+      function formatTime(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+        var m = Math.floor(seconds / 60);
+        var s = Math.floor(seconds % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function updateProgress() {
+        var t = sharedAudio.currentTime;
+        var d = sharedAudio.duration;
+        if (Number.isFinite(d) && d > 0) {
+          progressFill.style.width = Math.min(100, (t / d) * 100) + '%';
+          snippetTimer.textContent = formatTime(t) + ' / ' + formatTime(d);
+        } else {
+          progressFill.style.width = '0%';
+          snippetTimer.textContent = formatTime(t) + ' / —';
+        }
+      }
+
+      function goToSnippet(index) {
+        index = Math.max(0, Math.min(index, videos.length - 1));
+        currentIndex = index;
+
+        if (progressId) clearInterval(progressId);
+        clearThoughtTimers();
+        snippetVideo.pause();
+        sharedAudio.pause();
+        snippetView.classList.remove('transitioning');
+        snippetVideo.style.filter = '';
+
+        snippetVideo.src = videos[index];
+        snippetVideo.loop = true;
+        snippetVideo.muted = false;
+        snippetVideo.load();
+
+        snippetCounter.textContent = (index + 1) + ' / ' + videos.length;
+        progressFill.style.width = '0%';
+        snippetTimer.textContent = '0:00 / —';
+        snippetThought.classList.remove('visible', 'fade-out');
+        snippetThought.textContent = thoughts[index] || '';
+
+        snippetVideo.play().catch(function () {});
+        sharedAudio.src = audios[index];
+        sharedAudio.load();
+        sharedAudio.currentTime = 0;
+        sharedAudio.play().catch(function () {});
+
+        progressId = setInterval(updateProgress, 150);
+        var dur = sharedAudio.duration;
+        showThought(index, Number.isFinite(dur) ? dur : null);
+        sharedAudio.addEventListener('loadedmetadata', function onMeta() {
+          sharedAudio.removeEventListener('loadedmetadata', onMeta);
+          var d = sharedAudio.duration;
+          if (Number.isFinite(d)) setThoughtFadeFromDuration(d);
+        });
+
+        syncStripToIndex(index);
+        if (snippetInterference) {
+          var showGlitch = index === INTERFERENCE_INDEX;
+          snippetInterference.classList.toggle('visible', showGlitch);
+          snippetInterference.setAttribute('aria-hidden', showGlitch ? 'false' : 'true');
+        }
+      }
+
+      function syncStripToIndex(index) {
+        currentIndex = index;
+        var items = daisyStripInner.querySelectorAll('.daisy-strip-item');
+        items.forEach(function (el, i) {
+          var isActive = i === index;
+          el.classList.remove('blooming', 'idle');
+          el.classList.toggle('active', isActive);
+          el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          if (isActive) {
+            el.classList.add('blooming');
+            setTimeout(function () {
+              el.classList.remove('blooming');
+              el.classList.add('idle');
+            }, 620);
+          }
+        });
+        var activeEl = items[index];
+        if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+
+      function onAudioEnded() {
+        if (progressId) clearInterval(progressId);
+        clearThoughtTimers();
+        if (currentIndex < videos.length - 1) {
+          snippetView.classList.add('transitioning');
+          setTimeout(function () {
+            goToSnippet(currentIndex + 1);
+          }, 420);
+        } else {
+          snippetVideo.pause();
+          progressFill.style.width = '100%';
+          snippetTimer.textContent = formatTime(sharedAudio.duration) + ' / ' + formatTime(sharedAudio.duration);
+          snippetThought.classList.remove('visible', 'fade-out');
+          setTimeout(function () {
+            snippetView.classList.remove('active');
+            outro.classList.add('visible');
+          }, 600);
+        }
+      }
+
+      cover.addEventListener('click', function () {
+        if (cover.classList.contains('hidden')) return;
+        hideCover();
+      });
+
+      outro.addEventListener('click', function () {
+        if (!outro.classList.contains('visible')) return;
+        outro.classList.remove('visible');
+        cover.classList.remove('hidden');
+        snippetView.classList.remove('active');
+        snippetView.setAttribute('aria-hidden', 'true');
+      });
+
+      (function initStrip() {
+        function onItemClick(el) {
+          var i = parseInt(el.getAttribute('data-index'), 10);
+          if (!isNaN(i)) goToSnippet(i);
+        }
+        daisyStripInner.querySelectorAll('.daisy-strip-item').forEach(function (item) {
+          item.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            onItemClick(item);
+          });
+          item.addEventListener('touchend', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            onItemClick(item);
+          }, { passive: false });
+        });
+        daisyStrip.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            goToSnippet(Math.max(0, currentIndex - 1));
+          } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            goToSnippet(Math.min(videos.length - 1, currentIndex + 1));
+          }
+        });
+      })();
+
+      sharedAudio.addEventListener('ended', onAudioEnded);
+
+      // Start with cover visible, snippet view inactive
+      snippetView.classList.remove('active');
+      snippetView.setAttribute('aria-hidden', 'true');
+    })();
+  </script>
+</body>
+</html>

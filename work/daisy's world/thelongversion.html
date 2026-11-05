@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What I'm Made Of</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --font: 'Outfit', sans-serif;
+      --font-serif: 'Playfair Display', serif;
+      --ink: #1a1614;
+      --cream: #f8f4ee;
+      --muted: #6b6560;
+      --accent: #c17a4a;
+      --accent-soft: rgba(193, 122, 74, 0.2);
+      --song: #8b5a9b;
+      --book: #4a7c59;
+      --movie: #c45c4a;
+      --poem: #5a7a9e;
+      --quote: #b8860b;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      cursor: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ----- Custom cursor (circle) ----- */
+    .cursor {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .cursor.hover { width: 44px; height: 44px; border-color: var(--song); background: rgba(139, 90, 155, 0.08); }
+    .cursor.on-nav { width: 36px; height: 36px; border-color: var(--book); }
+    /* Intro only: pulse glow */
+    .cursor.on-intro {
+      width: 28px;
+      height: 28px;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0 rgba(193, 122, 74, 0.4);
+      animation: cursorPulse 1.5s ease-in-out infinite;
+    }
+    .cursor.on-intro.hover { width: 48px; height: 48px; animation: none; box-shadow: 0 0 0 8px rgba(193, 122, 74, 0.15); }
+    @keyframes cursorPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(193, 122, 74, 0.35); }
+      50% { box-shadow: 0 0 0 12px rgba(193, 122, 74, 0); }
+    }
+    /* Song slide: cursor becomes treble clef over the record, with glow trail */
+    .cursor.on-record {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      font-size: 1.6rem;
+      color: var(--song);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 8px rgba(139, 90, 155, 0.6));
+    }
+    .cursor.on-record::before {
+      content: '♪';
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .cursor-record-glow {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139, 90, 155, 0.4) 0%, transparent 70%);
+      pointer-events: none;
+      animation: recordGlowFade 0.6s ease-out forwards;
+    }
+    @keyframes recordGlowFade {
+      to { transform: scale(1.5); opacity: 0; }
+    }
+
+    /* ----- Mouse spotlight (reactive background) ----- */
+    .spotlight {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        600px 600px at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(248, 244, 238, 0.15) 40%,
+        transparent 70%
+      );
+      transition: opacity 0.3s;
+    }
+
+    /* ----- Horizontal strip ----- */
+    .strip {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .strip::-webkit-scrollbar { display: none; }
+
+    .slide {
+      width: 100vw;
+      min-width: 100vw;
+      height: 100vh;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem 5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ----- Intro slide ----- */
+    .slide-intro {
+      background: linear-gradient(165deg, #f8f4ee 0%, #efe8dc 50%, #f2ebe0 100%);
+    }
+    /* Intro bloom: scroll = open/close. Each scroll = one smooth glide to a new spot (no jump, no reset) */
+    .intro-bloom {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      --bloom-progress: 0.35;
+      --butterfly-x: 15%;
+      --butterfly-y: 78%;
+      --daisy-x: 85%;
+      --daisy-y: 78%;
+    }
+    .intro-bloom-img {
+      position: absolute;
+      max-width: 28vw;
+      max-height: 32vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transition: left 2.8s cubic-bezier(0.33, 1, 0.68, 1), top 2.8s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.5s ease, transform 0.5s ease;
+    }
+    .intro-bloom-img--left {
+      left: var(--butterfly-x);
+      top: var(--butterfly-y);
+      opacity: calc(0.2 + 0.75 * var(--bloom-progress, 0.35));
+      transform: translate(-50%, -50%) scale(calc(0.5 + 0.5 * var(--bloom-progress, 0.35)));
+    }
+    .intro-bloom-img--right {
+      left: var(--daisy-x);
+      top: var(--daisy-y);
+      right: auto;
+      opacity: calc(0.2 + 0.75 * var(--bloom-progress, 0.35));
+      transform: translate(-50%, -50%) scale(calc(0.5 + 0.5 * var(--bloom-progress, 0.35)));
+    }
+    .slide-intro h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.25rem, 6vw, 3.5rem);
+      font-weight: 400;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 0.75rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+    .slide-intro h1 .word {
+      display: inline-block;
+      transition: transform 0.2s ease-out;
+      will-change: transform;
+    }
+    .slide-intro .tagline {
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-align: center;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.5s forwards;
+    }
+    /* ----- Intro only: Enter button (next slide) — bottom-right, refined ----- */
+    .intro-enter-btn {
+      position: absolute;
+      right: 2.25rem;
+      bottom: 2.25rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(26, 22, 20, 0.12);
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 1.2s forwards;
+      z-index: 2;
+    }
+    .intro-enter-btn:hover {
+      transform: translateX(-3px);
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(139, 90, 155, 0.25);
+      color: var(--song);
+      box-shadow: 0 6px 24px rgba(139, 90, 155, 0.15);
+    }
+    .intro-enter-btn:active {
+      transform: translateX(-1px) scale(0.98);
+    }
+    .intro-enter-btn-text {
+      position: relative;
+    }
+    .intro-enter-btn-arrow {
+      position: relative;
+      font-size: 1rem;
+      font-weight: 400;
+      transition: transform 0.25s ease;
+    }
+    .intro-enter-btn:hover .intro-enter-btn-arrow {
+      transform: translateX(3px);
+    }
+
+    /* ----- Intro only: cursor trail (music notes that fade) ----- */
+    .cursor-trail {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .cursor-trail-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.6;
+      transform: translate(-50%, -50%);
+      animation: trailFade 0.8s ease-out forwards;
+    }
+    .cursor-trail-note {
+      position: absolute;
+      font-size: 1.1rem;
+      opacity: 0.75;
+      transform: translate(-50%, -50%) rotate(0deg);
+      pointer-events: none;
+      animation: trailNoteFade 0.9s ease-out forwards;
+    }
+    @keyframes trailFade {
+      to { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+    }
+    @keyframes trailNoteFade {
+      to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.4) rotate(25deg);
+      }
+    }
+
+    /* ----- Intro only: click burst = music notes ----- */
+    .burst-particle {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9997;
+      animation: burstOut 0.9s ease-out forwards;
+    }
+    .burst-note {
+      position: fixed;
+      font-size: 1.25rem;
+      pointer-events: none;
+      z-index: 9997;
+      animation: burstNoteOut 1s ease-out forwards;
+    }
+    @keyframes burstOut {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--bx), var(--by)) scale(0.3);
+      }
+    }
+    @keyframes burstNoteOut {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--bx), var(--by)) scale(0.5) rotate(360deg);
+      }
+    }
+
+    /* ----- Intro only: click ripple (sound-wave rings) ----- */
+    .click-ripple {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      margin-left: -10px;
+      margin-top: -10px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9996;
+      animation: rippleExpand 1.2s ease-out forwards;
+      opacity: 0.8;
+    }
+    .click-ripple.ripple-2 { animation-delay: 0.08s; border-color: var(--song); }
+    .click-ripple.ripple-3 { animation-delay: 0.16s; border-color: var(--book); }
+    @keyframes rippleExpand {
+      0% {
+        transform: scale(0.3);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(12);
+        opacity: 0;
+      }
+    }
+
+    /* ----- Song slide only: click = vinyl ripples + spiral note burst + warm chord ----- */
+    .song-click-ripple {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      margin-left: -10px;
+      margin-top: -10px;
+      border: 1.5px solid rgba(139, 90, 155, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9996;
+      animation: songRippleExpand 1.4s ease-out forwards;
+      opacity: 0.9;
+    }
+    .song-click-ripple.vinyl-2 { animation-delay: 0.06s; border-color: rgba(139, 90, 155, 0.45); }
+    .song-click-ripple.vinyl-3 { animation-delay: 0.12s; border-color: rgba(139, 90, 155, 0.3); }
+    @keyframes songRippleExpand {
+      0% { transform: scale(0.2); opacity: 0.9; }
+      100% { transform: scale(14); opacity: 0; }
+    }
+    .song-click-burst {
+      position: fixed;
+      font-size: 1.1rem;
+      pointer-events: none;
+      z-index: 9997;
+      animation: songBurstSpiral 1.1s ease-out forwards;
+    }
+    @keyframes songBurstSpiral {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--bx), var(--by)) scale(0.4) rotate(720deg);
+      }
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ----- Content slides (Song, Book, Movie, Poem, Quote) ----- */
+    .slide-content {
+      background: var(--slide-bg, var(--cream));
+    }
+    .slide-content[data-realm="song"]  { --slide-bg: linear-gradient(180deg, #f5f0f8 0%, #ebe2f0 100%); --realm: var(--song); }
+    .slide-content[data-realm="book"]  { --slide-bg: linear-gradient(180deg, #f0f5f1 0%, #e5efe7 100%); --realm: var(--book); }
+    .slide-content[data-realm="movie"] { --slide-bg: linear-gradient(180deg, #faf0ef 0%, #f5e8e6 100%); --realm: var(--movie); }
+    .slide-content[data-realm="poem"]  { --slide-bg: linear-gradient(180deg, #eef2f7 0%, #e4eaf2 100%); --realm: var(--poem); }
+    .slide-content[data-realm="quote"] { --slide-bg: linear-gradient(180deg, #faf6eb 0%, #f5eed9 100%); --realm: var(--quote); }
+
+    .realm-icon {
+      width: clamp(160px, 44vw, 280px);
+      height: clamp(160px, 44vw, 280px);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: scale(0.8) translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.08)) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.14));
+    }
+    .slide-content.visible .realm-icon {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    @keyframes realmIconFloat {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1) translateY(-8px); }
+    }
+
+    /* CSS-only icons per realm */
+    .realm-icon--song {
+      background: url(https://static.wixstatic.com/media/0caac7_c35fc67ddab647e98c354fbff7c5afb7~mv2.png) center / cover no-repeat;
+      border-radius: 50%;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.08)) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.14));
+      position: relative;
+      cursor: pointer;
+      transition: filter 0.3s ease;
+      animation: recordSpin 4s linear infinite;
+    }
+    .realm-icon--song:hover {
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.1)) drop-shadow(0 28px 56px rgba(0, 0, 0, 0.18));
+    }
+    @keyframes recordSpin {
+      from { transform: scale(1.05) rotate(0deg); }
+      to { transform: scale(1.05) rotate(360deg); }
+    }
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1.15); }
+      50% { transform: scale(1.18); }
+    }
+    .realm-icon--song::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 12px; height: 12px;
+      margin: -6px 0 0 -6px;
+      background: var(--ink);
+      border-radius: 50%;
+      z-index: 1;
+    }
+
+    /* ----- Song slide: album layout + play + lyric (all 3 ideas) ----- */
+    .song-slide {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+    /* Drop the Needle: full-screen immersion when playing */
+    .song-slide.is-playing::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center,
+        rgba(0,0,0,0.15),
+        rgba(0,0,0,0.45));
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 0;
+      animation: needleOverlayIn 0.4s ease forwards;
+      pointer-events: none;
+    }
+    @keyframes needleOverlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .song-slide.is-playing .song-record-wrap {
+      animation: heartPulse 2s ease-in-out infinite;
+    }
+    /* Fade secondary UI when playing so record + lyric are the focus */
+    .song-slide.is-playing .song-badge,
+    .song-slide.is-playing .realm-label,
+    .song-slide.is-playing .song-label,
+    .song-slide.is-playing .song-why-wrap {
+      opacity: 0.28;
+      transition: opacity 0.4s ease;
+    }
+    .song-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--song);
+      background: rgba(139, 90, 155, 0.12);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.5s ease 0.15s, transform 0.5s ease 0.15s;
+    }
+    .slide-content.visible .song-badge { opacity: 1; transform: translateY(0); }
+    .song-cover {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .song-record-wrap {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+    .song-record-wrap .realm-icon--song {
+      margin-bottom: 0;
+      transition: filter 0.3s ease;
+    }
+    .song-record-wrap .realm-icon--song:hover {
+      animation: none;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.1)) drop-shadow(0 28px 56px rgba(0, 0, 0, 0.18));
+    }
+    .song-slide.is-playing .song-record-wrap .realm-icon--song {
+      animation: recordSpin 4s linear infinite;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.1)) drop-shadow(0 28px 56px rgba(0, 0, 0, 0.18));
+    }
+    .song-play-btn {
+      position: absolute;
+      bottom: -0.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--song);
+      background: var(--cream);
+      color: var(--song);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 16px rgba(139, 90, 155, 0.25);
+      font-size: 1.1rem;
+    }
+    .song-play-btn:hover {
+      transform: translateX(-50%) scale(1.08);
+      background: rgba(139, 90, 155, 0.08);
+      box-shadow: 0 6px 20px rgba(139, 90, 155, 0.35);
+    }
+    .song-play-btn .icon-play {
+      width: 0;
+      height: 0;
+      border-left: 14px solid currentColor;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      margin-left: 4px;
+    }
+    .song-play-btn .icon-pause-wrap {
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+    .song-play-btn .icon-pause {
+      width: 6px;
+      height: 16px;
+      background: currentColor;
+      border-radius: 1px;
+    }
+    .song-slide.is-playing .song-play-btn .icon-play { display: none; }
+    .song-slide.is-playing .song-play-btn .icon-pause-wrap { display: flex; }
+    .song-label {
+      text-align: center;
+    }
+    .song-slide .song-label .realm-title {
+      margin-bottom: 0.2rem;
+      font-size: clamp(1.35rem, 3.5vw, 1.9rem);
+    }
+    .song-slide .song-label .realm-meta {
+      margin-bottom: 0;
+      font-size: 0.9rem;
+    }
+    .song-lyric {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      font-style: italic;
+      color: var(--muted);
+      text-align: center;
+      max-width: 420px;
+      margin: 0.75rem auto 1rem;
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .song-slide.is-playing .song-lyric {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* "Why this song found me" — collapsible under the lyric */
+    .song-why-wrap {
+      max-width: 420px;
+      margin: 0 auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(139, 90, 155, 0.2);
+      opacity: 0;
+      transition: opacity 0.5s ease 0.35s;
+    }
+    .slide-content.visible .song-why-wrap { opacity: 1; }
+    .song-why-teaser {
+      display: block;
+      width: 100%;
+      padding: 0.4rem 0;
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--song);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .song-why-teaser:hover {
+      color: var(--ink);
+      opacity: 0.9;
+    }
+    .song-why-teaser::after {
+      content: ' ↓';
+      font-size: 0.75em;
+      opacity: 0.7;
+    }
+    .song-slide.liner-open .song-why-teaser::after {
+      content: ' ↑';
+    }
+    .song-why-text {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.45s ease, opacity 0.4s ease;
+    }
+    .song-why-text p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.7;
+      text-align: center;
+      margin: 0.75rem 0 0;
+      padding-bottom: 0.5rem;
+    }
+    .song-slide.liner-open .song-why-text {
+      max-height: 280px;
+      opacity: 1;
+    }
+    /* When "why" is open: notes fade, record slows */
+    .song-slide.liner-open .song-note {
+      opacity: 0.12;
+      transition: opacity 0.5s ease;
+    }
+    .song-slide.is-playing.liner-open .song-record-wrap .realm-icon--song {
+      animation: recordSpin 7s linear infinite;
+    }
+    .song-slide .realm-label { margin-bottom: 0.5rem; }
+
+    /* Keep song slide main content above floating notes */
+    .song-slide .song-badge,
+    .song-slide .realm-label,
+    .song-slide .song-cover,
+    .song-slide .song-lyric,
+    .song-slide .song-why-wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ----- Song slide: floating music notes (like intro dots) ----- */
+    .song-notes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .song-note {
+      position: absolute;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      opacity: 0.45;
+      animation: songNoteFloat 12s ease-in-out infinite;
+    }
+    .song-note:nth-child(1)  { left: 8%;  top: 18%; animation-delay: 0s;      color: var(--song); }
+    .song-note:nth-child(2)  { left: 88%; top: 25%; animation-delay: -2s;    color: var(--book); }
+    .song-note:nth-child(3)  { left: 15%; top: 72%; animation-delay: -4s;    color: var(--movie); }
+    .song-note:nth-child(4)  { left: 82%; top: 68%; animation-delay: -6s;   color: var(--poem); }
+    .song-note:nth-child(5)  { left: 48%; top: 12%; animation-delay: -1s;    color: var(--quote); }
+    .song-note:nth-child(6)  { left: 72%; top: 48%; animation-delay: -3s;    color: var(--accent); }
+    .song-note:nth-child(7)  { left: 22%; top: 42%; animation-delay: -5s;    color: var(--song); }
+    .song-note:nth-child(8)  { left: 92%; top: 8%;  animation-delay: -7s;    color: var(--book); }
+    .song-note:nth-child(9)  { left: 5%;  top: 55%; animation-delay: -2.5s;  color: var(--movie); }
+    .song-note:nth-child(10) { left: 60%; top: 82%; animation-delay: -4.5s;  color: var(--poem); }
+    @keyframes songNoteFloat {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.4; }
+      33% { transform: translate(12px, -18px) rotate(8deg); opacity: 0.6; }
+      66% { transform: translate(-8px, 12px) rotate(-5deg); opacity: 0.5; }
+    }
+    /* When playing: notes slow down and drift inward (slower, calmer) */
+    .song-slide.is-playing .song-note {
+      animation: songNoteDrift 20s ease-in-out forwards;
+      opacity: 0.5;
+    }
+    @keyframes songNoteDrift {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 0.5; }
+      50% { transform: translate(8px, -12px) rotate(90deg); opacity: 0.35; }
+      100% { transform: translate(-6px, 6px) rotate(180deg); opacity: 0.28; }
+    }
+    /* Lyric word-by-word (breath): spans get staggered animation */
+    .song-lyric .lyric-line {
+      display: block;
+      margin-bottom: 0.35em;
+    }
+    .song-lyric .lyric-line:last-child {
+      margin-bottom: 0;
+    }
+    .song-lyric .lyric-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(6px);
+      animation: lyricWordBreath 0.6s ease forwards;
+    }
+    @keyframes lyricWordBreath {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ----- Easter egg: double-click record → starfield + second lyric + notes scatter ----- */
+    .song-starfield {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: #0a0a14;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    .song-slide.easter-egg .song-starfield {
+      opacity: 1;
+    }
+    .song-slide.easter-egg.starfield-done .song-starfield {
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    /* Starfield dots (CSS-only stars) */
+    .song-starfield::before,
+    .song-starfield::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 15% 20%, rgba(255,255,255,0.9), transparent),
+        radial-gradient(1px 1px at 45% 15%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 78% 35%, rgba(255,255,255,0.8), transparent),
+        radial-gradient(1px 1px at 22% 60%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 88% 70%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(1px 1px at 55% 85%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(1px 1px at 8% 45%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1.5px 1.5px at 92% 12%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1px 1px at 35% 78%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1px 1px at 68% 52%, rgba(255,255,255,0.6), transparent);
+      background-size: 100% 100%;
+      animation: starfieldTwinkle 3s ease-in-out infinite;
+    }
+    .song-starfield::after {
+      animation-delay: -1.5s;
+    }
+    @keyframes starfieldTwinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    /* Second lyric (the one that cuts deeper) — hidden until easter egg */
+    .song-lyric-2 {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      font-style: italic;
+      color: var(--song);
+      text-align: center;
+      max-width: 420px;
+      margin: 0.5rem auto 0;
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s;
+    }
+    .song-slide.easter-egg .song-lyric-2 {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Notes scatter outward on easter egg */
+    .song-slide.easter-egg .song-note {
+      animation: noteScatter 0.9s ease-out forwards;
+    }
+    .song-slide.easter-egg .song-note:nth-child(1)  { --sx: 1; --sy: -1; animation-delay: 0.02s; }
+    .song-slide.easter-egg .song-note:nth-child(2)  { --sx: -1; --sy: -0.8; animation-delay: 0.05s; }
+    .song-slide.easter-egg .song-note:nth-child(3)  { --sx: 0.8; --sy: 1; animation-delay: 0.08s; }
+    .song-slide.easter-egg .song-note:nth-child(4)  { --sx: -0.9; --sy: 0.7; animation-delay: 0.04s; }
+    .song-slide.easter-egg .song-note:nth-child(5)  { --sx: 0; --sy: -1; animation-delay: 0.06s; }
+    .song-slide.easter-egg .song-note:nth-child(6)  { --sx: 1; --sy: 0.5; animation-delay: 0.03s; }
+    .song-slide.easter-egg .song-note:nth-child(7)  { --sx: -0.7; --sy: -0.6; animation-delay: 0.07s; }
+    .song-slide.easter-egg .song-note:nth-child(8)  { --sx: 1; --sy: 0; animation-delay: 0.01s; }
+    .song-slide.easter-egg .song-note:nth-child(9)  { --sx: -1; --sy: 0.9; animation-delay: 0.05s; }
+    .song-slide.easter-egg .song-note:nth-child(10) { --sx: 0.6; --sy: -0.8; animation-delay: 0.04s; }
+    @keyframes noteScatter {
+      to {
+        transform: translate(calc(var(--sx, 1) * 120px), calc(var(--sy, -1) * 120px)) scale(1.6);
+        opacity: 0;
+      }
+    }
+
+    .realm-icon--book {
+      background: url(https://static.wixstatic.com/media/0caac7_e4c46d43c37c41e7abb0376d2aef9926~mv2.png) center / contain no-repeat;
+      border-radius: 12px;
+      position: relative;
+      animation: realmIconFloat 4s ease-in-out infinite;
+    }
+
+    .realm-icon--movie {
+      background: url(https://static.wixstatic.com/media/0caac7_503bbc290bfa473593feb9bb844ee20d~mv2.png) center / cover no-repeat;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      animation: realmIconFloat 4s ease-in-out infinite 0.5s;
+    }
+
+    .realm-icon--poem {
+      background: url(https://static.wixstatic.com/media/0caac7_55f99ef6b885483b83a13435b820ec70~mv2.png) center / contain no-repeat;
+      border-radius: 12px;
+      position: relative;
+      animation: realmIconFloat 4s ease-in-out infinite 1s;
+    }
+
+    .realm-icon--quote {
+      background: url(https://static.wixstatic.com/media/0caac7_dce71d43a47143208a96953906baef14~mv2.png) center / contain no-repeat;
+      border-radius: 12px;
+      position: relative;
+      animation: realmIconFloat 4s ease-in-out infinite 1.5s;
+    }
+
+    .realm-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--realm);
+      margin-bottom: 0.5rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s;
+    }
+    .slide-content.visible .realm-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .realm-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 0.25rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s;
+    }
+    .slide-content.visible .realm-title {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .realm-meta {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      opacity: 0;
+      transition: opacity 0.5s ease 0.3s;
+    }
+    .slide-content.visible .realm-meta { opacity: 1; }
+    .realm-why {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--ink);
+      max-width: 420px;
+      text-align: center;
+      line-height: 1.65;
+      opacity: 0;
+      transition: opacity 0.5s ease 0.4s;
+    }
+    .slide-content.visible .realm-why { opacity: 1; }
+
+    /* ----- Nav: side orbs (clickable) ----- */
+    .nav {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      pointer-events: auto;
+    }
+    .nav-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(26, 22, 20, 0.2);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .nav-dot:hover {
+      transform: scale(1.3);
+      background: rgba(26, 22, 20, 0.35);
+    }
+    .nav-dot.active {
+      background: var(--accent);
+      border-color: var(--cream);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .nav-dot[data-realm="song"].active  { background: var(--song); }
+    .nav-dot[data-realm="book"].active  { background: var(--book); }
+    .nav-dot[data-realm="movie"].active { background: var(--movie); }
+    .nav-dot[data-realm="poem"].active   { background: var(--poem); }
+    .nav-dot[data-realm="quote"].active { background: var(--quote); }
+
+    /* ----- Floating particles (subtle, like funwork) ----- */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.2;
+      animation: float 15s ease-in-out infinite;
+    }
+    .particle:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; background: var(--song); }
+    .particle:nth-child(2) { left: 85%; top: 30%; animation-delay: -3s; background: var(--book); }
+    .particle:nth-child(3) { left: 20%; top: 70%; animation-delay: -6s; background: var(--movie); }
+    .particle:nth-child(4) { left: 75%; top: 80%; animation-delay: -9s; background: var(--poem); }
+    .particle:nth-child(5) { left: 50%; top: 15%; animation-delay: -12s; background: var(--quote); }
+    .particle:nth-child(6) { left: 40%; top: 55%; animation-delay: -2s; }
+    .particle:nth-child(7) { left: 90%; top: 60%; animation-delay: -5s; }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); opacity: 0.2; }
+      33% { transform: translate(15px, -20px); opacity: 0.35; }
+      66% { transform: translate(-10px, 15px); opacity: 0.25; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .realm-icon, .realm-label, .realm-title, .realm-meta, .realm-why,
+      .slide-intro h1, .slide-intro .tagline { animation: none; transition: none; opacity: 1; transform: none; }
+      .intro-enter-btn { animation: none; transition: none; opacity: 1; }
+      .intro-enter-btn:hover { transform: none; }
+      .slide-content .realm-icon { opacity: 1; transform: none; }
+      .particle { animation: none; opacity: 0.15; }
+      .cursor.on-intro { animation: none; }
+      .cursor.on-intro.hover { animation: none; }
+      .cursor-trail-dot, .cursor-trail-note, .burst-particle, .burst-note, .click-ripple,
+      .song-click-ripple, .song-click-burst { animation: none; }
+      .cursor-trail-note, .burst-note, .song-click-burst { opacity: 0; }
+      .click-ripple, .song-click-ripple { opacity: 0; }
+      .realm-icon--song:hover { animation: none; transform: scale(1.02); }
+      .song-slide.is-playing .song-record-wrap { animation: none; transform: scale(1.15); }
+      .song-slide.is-playing .song-record-wrap .realm-icon--song { animation: none; }
+      .song-lyric, .song-lyric .lyric-word { opacity: 1; transform: none; animation: none; }
+      .song-note { animation: none; opacity: 0.35; }
+      .song-slide.easter-egg .song-note { animation: none; opacity: 0.2; }
+      .song-starfield::before, .song-starfield::after { animation: none; }
+      .intro-bloom-img { opacity: 0.85; transform: translateX(0) scale(1) rotate(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="spotlight" id="spotlight"></div>
+  <div class="particles" aria-hidden="true">
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+  </div>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-trail" id="cursorTrail"></div>
+
+  <div class="strip" id="strip">
+    <div class="slide slide-intro" data-index="0" id="introSlide">
+      <div class="intro-bloom" id="introBloom" aria-hidden="true">
+        <img src="https://static.wixstatic.com/media/0caac7_753031bee53a422aa890344aad594b11~mv2.png" alt="" class="intro-bloom-img intro-bloom-img--left intro-bloom-img--butterfly">
+        <img src="https://static.wixstatic.com/media/0caac7_8bb064e5f5984d7698c3605d06798b35~mv2.png" alt="" class="intro-bloom-img intro-bloom-img--right intro-bloom-img--daisy">
+      </div>
+      <h1 id="introTitle"><span class="word">What</span> <span class="word">I'm</span> <span class="word">Made</span> <span class="word">Of</span></h1>
+      <p class="tagline">A song, a book, a movie, a poem, a quote.</p>
+      <button type="button" class="intro-enter-btn" id="introEnterBtn" aria-label="Go to next section">
+        <span class="intro-enter-btn-text">Enter</span>
+        <span class="intro-enter-btn-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <div class="slide slide-content song-slide" data-realm="song" data-index="1">
+      <div class="song-starfield" aria-hidden="true"></div>
+      <div class="song-notes" aria-hidden="true">
+        <span class="song-note">♪</span>
+        <span class="song-note">♫</span>
+        <span class="song-note">♪</span>
+        <span class="song-note">♫</span>
+        <span class="song-note">♪</span>
+        <span class="song-note">♫</span>
+        <span class="song-note">♪</span>
+        <span class="song-note">♫</span>
+        <span class="song-note">♪</span>
+        <span class="song-note">♫</span>
+      </div>
+      <span class="song-badge">45</span>
+      <p class="realm-label">Song</p>
+      <div class="song-cover">
+        <div class="song-record-wrap">
+          <div class="realm-icon realm-icon--song" id="songRecord" aria-hidden="true"></div>
+          <button type="button" class="song-play-btn" id="songPlayBtn" aria-label="Play / Pause">
+            <span class="icon-play" aria-hidden="true"></span>
+            <span class="icon-pause-wrap" aria-hidden="true">
+              <span class="icon-pause"></span>
+              <span class="icon-pause"></span>
+            </span>
+          </button>
+        </div>
+        <div class="song-label">
+          <h2 class="realm-title">Am I Not Pretty Enough</h2>
+          <p class="realm-meta">by Kasey Chambers</p>
+        </div>
+      </div>
+      <p class="song-lyric" id="songLyric"><span class="lyric-line">I live, I breathe</span><span class="lyric-line">I let it rain on me</span><span class="lyric-line">I sleep, I wake</span><span class="lyric-line">I try hard not to break</span><span class="lyric-line">I crave, I love</span><span class="lyric-line">I've waited long enough</span><span class="lyric-line">I try as hard as I can</span></p>
+      <p class="song-lyric song-lyric-2" id="songLyric2" aria-hidden="true">Do I cry too much? Am I too outspoken?</p>
+      <div class="song-why-wrap">
+        <button type="button" class="song-why-teaser" id="songWhyTeaser" aria-expanded="false" aria-controls="songWhyText">
+          When I hear this song…
+        </button>
+        <div class="song-why-text" id="songWhyText" role="region" aria-label="Why this song found me">
+          <p>it gives me...pause. It sings about how a woman thinks of herself while others see her differently; or more so than that, how I wish they could. Oh, how I wish they could.</p>
+        </div>
+      </div>
+      <audio id="songAudio" preload="metadata" src="https://static.wixstatic.com/mp3/0caac7_d9d60b2c8b1b4c28b77cf970268f382c.m4a"></audio>
+    </div>
+
+    <div class="slide slide-content" data-realm="book" data-index="2">
+      <div class="realm-icon realm-icon--book" aria-hidden="true"></div>
+      <p class="realm-label">Book</p>
+      <h2 class="realm-title">[Book title]</h2>
+      <p class="realm-meta">by [Author name]</p>
+      <p class="realm-why">[One line: why this book represents you. Placeholder until you choose.]</p>
+    </div>
+
+    <div class="slide slide-content" data-realm="movie" data-index="3">
+      <div class="realm-icon realm-icon--movie" aria-hidden="true"></div>
+      <p class="realm-label">Movie</p>
+      <h2 class="realm-title">[Movie title]</h2>
+      <p class="realm-meta">[Year · Director or “Why it stuck”]</p>
+      <p class="realm-why">[One line: why this movie feels like you. Placeholder until you pick.]</p>
+    </div>
+
+    <div class="slide slide-content" data-realm="poem" data-index="4">
+      <div class="realm-icon realm-icon--poem" aria-hidden="true"></div>
+      <p class="realm-label">Poem</p>
+      <h2 class="realm-title">[Poem title or first line]</h2>
+      <p class="realm-meta">by [Poet name]</p>
+      <p class="realm-why">[One line: why this poem speaks for you. Placeholder until you choose.]</p>
+    </div>
+
+    <div class="slide slide-content" data-realm="quote" data-index="5">
+      <div class="realm-icon realm-icon--quote" aria-hidden="true"></div>
+      <p class="realm-label">Quote</p>
+      <h2 class="realm-title">“[Quote text here]”</h2>
+      <p class="realm-meta">— [Who said it]</p>
+      <p class="realm-why">[One line: why this quote sits with you. Placeholder until you pick.]</p>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav" aria-label="Jump to section">
+    <button type="button" class="nav-dot" data-index="0" aria-label="Intro"></button>
+    <button type="button" class="nav-dot" data-realm="song"  data-index="1" aria-label="Song"></button>
+    <button type="button" class="nav-dot" data-realm="book"  data-index="2" aria-label="Book"></button>
+    <button type="button" class="nav-dot" data-realm="movie" data-index="3" aria-label="Movie"></button>
+    <button type="button" class="nav-dot" data-realm="poem"  data-index="4" aria-label="Poem"></button>
+    <button type="button" class="nav-dot" data-realm="quote" data-index="5" aria-label="Quote"></button>
+  </nav>
+
+  <script>
+    (function () {
+      const strip = document.getElementById('strip');
+      const spotlight = document.getElementById('spotlight');
+      const cursor = document.getElementById('cursor');
+      const nav = document.getElementById('nav');
+      const cursorTrail = document.getElementById('cursorTrail');
+      const introTitle = document.getElementById('introTitle');
+      const introSlide = document.getElementById('introSlide');
+      const introBloom = document.getElementById('introBloom');
+      const totalSlides = 6;
+      const words = introTitle ? introTitle.querySelectorAll('.word') : [];
+
+      function isOnIntro() {
+        const w = strip.clientWidth;
+        if (w === 0) return true;
+        return strip.scrollLeft < w * 0.5;
+      }
+      function isOnSongSlide() {
+        const w = strip.clientWidth;
+        if (w === 0) return false;
+        const index = Math.round(strip.scrollLeft / w);
+        return index === 1;
+      }
+
+      // ----- Mouse spotlight -----
+      document.addEventListener('mousemove', (e) => {
+        const x = (e.clientX / window.innerWidth) * 100;
+        const y = (e.clientY / window.innerHeight) * 100;
+        spotlight.style.setProperty('--mx', x + '%');
+        spotlight.style.setProperty('--my', y + '%');
+      });
+
+      // ----- Custom cursor -----
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+      });
+      document.querySelectorAll('.nav-dot, .slide').forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+      });
+      nav.addEventListener('mouseenter', () => cursor.classList.add('on-nav'));
+      nav.addEventListener('mouseleave', () => cursor.classList.remove('on-nav'));
+
+      // Song slide: cursor is treble clef (+ glow trail) for the whole slide
+      let recordTrailThrottle = 0;
+      document.addEventListener('mousemove', (e) => {
+        if (!cursor.classList.contains('on-record')) return;
+        recordTrailThrottle++;
+        if (recordTrailThrottle % 4 === 0) {
+          const glow = document.createElement('span');
+          glow.className = 'cursor-record-glow';
+          glow.style.left = e.clientX + 'px';
+          glow.style.top = e.clientY + 'px';
+          cursorTrail.appendChild(glow);
+          setTimeout(() => glow.remove(), 600);
+        }
+      });
+
+      // ----- Intro only: cursor gets .on-intro + trail + magnetic title -----
+      let trailThrottle = 0;
+      const BURST_COLORS = ['#c17a4a', '#8b5a9b', '#4a7c59', '#c45c4a', '#5a7a9e', '#b8860b'];
+      const TRAIL_NOTES = ['♪', '♫'];
+
+      function updateIntroState() {
+        const onIntro = isOnIntro();
+        cursor.classList.toggle('on-intro', onIntro);
+        cursorTrail.style.pointerEvents = 'none';
+        if (!onIntro) {
+          words.forEach(w => { w.style.transform = ''; });
+          if (typeof bloomProgress !== 'undefined') bloomProgress = 0.35;
+        }
+      }
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isOnIntro()) return;
+
+        // Cursor trail: music notes (throttled)
+        trailThrottle++;
+        if (trailThrottle % 3 === 0) {
+          const note = document.createElement('span');
+          note.className = 'cursor-trail-note';
+          note.textContent = TRAIL_NOTES[Math.floor(Math.random() * 2)];
+          note.style.left = e.clientX + 'px';
+          note.style.top = e.clientY + 'px';
+          note.style.color = BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)];
+          cursorTrail.appendChild(note);
+          setTimeout(() => note.remove(), 950);
+        }
+
+        // Magnetic title: each word pulls slightly toward cursor
+        const mx = e.clientX;
+        const my = e.clientY;
+        words.forEach((word) => {
+          const r = word.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const dx = mx - cx;
+          const dy = my - cy;
+          const dist = Math.hypot(dx, dy) || 1;
+          const maxPull = 18;
+          const strength = Math.min(maxPull, 1200 / dist);
+          const tx = (dx / dist) * strength;
+          const ty = (dy / dist) * strength;
+          word.style.transform = `translate(${tx}px, ${ty}px)`;
+        });
+      });
+
+      // Intro only: click = ripple rings + burst of music notes + soft chime
+      function playClickChime() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const play = (freq, start, dur) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = freq;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0, start);
+            gain.gain.linearRampToValueAtTime(0.12, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            osc.start(start);
+            osc.stop(start + dur);
+          };
+          play(523.25, 0, 0.25);      // C5
+          play(659.25, 0.05, 0.3);    // E5
+          play(783.99, 0.1, 0.22);    // G5
+        } catch (_) {}
+      }
+
+      // Song slide: warm chord (A major — different from intro’s C major)
+      function playSongClickChord() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const play = (freq, start, dur) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = freq;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0, start);
+            gain.gain.linearRampToValueAtTime(0.1, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            osc.start(start);
+            osc.stop(start + dur);
+          };
+          play(440, 0, 0.3);       // A4
+          play(554.37, 0.04, 0.35); // C#5
+          play(659.25, 0.08, 0.28); // E5
+        } catch (_) {}
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.nav')) return;
+
+        const x = e.clientX;
+        const y = e.clientY;
+
+        if (isOnIntro()) {
+          // Intro: ripple rings + burst notes + C major chime
+          for (let r = 0; r < 3; r++) {
+            const ripple = document.createElement('span');
+            ripple.className = 'click-ripple' + (r === 1 ? ' ripple-2' : r === 2 ? ' ripple-3' : '');
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 1300);
+          }
+          const count = 28;
+          for (let i = 0; i < count; i++) {
+            const angle = (i / count) * Math.PI * 2 + Math.random() * 0.6;
+            const vel = 70 + Math.random() * 130;
+            const bx = Math.cos(angle) * vel;
+            const by = Math.sin(angle) * vel;
+            const el = document.createElement('span');
+            el.className = 'burst-note';
+            el.textContent = TRAIL_NOTES[Math.floor(Math.random() * TRAIL_NOTES.length)];
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            el.style.color = BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)];
+            el.style.setProperty('--bx', bx + 'px');
+            el.style.setProperty('--by', by + 'px');
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1050);
+          }
+          playClickChime();
+          return;
+        }
+
+        if (isOnSongSlide() && !e.target.closest('.song-play-btn') && !e.target.closest('.song-why-teaser')) {
+          // Song slide: vinyl-style ripples + spiral note burst + A major chord
+          for (let r = 0; r < 3; r++) {
+            const ripple = document.createElement('span');
+            ripple.className = 'song-click-ripple' + (r === 1 ? ' vinyl-2' : r === 2 ? ' vinyl-3' : '');
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 1500);
+          }
+          const SONG_BURST_COLORS = ['#8b5a9b', '#6b4a7a', '#a67fb5', '#7a4a8a', '#9b6aab'];
+          const count = 24;
+          for (let i = 0; i < count; i++) {
+            const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5;
+            const vel = 55 + Math.random() * 110;
+            const bx = Math.cos(angle) * vel;
+            const by = Math.sin(angle) * vel;
+            const el = document.createElement('span');
+            el.className = 'song-click-burst';
+            el.textContent = TRAIL_NOTES[Math.floor(Math.random() * TRAIL_NOTES.length)];
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            el.style.color = SONG_BURST_COLORS[Math.floor(Math.random() * SONG_BURST_COLORS.length)];
+            el.style.setProperty('--bx', bx + 'px');
+            el.style.setProperty('--by', by + 'px');
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1150);
+          }
+          playSongClickChord();
+        }
+      });
+
+      strip.addEventListener('scroll', updateIntroState);
+      updateIntroState();
+
+      // Intro bloom: scroll = open/close. Glide only after previous glide finishes (throttle = no shake)
+      let bloomProgress = 0.35;
+      const BLOOM_STEP = 0.04;
+      const GLIDE_DURATION_MS = 2800;
+      let lastGlideAt = 0;
+
+      function glideToNewSpot() {
+        if (!introBloom) return;
+        const now = Date.now();
+        if (now - lastGlideAt < GLIDE_DURATION_MS) return;
+        lastGlideAt = now;
+        const pct = (min, max) => (min + Math.random() * (max - min)) + '%';
+        introBloom.style.setProperty('--butterfly-x', pct(10, 90));
+        introBloom.style.setProperty('--butterfly-y', pct(10, 85));
+        introBloom.style.setProperty('--daisy-x', pct(10, 90));
+        introBloom.style.setProperty('--daisy-y', pct(10, 85));
+      }
+
+      const WHEEL_THRESHOLD = 85;
+      let wheelScrollAccum = 0;
+
+      document.addEventListener('wheel', (e) => {
+        const w = strip.clientWidth;
+        const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+
+        if (isHorizontal) {
+          strip.scrollLeft -= e.deltaX;
+          e.preventDefault();
+          return;
+        }
+
+        if (isOnIntro()) {
+          if (!introBloom) return;
+          e.preventDefault();
+          const scrollingDown = e.deltaY > 0;
+          bloomProgress += scrollingDown ? BLOOM_STEP : -BLOOM_STEP;
+          bloomProgress = Math.max(0, Math.min(1, bloomProgress));
+          introBloom.style.setProperty('--bloom-progress', bloomProgress);
+          glideToNewSpot();
+          return;
+        }
+
+        const current = Math.round(strip.scrollLeft / w);
+        const onSlides2to5 = current >= 1 && current <= 4;
+
+        if (onSlides2to5) {
+          wheelScrollAccum += e.deltaY;
+          if (wheelScrollAccum >= WHEEL_THRESHOLD) {
+            const next = Math.min(current + 1, totalSlides - 1);
+            if (next !== current) {
+              strip.scrollTo({ left: next * w, behavior: 'smooth' });
+              wheelScrollAccum = 0;
+            }
+            e.preventDefault();
+          } else if (wheelScrollAccum <= -WHEEL_THRESHOLD) {
+            const prev = Math.max(current - 1, 0);
+            if (prev !== current) {
+              strip.scrollTo({ left: prev * w, behavior: 'smooth' });
+              wheelScrollAccum = 0;
+            }
+            e.preventDefault();
+          } else {
+            e.preventDefault();
+          }
+          return;
+        }
+
+        wheelScrollAccum = 0;
+        if (e.deltaY > 0) {
+          const next = Math.min(current + 1, totalSlides - 1);
+          if (next !== current) {
+            strip.scrollTo({ left: next * w, behavior: 'smooth' });
+            e.preventDefault();
+          }
+        } else if (e.deltaY < 0) {
+          const prev = Math.max(current - 1, 0);
+          if (prev !== current) {
+            strip.scrollTo({ left: prev * w, behavior: 'smooth' });
+            e.preventDefault();
+          }
+        }
+      }, { passive: false });
+
+      // ----- Update active slide + visible content -----
+      function updateActive() {
+        const w = strip.clientWidth;
+        const index = Math.round(strip.scrollLeft / w);
+        wheelScrollAccum = 0;
+        strip.querySelectorAll('.slide-content').forEach((slide, i) => {
+          slide.classList.toggle('visible', index === i + 1);
+        });
+        nav.querySelectorAll('.nav-dot').forEach((dot) => {
+          dot.classList.toggle('active', parseInt(dot.dataset.index, 10) === index);
+        });
+        cursor.classList.toggle('on-record', index === 1);
+        updateIntroState();
+      }
+      strip.addEventListener('scroll', updateActive);
+      updateActive();
+
+      // ----- Nav dots: click to scroll -----
+      nav.querySelectorAll('.nav-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const index = parseInt(dot.dataset.index, 10);
+          strip.scrollTo({ left: index * strip.clientWidth, behavior: 'smooth' });
+        });
+      });
+
+      // ----- Intro only: Enter button → next slide -----
+      const introEnterBtn = document.getElementById('introEnterBtn');
+      if (introEnterBtn && strip) {
+        introEnterBtn.addEventListener('click', () => {
+          strip.scrollTo({ left: strip.clientWidth, behavior: 'smooth' });
+        });
+      }
+
+      // ----- Keyboard: arrows -----
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const w = strip.clientWidth;
+        const current = Math.round(strip.scrollLeft / w);
+        const next = e.key === 'ArrowRight'
+          ? Math.min(current + 1, totalSlides - 1)
+          : Math.max(current - 1, 0);
+        strip.scrollTo({ left: next * w, behavior: 'smooth' });
+      });
+
+      // ----- Song slide: play button = spin record + show lyric + optional audio -----
+      const songSlide = document.querySelector('.song-slide');
+      const songPlayBtn = document.getElementById('songPlayBtn');
+      const songAudio = document.getElementById('songAudio');
+      const songLyric = document.getElementById('songLyric');
+      function wrapLyricWords() {
+        if (!songLyric || songLyric.querySelector('.lyric-word')) return;
+        let text;
+        const lineEls = songLyric.querySelectorAll('.lyric-line');
+        if (lineEls.length) {
+          text = Array.from(lineEls).map(el => el.textContent.trim()).join('\n');
+        } else {
+          text = songLyric.textContent.trim();
+        }
+        songLyric.dataset.verse = text;
+        const lines = text.split(/\n/).map(l => l.trim()).filter(Boolean);
+        const delayStep = 0.06;
+        let wordIndex = 0;
+        const html = lines.map(line => {
+          const words = line.split(/\s+/);
+          const lineHtml = words.map(word => {
+            const span = document.createElement('span');
+            span.className = 'lyric-word';
+            span.style.animationDelay = (wordIndex * delayStep) + 's';
+            span.textContent = word;
+            wordIndex++;
+            return span.outerHTML;
+          }).join(' ');
+          return '<span class="lyric-line">' + lineHtml + '</span>';
+        }).join('');
+        songLyric.innerHTML = html;
+      }
+      function unwrapLyricWords() {
+        if (!songLyric) return;
+        if (songLyric.querySelector('.lyric-word') && songLyric.dataset.verse) {
+          const lines = songLyric.dataset.verse.split(/\n/).map(l => l.trim()).filter(Boolean);
+          songLyric.innerHTML = lines.map(l => '<span class="lyric-line">' + l + '</span>').join('');
+        }
+      }
+      if (songSlide && songPlayBtn) {
+        songPlayBtn.addEventListener('click', () => {
+          const isPlaying = songSlide.classList.toggle('is-playing');
+          if (isPlaying) {
+            wrapLyricWords();
+          } else {
+            unwrapLyricWords();
+          }
+          if (songAudio) {
+            if (isPlaying && songAudio.src) {
+              songAudio.play().catch(() => {});
+            } else {
+              songAudio.pause();
+              if (songAudio.src) songAudio.currentTime = 0;
+            }
+          }
+          songPlayBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+        });
+        if (songAudio) {
+          songAudio.addEventListener('ended', () => {
+            songSlide.classList.remove('is-playing');
+            songPlayBtn.setAttribute('aria-label', 'Play');
+            unwrapLyricWords();
+          });
+        }
+      }
+
+      // ----- Song slide: "Why this song found me" — click to expand -----
+      const songWhyTeaser = document.getElementById('songWhyTeaser');
+      const songWhyText = document.getElementById('songWhyText');
+      if (songSlide && songWhyTeaser && songWhyText) {
+        songWhyTeaser.addEventListener('click', () => {
+          const open = songSlide.classList.toggle('liner-open');
+          songWhyTeaser.setAttribute('aria-expanded', open);
+        });
+      }
+
+      // ----- Easter egg: double-click record → starfield + second lyric + notes scatter -----
+      const songRecord = document.getElementById('songRecord');
+      if (songSlide && songRecord) {
+        songRecord.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          songSlide.classList.add('easter-egg');
+          songSlide.querySelector('.song-lyric-2')?.setAttribute('aria-hidden', 'false');
+          setTimeout(() => {
+            songSlide.classList.add('starfield-done');
+          }, 2800);
+        });
+      }
+
+      // ----- Touch / swipe friendly (no cursor on touch devices) -----
+      if ('ontouchstart' in window) {
+        cursor.style.display = 'none';
+        document.body.style.cursor = 'auto';
+      }
+    })();
+  </script>
+</body>
+</html>

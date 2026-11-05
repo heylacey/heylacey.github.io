@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pig Project</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #0a0608;
+      font-family: Georgia, "Times New Roman", serif;
+      overflow: hidden;
+    }
+
+    body.playing {
+      cursor: none;
+    }
+
+    #lipstick-cursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 56px;
+      height: auto;
+      pointer-events: none;
+      z-index: 90;
+      will-change: transform;
+      display: none;
+    }
+    body.playing #lipstick-cursor {
+      display: block;
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at center, #2a1520 0%, #1a0a10 100%);
+      color: #ffd0e0;
+      text-align: center;
+      padding: 2rem;
+      cursor: pointer;
+    }
+    #splash h1 {
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      margin: 0 0 0.75rem;
+    }
+    #splash p {
+      margin: 0;
+      opacity: 0.85;
+      font-size: 1.05rem;
+      max-width: 22rem;
+      line-height: 1.5;
+    }
+    #splash .hint {
+      margin-top: 2rem;
+      padding: 0.85rem 1.75rem;
+      border: 1px solid rgba(255, 182, 193, 0.5);
+      border-radius: 999px;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+    }
+
+    .fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: #000;
+    }
+
+    #pig-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+    }
+
+    /*
+      Nose hotspot — percentages of the full-screen frame (tweak to match your shot).
+      Ellipse: wide box + border-radius 50%.
+    */
+    #nose-hotspot {
+      position: absolute;
+      left: 50%;
+      top: 58%;
+      width: min(28vw, 220px);
+      height: min(22vh, 180px);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hint-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      padding: 0.75rem 1rem 1.25rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: rgba(255, 220, 230, 0.75);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    body.playing .hint-bar {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <img
+    id="lipstick-cursor"
+    src="https://static.wixstatic.com/media/0caac7_416ea958b61043b086c8cfb131dea444~mv2.png"
+    alt=""
+    width="56"
+    height="56"
+    draggable="false"
+  />
+
+  <div id="splash" role="button" tabindex="0" aria-label="Tap to enter and enable sound">
+    <h1>Pig Project</h1>
+    <p>Sound needs a tap first. Click anywhere to continue.</p>
+    <div class="hint">Click to enter</div>
+  </div>
+
+  <div class="fullscreen" id="stage" aria-hidden="true">
+    <video id="pig-video" playsinline preload="auto"></video>
+    <div id="nose-hotspot" aria-hidden="true"></div>
+  </div>
+
+  <p class="hint-bar">Touch the snout with the lipstick to play</p>
+
+  <script>
+    (function () {
+      var VIDEOS = [
+        "https://video.wixstatic.com/video/0caac7_db98ac341fa04b0da60d4a5d372fd7a9/720p/mp4/file.mp4",
+        "https://video.wixstatic.com/video/0caac7_d5025c2fa6ba4c70aa3046a91b623af6/720p/mp4/file.mp4",
+        "https://video.wixstatic.com/video/0caac7_47194280b79246f193bf4bbd76de74b5/720p/mp4/file.mp4",
+        "https://video.wixstatic.com/video/0caac7_98277efb261348f0a5ac3f9d4ed2d40d/720p/mp4/file.mp4"
+      ];
+
+      var splash = document.getElementById("splash");
+      var lipstickEl = document.getElementById("lipstick-cursor");
+      var pigVideo = document.getElementById("pig-video");
+      var noseHotspot = document.getElementById("nose-hotspot");
+
+      var unlocked = false;
+      /** True when we are showing the frozen first frame and can trigger again */
+      var canTrigger = false;
+      /** Fire once per approach: enter hotspot, then leave, then can re-enter */
+      var hotspotPrimed = true;
+
+      var HOTSPOT_X = 10;
+      var HOTSPOT_Y = 36;
+
+      function isOverNose(clientX, clientY) {
+        var r = noseHotspot.getBoundingClientRect();
+        return (
+          clientX >= r.left &&
+          clientX <= r.right &&
+          clientY >= r.top &&
+          clientY <= r.bottom
+        );
+      }
+
+      function moveLipstick(clientX, clientY) {
+        lipstickEl.style.transform =
+          "translate(" +
+          (clientX - HOTSPOT_X) +
+          "px, " +
+          (clientY - HOTSPOT_Y) +
+          "px)";
+      }
+
+      function freezeFirstFrame() {
+        pigVideo.pause();
+        try {
+          pigVideo.currentTime = 0;
+        } catch (e) {}
+        canTrigger = true;
+        hotspotPrimed = true;
+      }
+
+      function pickRandomVideo() {
+        return VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
+      }
+
+      function clipId(url) {
+        var m = String(url).match(/\/video\/(0caac7_[^/]+)\//);
+        return m ? m[1] : "";
+      }
+
+      function playUnmutedFromStart() {
+        pigVideo.muted = false;
+        pigVideo.volume = 1;
+        pigVideo.currentTime = 0;
+        var p = pigVideo.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {
+            canTrigger = true;
+            freezeFirstFrame();
+          });
+        }
+      }
+
+      function startFromNose() {
+        if (!unlocked || !canTrigger) return;
+        canTrigger = false;
+        var next = pickRandomVideo();
+        var current = pigVideo.currentSrc || pigVideo.src || "";
+        var sameClip = clipId(current) === clipId(next) && clipId(next) !== "";
+
+        if (sameClip) {
+          playUnmutedFromStart();
+          return;
+        }
+
+        pigVideo.src = next;
+        pigVideo.load();
+        pigVideo.addEventListener(
+          "loadeddata",
+          function onReady() {
+            pigVideo.removeEventListener("loadeddata", onReady);
+            playUnmutedFromStart();
+          },
+          { once: true }
+        );
+      }
+
+      function onPointerMove(e) {
+        if (!unlocked) return;
+        moveLipstick(e.clientX, e.clientY);
+
+        var over = isOverNose(e.clientX, e.clientY);
+        if (!over) {
+          hotspotPrimed = true;
+          return;
+        }
+
+        if (
+          hotspotPrimed &&
+          canTrigger &&
+          pigVideo.paused
+        ) {
+          hotspotPrimed = false;
+          startFromNose();
+        }
+      }
+
+      pigVideo.addEventListener("ended", function () {
+        freezeFirstFrame();
+      });
+
+      pigVideo.addEventListener("error", function () {
+        canTrigger = true;
+        freezeFirstFrame();
+      });
+
+      function enter() {
+        if (unlocked) return;
+        unlocked = true;
+        splash.style.display = "none";
+        document.body.classList.add("playing");
+
+        pigVideo.src = VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
+        pigVideo.load();
+
+        function onFrameReady() {
+          freezeFirstFrame();
+        }
+        pigVideo.addEventListener("loadeddata", onFrameReady, { once: true });
+
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+      }
+
+      splash.addEventListener("click", enter);
+      splash.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          enter();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sandwiches? — A Diner Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Space+Mono:wght@400;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --grease: #2d2318;
+      --counter: #8b7355;
+      --cream: #f5eedc;
+      --mustard: #e4b943;
+      --ketchup: #c23d3d;
+      --lettuce: #7cb342;
+      --vinyl: #4a3728;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      height: 100%;
+      max-height: 100vh;
+      overflow: hidden;
+    }
+
+    @supports (height: 100dvh) {
+      html {
+        height: 100dvh;
+        max-height: 100dvh;
+      }
+    }
+
+    body {
+      font-family: 'Space Mono', monospace;
+      background: var(--grease);
+      color: var(--cream);
+      height: 100%;
+      min-height: 100vh;
+      max-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    @supports (height: 100dvh) {
+      body {
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: 100dvh;
+      }
+    }
+
+    /* Diner counter texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 2px,
+          rgba(0,0,0,0.03) 2px,
+          rgba(0,0,0,0.03) 4px
+        );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ----- Horizontal scroll: one slide per lady ----- */
+    .carousel {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      max-height: 100vh;
+      box-sizing: border-box;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-y: none;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @supports (height: 100dvh) {
+      .carousel {
+        height: 100dvh;
+        max-height: 100dvh;
+      }
+    }
+    .carousel::-webkit-scrollbar { height: 6px; }
+    .carousel::-webkit-scrollbar-track { background: var(--vinyl); }
+    .carousel::-webkit-scrollbar-thumb { background: var(--mustard); border-radius: 3px; }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      /* Reserve space for corner bio crumb + scroll hint (crumb is position:absolute) */
+      padding: clamp(0.2rem, 1.2dvh, 0.55rem) 0.65rem calc(3.5rem + env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: clamp(0.06rem, 0.75dvh, 0.4rem);
+      overflow: hidden;
+    }
+
+    .marquee {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(0.62rem, 2.2vw, 1.05rem);
+      text-transform: uppercase;
+      letter-spacing: clamp(0.12em, 1.2vw, 0.35em);
+      color: var(--mustard);
+      margin-bottom: 0.1rem;
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.35rem, 5.2vw, 3.2rem);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.08rem;
+      line-height: 1.08;
+      text-shadow: 2px 2px 0 var(--vinyl);
+      flex-shrink: 0;
+    }
+
+    .sub {
+      font-size: clamp(0.65rem, 1.85vw, 0.88rem);
+      color: rgba(245, 238, 220, 0.7);
+      margin-bottom: 0.15rem;
+      line-height: 1.35;
+      flex-shrink: 0;
+      text-align: center;
+      max-width: 36ch;
+    }
+
+    .video-hero {
+      width: 100%;
+      max-width: 720px;
+      border: clamp(3px, 0.8dvw, 6px) solid var(--counter);
+      border-radius: 8px;
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      overflow: hidden;
+      background: #000;
+    }
+
+    .video-hero-wrap {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      max-width: min(720px, 100%);
+      /* Cap media height so headline + recipe card + bio crumb fit without page scroll */
+      max-height: min(38dvh, 46vh);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-hero-wrap .video-hero {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .page > .video-hero {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      max-height: min(38dvh, 46vh);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .page > .video-hero video {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .video-hero video {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: block;
+      vertical-align: middle;
+      cursor: pointer;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .video-hero.video-hero--slideshow {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+    }
+    .video-hero__strip {
+      display: flex;
+      flex: 1 1 0;
+      width: 100%;
+      min-height: 0;
+      height: auto;
+      align-items: stretch;
+    }
+    .video-hero--slideshow .video-hero__strip video {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      height: 100%;
+      align-self: stretch;
+      object-fit: cover;
+      object-position: center;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    .video-hero--slideshow {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .video-hero--slideshow::-webkit-scrollbar { display: none; }
+
+    .video-strip-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(45, 35, 24, 0.92);
+      border: 2px solid var(--counter);
+      color: var(--mustard);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .video-strip-nav:hover:not(:disabled) {
+      transform: translateY(-50%) scale(1.06);
+      border-color: var(--mustard);
+      box-shadow: 0 6px 22px rgba(228, 185, 67, 0.25);
+    }
+    .video-strip-nav:active:not(:disabled) {
+      transform: translateY(-50%) scale(0.98);
+    }
+    .video-strip-nav:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .video-strip-nav svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+    .video-strip-nav--prev { left: 10px; }
+    .video-strip-nav--next { right: 10px; }
+
+    /* ----- Per-slide corner icon (custom SVG icons) ----- */
+    .crumb {
+      position: absolute;
+      bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+      right: max(0.65rem, env(safe-area-inset-right, 0px));
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--vinyl);
+      border: 2px solid var(--counter);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      z-index: 50;
+    }
+    .crumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 24px rgba(228, 185, 67, 0.35);
+      border-color: var(--mustard);
+    }
+    .crumb:active { transform: scale(0.98); }
+    .crumb svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+    .crumb--sandwich svg { color: var(--mustard); }
+    .crumb--lady svg { color: var(--lettuce); }
+    .crumb--guy svg { color: var(--ketchup); }
+
+    .crumb[data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 100%;
+      right: 0;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      background: var(--vinyl);
+      color: var(--cream);
+      font-size: 0.7rem;
+      white-space: nowrap;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      transform: translateY(4px);
+    }
+    .crumb:hover::after { opacity: 1; transform: translateY(0); }
+
+    /* Scroll hint — horizontal carousel only; kept clear of bio crumb */
+    .scroll-hint {
+      position: fixed;
+      left: max(0.65rem, env(safe-area-inset-left, 0px));
+      bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      max-width: calc(100vw - 5.5rem);
+      font-size: 0.75rem;
+      color: rgba(245, 238, 220, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .scroll-hint svg { width: 16px; height: 16px; opacity: 0.7; }
+
+    /* ----- Modal: "sandwiches" reveal = more cakes ----- */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.5rem, 2dvh, 1.5rem);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--vinyl);
+      border: 4px solid var(--counter);
+      border-radius: 12px;
+      padding: clamp(0.85rem, 2.5dvh, 1.5rem);
+      max-width: min(1720px, calc(100vw - 1.25rem));
+      width: 100%;
+      max-height: min(100dvh - 1rem, 100vh - 1rem);
+      overflow-y: auto;
+      box-sizing: border-box;
+      transform: scale(0.9);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .overlay.open .modal { transform: scale(1); }
+
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.15rem, 3.5dvh, 1.5rem);
+      color: var(--mustard);
+      margin-bottom: 0.35rem;
+    }
+    .modal p {
+      font-size: clamp(0.72rem, 2.2dvh, 0.85rem);
+      color: rgba(245, 238, 220, 0.9);
+      margin-bottom: clamp(0.65rem, 2dvh, 1.1rem);
+      line-height: 1.45;
+    }
+    .modal-videos {
+      display: grid;
+      gap: 0.65rem 0.85rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+    }
+    .modal-video-item {
+      background: rgba(45, 35, 24, 0.6);
+      border: 2px solid var(--counter);
+      border-radius: 8px;
+      overflow: hidden;
+      padding-bottom: 0.5rem;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-video-item:hover {
+      border-color: var(--mustard);
+      box-shadow: 0 4px 20px rgba(228, 185, 67, 0.2);
+    }
+    .modal-video-item .recipe-click-hint {
+      font-size: clamp(0.55rem, 0.85vw, 0.65rem);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mustard);
+      padding: 0.35rem 0.5rem 0;
+      opacity: 0.9;
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+    .modal-recipe {
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid rgba(139, 115, 85, 0.5);
+      flex-shrink: 0;
+    }
+    .modal-recipe__title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+      font-weight: 600;
+      color: var(--mustard);
+      margin-bottom: 0.25rem;
+      line-height: 1.15;
+    }
+    .modal-recipe__text {
+      font-size: clamp(0.62rem, 1.05vw, 0.72rem);
+      line-height: 1.4;
+      color: rgba(245, 238, 220, 0.88);
+    }
+    .modal-videos .modal-video-item .video-wrap {
+      border: none;
+      border-radius: 0;
+      margin: 0;
+    }
+    .modal-videos .video-wrap {
+      position: relative;
+      border: 4px solid var(--counter);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: min(44dvh, 400px);
+      flex: 0 0 auto;
+    }
+    .modal-videos video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1100px) {
+      .modal-videos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .modal-videos {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 0.65rem;
+        padding-bottom: 0.4rem;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+      }
+      .modal-video-item {
+        flex: 0 0 min(86vw, 280px);
+        scroll-snap-align: start;
+      }
+    }
+
+    /* Noreen’s menu: quote as side-comment, amps up on hover / focus / press */
+    #modal-1 .modal-recipe__quote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(0.58rem, 0.9vw, 0.72rem);
+      font-style: italic;
+      line-height: 1.4;
+      color: rgba(228, 185, 67, 0.62);
+      margin-top: 0.45rem;
+      padding: 0.5rem 0.65rem 0.5rem 0.8rem;
+      border-left: 3px solid var(--ketchup);
+      background: rgba(194, 61, 61, 0.06);
+      transition: color 0.22s ease, background 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+      cursor: pointer;
+    }
+    #modal-1 .modal-recipe__quote-label {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.58rem;
+      font-style: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(245, 238, 220, 0.45);
+      margin-bottom: 0.25rem;
+    }
+    @media (hover: hover) {
+      #modal-1 .modal-video-item:hover .modal-recipe__quote,
+      #modal-1 .modal-video-item:focus-within .modal-recipe__quote,
+      #modal-1 .modal-video-item--quote-active .modal-recipe__quote {
+        color: rgba(245, 238, 220, 0.95);
+        background: rgba(194, 61, 61, 0.15);
+        transform: translateX(3px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      }
+    }
+    @media (hover: none) {
+      #modal-1 .modal-recipe__quote {
+        color: rgba(245, 238, 220, 0.88);
+        background: rgba(194, 61, 61, 0.12);
+      }
+      #modal-1 .modal-video-item--quote-active .modal-recipe__quote {
+        color: rgba(245, 238, 220, 0.98);
+        background: rgba(194, 61, 61, 0.2);
+        transform: translateX(3px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      }
+    }
+    #modal-1 .modal-video-item:active .modal-recipe__quote {
+      color: var(--cream);
+      background: rgba(194, 61, 61, 0.22);
+      transform: translateX(2px);
+    }
+
+    .recipe-popup__noreen {
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(139, 115, 85, 0.45);
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--mustard);
+      line-height: 1.45;
+    }
+    .recipe-popup__noreen em {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      font-style: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(245, 238, 220, 0.55);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .recipe-popup__kayla {
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(139, 115, 85, 0.45);
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--lettuce);
+      line-height: 1.45;
+    }
+    .recipe-popup__kayla em {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      font-style: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(245, 238, 220, 0.55);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal--bio {
+      max-width: 520px;
+    }
+    .modal--bio .bio-lede {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      color: var(--mustard);
+      margin: -0.25rem 0 1rem;
+      font-style: italic;
+      line-height: 1.4;
+    }
+    .modal--bio .bio-text {
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: rgba(245, 238, 220, 0.92);
+      margin-bottom: 0.85rem;
+    }
+    .modal--bio .bio-text:last-of-type { margin-bottom: 0; }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: var(--ketchup);
+      color: var(--cream);
+      font-size: 1.25rem;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .modal-close:hover { background: #a03030; transform: scale(1.05); }
+    .modal .modal-inner { position: relative; padding-right: 2.5rem; }
+
+    /* ----- How we make 'em (Boston recipe card) ----- */
+    .recipe-block {
+      margin-top: clamp(0.85rem, 2.6dvh, 1.35rem);
+      width: 100%;
+      max-width: 420px;
+      flex-shrink: 0;
+      padding: clamp(0.55rem, 1.8dvh, 1rem) clamp(0.85rem, 2dvw, 1.35rem);
+      background: var(--vinyl);
+      border: clamp(2px, 0.5dvw, 3px) solid var(--counter);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .recipe-block__title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.1rem, 3.8dvh, 1.5rem);
+      font-weight: 600;
+      color: var(--mustard);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.02em;
+    }
+    .recipe-block__text {
+      font-size: clamp(0.68rem, 2dvh, 0.8rem);
+      line-height: 1.45;
+      color: rgba(245, 238, 220, 0.92);
+      margin-bottom: 0.55rem;
+    }
+    .recipe-block__btn {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--grease);
+      background: var(--mustard);
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .recipe-block__btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(228, 185, 67, 0.4);
+    }
+    .recipe-block__btn:active { transform: translateY(0); }
+
+    @media (max-height: 720px) {
+      .video-hero-wrap,
+      .page > .video-hero {
+        max-height: min(32dvh, 40vh);
+      }
+    }
+
+    @media (max-height: 560px) {
+      .video-hero-wrap,
+      .page > .video-hero {
+        max-height: min(28dvh, 34vh);
+      }
+      .recipe-block__btn {
+        padding: 0.4rem 0.85rem;
+        font-size: 0.68rem;
+      }
+      .crumb {
+        bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+        right: max(0.5rem, env(safe-area-inset-right, 0px));
+        width: 38px;
+        height: 38px;
+      }
+      .video-strip-nav {
+        width: 36px;
+        height: 36px;
+      }
+    }
+
+    /* ----- Recipe popup (full recipe + ingredients per sandwich) ----- */
+    .recipe-popup {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .recipe-popup.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .recipe-popup__inner {
+      background: var(--vinyl);
+      border: 4px solid var(--counter);
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      max-height: min(92dvh, 92vh);
+      overflow-y: auto;
+      box-sizing: border-box;
+      padding: 1.5rem;
+      position: relative;
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .recipe-popup.open .recipe-popup__inner { transform: scale(1); }
+    .recipe-popup__close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--ketchup);
+      color: var(--cream);
+      font-size: 1.1rem;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .recipe-popup__close:hover { background: #a03030; }
+    .recipe-popup__title {
+      font-family: 'Caveat', cursive;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--mustard);
+      margin-bottom: 1rem;
+      padding-right: 2rem;
+    }
+    .recipe-popup__section {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--mustard);
+      margin-bottom: 0.4rem;
+    }
+    .recipe-popup__ingredients {
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: rgba(245, 238, 220, 0.92);
+      margin-bottom: 1rem;
+    }
+    .recipe-popup__ingredients ul {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+    .recipe-popup__directions {
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: rgba(245, 238, 220, 0.92);
+    }
+  </style>
+</head>
+<body>
+  <p class="scroll-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Slide sideways for more</p>
+
+  <div class="carousel" id="carousel">
+    <!-- Slide 1: Diner woman — sandwich purist -->
+    <section class="slide" id="slide-1">
+      <div class="page">
+        <p class="marquee">★ EST. BEFORE YOU GOT HERE ★</p>
+        <h1>You Want a Sandwich or What?</h1>
+        <p class="sub">No shortcuts. No nonsense. This is how it’s done.</p>
+        <div class="video-hero-wrap">
+          <div class="video-hero video-hero--slideshow" aria-label="Noreen video clips">
+            <div class="video-hero__strip">
+              <video src="https://video.wixstatic.com/video/0caac7_97975db094db45bdab84c75bea787eb3/1080p/mp4/file.mp4" playsinline preload="metadata"></video>
+              <video src="https://video.wixstatic.com/video/0caac7_5bdbecbd7a634359a0bd5acca8c1bafe/1080p/mp4/file.mp4" playsinline preload="metadata"></video>
+              <video src="https://video.wixstatic.com/video/0caac7_1b73100e9b86419892abebe916f2b339/1080p/mp4/file.mp4" playsinline preload="metadata"></video>
+              <video src="https://video.wixstatic.com/video/0caac7_850a92e5cc604c9098bf58d1b052cdca/1080p/mp4/file.mp4" playsinline preload="metadata"></video>
+            </div>
+          </div>
+          <button type="button" class="video-strip-nav video-strip-nav--prev" aria-label="Previous clip">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+          </button>
+          <button type="button" class="video-strip-nav video-strip-nav--next" aria-label="Next clip">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          </button>
+        </div>
+        <div class="recipe-block">
+          <p class="recipe-block__title">Noreen’s Four. That’s It.</p>
+          <p class="recipe-block__text">Italian, chicken parm, roast beef, turkey sub—the only builds she respects. No mayo on the Italian. Don’t ask. Tap below for clips and the full breakdown.</p>
+          <button type="button" class="recipe-block__btn" data-modal="modal-1">Open Noreen’s counter</button>
+        </div>
+      </div>
+      <button type="button" class="crumb crumb--sandwich" data-tooltip="Noreen’s story" data-bio="bio-noreen" aria-label="Read Noreen’s story">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4 7 Q12 5 20 7 L20 8.5 L4 8.5 Z"/>
+          <path d="M4 8.5 h16 v2 H4 Z" opacity=".85"/>
+          <path d="M4 11.5 Q12 13.5 20 11.5 L20 13 L4 13 Z"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Slide 2: Dessert energy — escalation, not correction -->
+    <section class="slide" id="slide-2">
+      <div class="page">
+        <p class="marquee">★ EST. AFTER YOU SAID “I’M FULL” ★</p>
+        <h1>Yeah Yeah… But What About Dessert?</h1>
+        <p class="sub">She’s not correcting you—she’s escalating the situation.</p>
+        <div class="video-hero-wrap">
+          <div class="video-hero video-hero--slideshow" aria-label="Kayla video clips">
+            <div class="video-hero__strip">
+              <video src="https://video.wixstatic.com/video/0caac7_f6fd55f375ce48b388cad5d7a1b3e206/1080p/mp4/file.mp4" playsinline preload="metadata"></video>
+              <video src="https://video.wixstatic.com/video/0caac7_98ea710dca9248c796869d176674f16e/1080p/mp4/file.mp4" playsinline preload="metadata"></video>
+              <video src="https://video.wixstatic.com/video/0caac7_bf8c2b624b7a4b0386fbada821a33ed3/1080p/mp4/file.mp4" playsinline preload="metadata"></video>
+              <video src="https://video.wixstatic.com/video/0caac7_0d0e3cb2988e4ad2a9dd129c3df02691/720p/mp4/file.mp4" playsinline preload="metadata"></video>
+            </div>
+          </div>
+          <button type="button" class="video-strip-nav video-strip-nav--prev" aria-label="Previous clip">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+          </button>
+          <button type="button" class="video-strip-nav video-strip-nav--next" aria-label="Next clip">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          </button>
+        </div>
+        <div class="recipe-block">
+          <p class="recipe-block__title">Kayla’s Sweet Board</p>
+          <p class="recipe-block__text">Fluffernutter royalty, Boston cream, cannoli, whoopie pies—real ingredients, real steps. Open the case for clips plus full recipes.</p>
+          <button type="button" class="recipe-block__btn" data-modal="modal-2">Open Kayla’s recipes</button>
+        </div>
+      </div>
+      <button type="button" class="crumb crumb--lady" data-tooltip="Kayla’s story" data-bio="bio-kayla" aria-label="Read Kayla’s story">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 3L5 21h14L12 3z"/>
+          <path d="M12 3l2 6-2 2-2-2 2-6z" opacity="0.7"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Slide 3: Line cook — where the flavor actually comes from -->
+    <section class="slide" id="slide-3">
+      <div class="page">
+        <p class="marquee">★ EST. 6AM. NO ONE’S HAPPY. ★</p>
+        <h1>This Is Why It Tastes Like That.</h1>
+        <p class="sub">He’s the reason the other two even exist.</p>
+        <div class="video-hero">
+          <video src="https://video.wixstatic.com/video/0caac7_a9e7b011345242d4b385397c6c34a701/720p/mp4/file.mp4" playsinline preload="metadata"></video>
+        </div>
+        <div class="recipe-block">
+          <p class="recipe-block__title">How he does it</p>
+          <p class="recipe-block__text">Fahst ya gotta do it right—none of that half stuff. Put it togetheh. Let it work. Then theah ya go. Wicked simple. Want the full show?</p>
+          <button type="button" class="recipe-block__btn" data-modal="modal-3">Show me the videos</button>
+        </div>
+      </div>
+      <button type="button" class="crumb crumb--guy" data-tooltip="Tony’s story" data-bio="bio-tony" aria-label="Read Tony’s story">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 5v14h12V5H6zm2 2h8v10H8V7z"/>
+          <path d="M9 8h2v6H9V8zm4 0h2v6h-2V8z" opacity="0.6"/>
+        </svg>
+      </button>
+    </section>
+  </div>
+
+  <!-- Bio: corner icon on each slide -->
+  <div class="overlay" id="bio-noreen" role="dialog" aria-modal="true" aria-labelledby="bio-noreen-title" aria-hidden="true">
+    <div class="modal modal--bio">
+      <div class="modal-inner">
+        <button type="button" class="modal-close" aria-label="Close">×</button>
+        <h2 id="bio-noreen-title">Noreen</h2>
+        <p class="bio-lede">Southie · Thirty-two years behind the counter · Sandwich purist</p>
+        <p class="bio-text">Noreen didn’t choose the lunch rush—the lunch rush chose her. She’s watched three generations of regulars argue about mayo vs. oil on an Italian, and she’s settled every fight without raising her voice (much). If you call something a sandwich that isn’t one, she’ll correct you—not to be mean, but because someone has to hold the line.</p>
+        <p class="bio-text">She believes in no shortcuts: good bread, layers that make sense, and the kind of pride you only get when you’ve wrapped a thousand subs and still care if this one’s perfect. The dessert people? She tolerates them. The kitchen? She respects them. But the counter is hers.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="bio-kayla" role="dialog" aria-modal="true" aria-labelledby="bio-kayla-title" aria-hidden="true">
+    <div class="modal modal--bio">
+      <div class="modal-inner">
+        <button type="button" class="modal-close" aria-label="Close">×</button>
+        <h2 id="bio-kayla-title">Kayla</h2>
+        <p class="bio-lede">Somerville · Descendant of the Fluffernutter royal family · Dessert first, crown optional</p>
+        <p class="bio-text">Kayla is—officially, in her house—a descendant of the <em>Fluffernutter royal family</em>: the Massachusetts alliance of peanut butter and Marshmallow Fluff that turned lunch into legend. She grew up hearing about Somerville’s fluff roots like other kids hear about sports dynasties. To her, it’s not a sandwich—it’s lineage. The crown is heavy; it’s mostly marshmallow.</p>
+        <p class="bio-text">She treats sugar like a personality trait. She’s the one who shows up after you’ve already said you’re full and suddenly you’re holding cannoli. She’s not here to fix your meal plan—she’s here to escalate a perfectly good lunch into something memorable and slightly unhinged. If Noreen runs the rules, Kayla runs the vibe check—and the royal court always wants dessert.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="bio-tony" role="dialog" aria-modal="true" aria-labelledby="bio-tony-title" aria-hidden="true">
+    <div class="modal modal--bio">
+      <div class="modal-inner">
+        <button type="button" class="modal-close" aria-label="Close">×</button>
+        <h2 id="bio-tony-title">Tony</h2>
+        <p class="bio-lede">Revere · On the line since before the sun’s up · Grill hasn’t cooled since 2004</p>
+        <p class="bio-text">Tony is the reason anything on the menu actually tastes like something. Grease, noise, timing, repeat—he’s been doing it long enough that “6 a.m.” is a mood, not a clock. He doesn’t perform for the room; he feeds it. The sandwiches Noreen sells and the plates Kayla hypes all pass through work like his first.</p>
+        <p class="bio-text">He’s not trying to win the argument at the counter. He already won it in the kitchen. If you’ve ever wondered why it tastes like <em>that</em>—it’s him, the flat-top, and the kind of focus you don’t learn from a trend cycle. You’re welcome.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1: Noreen’s counter menu -->
+  <div class="overlay" id="modal-1" role="dialog" aria-modal="true" aria-labelledby="modal-1-title" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-inner">
+        <button type="button" class="modal-close" aria-label="Close">×</button>
+        <h2 id="modal-1-title">Noreen’s Four. That’s It.</h2>
+        <p>The only four she respects. Hover a card (or focus it) for what she’d say to your face—then tap anywhere but the video for ingredients and the full build.</p>
+        <div class="modal-videos">
+          <div class="modal-video-item" data-recipe-set="modal-1" data-recipe-index="0" role="button" tabindex="0" aria-label="The Italian — open full recipe">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">1. The Italian (No Mayo. Don’t Ask.)</p>
+              <p class="modal-recipe__text">Prosciutto, genoa salami, mortadella, provolone, shredded lettuce, tomato, oil, vinegar, hot peppers.</p>
+              <p class="modal-recipe__quote"><span class="modal-recipe__quote-label">Noreen says</span>“You want mayo, go somewhere that smiles too much.”</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_1071ad312cf34f319e3ee00318997a43/1080p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-1" data-recipe-index="1" role="button" tabindex="0" aria-label="Chicken parm — open full recipe">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">2. Chicken Parm (Built Right or Not At All)</p>
+              <p class="modal-recipe__text">Breaded chicken, house marinara, melted mozzarella, toasted sub roll.</p>
+              <p class="modal-recipe__quote"><span class="modal-recipe__quote-label">Noreen says</span>“If it’s soggy, that’s on you. I did my job.”</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_10b105139bca4d56afee0fc54b336c0e/1080p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-1" data-recipe-index="2" role="button" tabindex="0" aria-label="Roast beef — open full recipe">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">3. Roast Beef (Hot. Simple. Quietly Perfect.)</p>
+              <p class="modal-recipe__text">Rare roast beef, American cheese, toasted roll. Optional—she won’t suggest it: light mayo or sauce.</p>
+              <p class="modal-recipe__quote"><span class="modal-recipe__quote-label">Noreen says</span>“Doesn’t need all that. Just eat it.”</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_d30748f11a3b40e29794c7c975200441/1080p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-1" data-recipe-index="3" role="button" tabindex="0" aria-label="Turkey sub — open full recipe">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">4. Turkey Sub (For When You Don’t Wanna Think)</p>
+              <p class="modal-recipe__text">Turkey, provolone, lettuce, tomato, oil, salt &amp; pepper.</p>
+              <p class="modal-recipe__quote"><span class="modal-recipe__quote-label">Noreen says</span>“It’s not exciting. That’s the point.”</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_0b55d48d2ba643359159af89b9df51a2/1080p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Kayla’s desserts -->
+  <div class="overlay" id="modal-2" role="dialog" aria-modal="true" aria-labelledby="modal-2-title" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-inner">
+        <button type="button" class="modal-close" aria-label="Close">×</button>
+        <h2 id="modal-2-title">Kayla’s Sweet Board</h2>
+        <p>Four desserts, real builds—tap anywhere but the video for ingredients and step-by-step. The Fluffernutter is basically her family crest.</p>
+        <div class="modal-videos">
+          <div class="modal-video-item" data-recipe-set="modal-2" data-recipe-index="0" role="button" tabindex="0" aria-label="Royal Fluffernutter — open full recipe">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">1. The Royal Fluffernutter</p>
+              <p class="modal-recipe__text">Soft white bread, creamy peanut butter, Marshmallow Fluff (the real Massachusetts stuff), optional flaky salt.</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_a33bc2345f53491c8584fc8ad004b721/1080p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-2" data-recipe-index="1" role="button" tabindex="0" aria-label="Boston cream pie — open full recipe">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">2. Boston Cream Pie</p>
+              <p class="modal-recipe__text">Butter cake layers, vanilla pastry cream, chocolate ganache (cream + semisweet chocolate).</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_dc0ccbe45b9f47139e44acdc717b64bb/1080p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-2" data-recipe-index="2" role="button" tabindex="0" aria-label="Cannoli — open full recipe">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">3. Cannoli (Somerville Midnight)</p>
+              <p class="modal-recipe__text">Crisp shells, drained ricotta, powdered sugar, vanilla, mini chocolate chips, pistachios.</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_9051f3a3a7034c22a8b6f42972f87c5c/1080p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-2" data-recipe-index="3" role="button" tabindex="0" aria-label="Whoopie pies — open full recipe">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">4. Whoopie Pies</p>
+              <p class="modal-recipe__text">Soft cocoa cakes, Marshmallow Fluff filling with butter, powdered sugar, vanilla.</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_4acd786224144dc8a08dba4689a1304c/1080p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Third person's videos -->
+  <div class="overlay" id="modal-3" role="dialog" aria-modal="true" aria-labelledby="modal-3-title" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-inner">
+        <button type="button" class="modal-close" aria-label="Close">×</button>
+        <h2 id="modal-3-title">More Where That Came From.</h2>
+        <p>Scroll left to find him. Here’s his four.</p>
+        <div class="modal-videos">
+          <div class="modal-video-item" data-recipe-set="modal-3" data-recipe-index="0" role="button" tabindex="0">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">1. Classic Toasted Stack</p>
+              <p class="modal-recipe__text">Ya start with the bread. Don’t use that junk from the packie. Get the good stuff—soft but it holds togetheh. That’s the foundation, ya heah?</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_ab85aa8e23d14075babf9cbd35e11d57/720p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-3" data-recipe-index="1" role="button" tabindex="0">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">2. The Works</p>
+              <p class="modal-recipe__text">Then ya layer the fillin’. Lettuce, tomatah, whatevah ya like. Don’t skimp. Pile it on. This is where it gets wicked good.</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_0ec1197a9a9a4b28acf1c83a3116401b/720p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-3" data-recipe-index="2" role="button" tabindex="0">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">3. Melty Cheese & Spread</p>
+              <p class="modal-recipe__text">Spread. Mustahd, mayo—maybe both. A little hot sauce if ya want. Make it ya own. Don’t fahget this part or it’s dry as heck.</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_78d86c638fbb40cab55957a080679f9c/720p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+          <div class="modal-video-item" data-recipe-set="modal-3" data-recipe-index="3" role="button" tabindex="0">
+            <div class="modal-recipe">
+              <p class="modal-recipe__title">4. The Full Deal</p>
+              <p class="modal-recipe__text">Last thing—put it togetheh. Top bun on. Press it down a little. Then theah ya go. That’s how we do it. Easy.</p>
+            </div>
+            <div class="video-wrap"><video src="https://video.wixstatic.com/video/0caac7_7becd9e27b3f49519c4997e8209ace4f/720p/mp4/file.mp4" playsinline preload="metadata"></video></div>
+            <p class="recipe-click-hint">Click for full recipe & ingredients</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe popup: full recipe + ingredients (filled by JS) -->
+  <div class="recipe-popup" id="recipe-popup" role="dialog" aria-modal="true" aria-labelledby="recipe-popup-title" aria-hidden="true">
+    <div class="recipe-popup__inner">
+      <button type="button" class="recipe-popup__close" aria-label="Close">×</button>
+      <h2 class="recipe-popup__title" id="recipe-popup-title">Recipe</h2>
+      <p class="recipe-popup__section">Ingredients</p>
+      <div class="recipe-popup__ingredients" id="recipe-popup-ingredients"></div>
+      <p class="recipe-popup__section">How to make it</p>
+      <div class="recipe-popup__directions" id="recipe-popup-directions"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var carousel = document.getElementById('carousel');
+      var crumbs = document.querySelectorAll('.crumb[data-bio]');
+      var overlays = document.querySelectorAll('.overlay');
+
+      var genericRecipes = [
+        {
+          title: '1. Classic Toasted Stack',
+          ingredients: ['Good bread (2 slices)—don’t use that junk from the packie', 'Buttah for toastin’', 'Salt & peppah'],
+          directions: 'Ya start with the bread. Get the good stuff—soft but it holds togetheh. Toast it so it’s golden. Butter both sides. That’s the foundation, ya heah? Then add ya fillin’ and spread. Easy.'
+        },
+        {
+          title: '2. The Works',
+          ingredients: ['Lettuce', 'Tomatah (sliced)', 'Onion (if ya like)', 'Pickles', 'Ya choice of meat—turkey, ham, whatevah', 'Bread (top & bottom)'],
+          directions: 'Layer the fillin’. Lettuce first, then tomatah, then the rest. Don’t skimp. Pile it on. This is where it gets wicked good. Add a little mustahd or mayo. Top it off. Then theah ya go.'
+        },
+        {
+          title: '3. Melty Cheese & Spread',
+          ingredients: ['Mustahd', 'Mayo', 'Hot sauce (optional)', 'Sliced cheese—cheddah or American', 'A little buttah for the grill', 'Bread & ya fillin’'],
+          directions: 'Spread mustahd and mayo on both sides. Add the cheese. A little hot sauce if ya want. Don’t fahget this part or it’s dry as heck. Melt it in a pan if ya like. Put it togetheh and press. Wicked good.'
+        },
+        {
+          title: '4. The Full Deal',
+          ingredients: ['Everything above—bread, fillin’, spread', 'Top bun', 'Two hands'],
+          directions: 'Last thing—put it togetheh. Top bun on. Press it down a little so it holds. Then theah ya go. That’s how we do it. Easy. Don’t fahget to eat it before it gets cold.'
+        }
+      ];
+
+      var recipeSets = {
+        'modal-1': [
+          {
+            title: '1. The Italian (No Mayo. Don’t Ask.)',
+            ingredients: ['Prosciutto', 'Genoa salami', 'Mortadella', 'Provolone', 'Shredded lettuce', 'Tomato', 'Olive oil', 'Vinegar', 'Hot peppers'],
+            directions: 'Build on a good sub roll—none of that squishy nonsense. Layer the cold cuts and provolone. Pile shredded lettuce and tomato on top. Hit it with oil and vinegar, then hot peppers. No mayo. Don’t ask. That’s the whole religion right there.',
+            noreenSays: 'You want mayo, go somewhere that smiles too much.'
+          },
+          {
+            title: '2. Chicken Parm (Built Right or Not At All)',
+            ingredients: ['Breaded chicken cutlet', 'House marinara', 'Mozzarella (melty)', 'Toasted sub roll'],
+            directions: 'Chicken’s gotta be crisp before it meets the sauce. Warm it through with marinara and mozzarella till it’s gooey, then stuff it in a toasted roll and serve it hot. If it’s soggy, that’s on how long you waited—she did her job.',
+            noreenSays: 'If it’s soggy, that’s on you. I did my job.'
+          },
+          {
+            title: '3. Roast Beef (Hot. Simple. Quietly Perfect.)',
+            ingredients: ['Rare roast beef (sliced thin)', 'American cheese', 'Toasted roll', 'Optional: light mayo or sauce—you didn’t hear it from her'],
+            directions: 'Hot beef, American, toasted roll. That’s the sandwich. Eat it while it’s right. If you need a little mayo or sauce, fine—but she’s not gonna suggest it. Doesn’t need all that.',
+            noreenSays: 'Doesn’t need all that. Just eat it.'
+          },
+          {
+            title: '4. Turkey Sub (For When You Don’t Wanna Think)',
+            ingredients: ['Turkey', 'Provolone', 'Lettuce', 'Tomato', 'Olive oil', 'Salt & pepper'],
+            directions: 'Turkey, provolone, lettuce, tomato on a decent roll. Oil, salt, pepper. Not fancy—that’s the point. You’re fed, you’re happy, you’re not overthinking lunch.',
+            noreenSays: 'It’s not exciting. That’s the point.'
+          }
+        ],
+        'modal-2': [
+          {
+            title: '1. The Royal Fluffernutter',
+            ingredients: ['Soft white bread (2 slices)', 'Creamy peanut butter', 'Marshmallow Fluff—the real Massachusetts stuff', 'Pinch flaky salt (optional)'],
+            directions: 'Lay the bread flat. Spread peanut butter on one slice—corner to corner, no sad dry edges. Spread a thick layer of Fluff on the other slice. Sandwich them together and give a gentle press so it bonds but doesn’t explode. Slice diagonal if you’re feeling ceremonial. Eat right away while the Fluff still wants to escape—that’s when it’s honest.',
+            kaylaSays: 'Bloodline doesn’t lie—if it ain’t fluffy, it ain’t legitimate.'
+          },
+          {
+            title: '2. Boston Cream Pie',
+            ingredients: ['Yellow butter cake (baked & cooled)—one tall 8" round or two layers', 'Pastry cream: egg yolks, sugar, cornstarch, whole milk, butter, vanilla', 'Ganache: semisweet chocolate, heavy cream'],
+            directions: 'Bake and cool your cake. Make pastry cream: whisk yolks and sugar, whisk in cornstarch, stream in hot milk, cook till thick, off heat add butter and vanilla, chill covered. Split cake horizontally, spread a thick layer of cream, top with second layer. Heat cream till steaming, pour over chopped chocolate, sit 2 minutes, stir till glossy ganache. Pour over the top; nudge drips if you want drama. Chill till ganache sets. Slice cold or slightly cool.',
+            kaylaSays: 'Skip the cream layer and you’re just eating cake with an attitude problem.'
+          },
+          {
+            title: '3. Cannoli (Somerville Midnight)',
+            ingredients: ['Crisp cannoli shells', 'Whole-milk ricotta (well drained)', 'Powdered sugar', 'Vanilla extract', 'Mini semisweet chocolate chips', 'Chopped pistachios (for the ends)', 'Optional: tiny orange zest'],
+            directions: 'Drain ricotta: cheesecloth in a sieve, fridge a few hours or overnight—watery ricotta kills shells. Beat ricotta with powdered sugar and vanilla till smooth; fold in chips (and zest if you’re fancy). Pipe filling into both ends of each shell so the middle isn’t hollow. Dip ends in pistachios. Serve the same day—stored filled cannoli go soft, and Kayla will judge.',
+            kaylaSays: 'Soggy shell is treason. Eat it fresh.'
+          },
+          {
+            title: '4. Whoopie Pies',
+            ingredients: ['Cocoa cakes: flour, cocoa, baking soda, salt, butter, brown sugar, egg, vanilla, buttermilk', 'Filling: Marshmallow Fluff, softened butter, powdered sugar, vanilla, pinch salt'],
+            directions: 'Make a soft chocolate batter and drop even scoops onto parchment (they spread). Bake till puffed and set, cool completely. Beat Fluff with butter, then powdered sugar, vanilla, and salt till fluffy but spreadable. Match cookies by size, pipe or spread a thick layer of filling on the flat side of one, top with a second cookie, slight press. Repeat until your willpower files for bankruptcy.',
+            kaylaSays: 'Two soft cookies with gossip in the middle—that’s a whoopie pie.'
+          }
+        ],
+        'modal-3': genericRecipes
+      };
+
+      var recipePopup = document.getElementById('recipe-popup');
+      var recipeTitleEl = document.getElementById('recipe-popup-title');
+      var recipeIngredientsEl = document.getElementById('recipe-popup-ingredients');
+      var recipeDirectionsEl = document.getElementById('recipe-popup-directions');
+
+      function openRecipePopup(setKey, index) {
+        var set = recipeSets[setKey];
+        if (!set) return;
+        var r = set[index];
+        if (!r) return;
+        recipeTitleEl.textContent = r.title;
+        recipeIngredientsEl.innerHTML = '<ul><li>' + r.ingredients.join('</li><li>') + '</li></ul>';
+        recipeDirectionsEl.textContent = '';
+        recipeDirectionsEl.appendChild(document.createTextNode(r.directions));
+        if (r.noreenSays) {
+          var nLine = document.createElement('p');
+          nLine.className = 'recipe-popup__noreen';
+          var nLab = document.createElement('em');
+          nLab.textContent = 'Noreen says';
+          nLine.appendChild(nLab);
+          nLine.appendChild(document.createTextNode('“' + r.noreenSays + '”'));
+          recipeDirectionsEl.appendChild(nLine);
+        }
+        if (r.kaylaSays) {
+          var kLine = document.createElement('p');
+          kLine.className = 'recipe-popup__kayla';
+          var kLab = document.createElement('em');
+          kLab.textContent = 'Kayla says';
+          kLine.appendChild(kLab);
+          kLine.appendChild(document.createTextNode('“' + r.kaylaSays + '”'));
+          recipeDirectionsEl.appendChild(kLine);
+        }
+        recipePopup.classList.add('open');
+        recipePopup.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeRecipePopup() {
+        recipePopup.classList.remove('open');
+        recipePopup.setAttribute('aria-hidden', 'true');
+      }
+
+      document.querySelectorAll('#modal-1 .modal-recipe__quote').forEach(function (quoteEl) {
+        quoteEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var item = quoteEl.closest('.modal-video-item');
+          if (!item) return;
+          document.querySelectorAll('#modal-1 .modal-video-item--quote-active').forEach(function (other) {
+            if (other !== item) other.classList.remove('modal-video-item--quote-active');
+          });
+          item.classList.toggle('modal-video-item--quote-active');
+        });
+      });
+
+      document.querySelectorAll('.modal-video-item').forEach(function (item) {
+        item.addEventListener('click', function (e) {
+          if (e.target.closest('.video-wrap')) return;
+          var setKey = item.getAttribute('data-recipe-set') || 'modal-2';
+          var idx = item.getAttribute('data-recipe-index');
+          if (idx !== null) openRecipePopup(setKey, parseInt(idx, 10));
+        });
+        item.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            var setKey = item.getAttribute('data-recipe-set') || 'modal-2';
+            var idx = item.getAttribute('data-recipe-index');
+            if (idx !== null) openRecipePopup(setKey, parseInt(idx, 10));
+          }
+        });
+      });
+      document.querySelectorAll('video').forEach(function (video) {
+        video.setAttribute('tabindex', '0');
+        video.setAttribute('aria-label', 'Play or pause video');
+        video.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (video.paused) {
+            video.play().catch(function () {});
+          } else {
+            video.pause();
+          }
+        });
+        video.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (video.paused) {
+            video.play().catch(function () {});
+          } else {
+            video.pause();
+          }
+        });
+      });
+
+      document.querySelectorAll('.video-hero-wrap').forEach(function (wrap) {
+        var strip = wrap.querySelector('.video-hero--slideshow');
+        var prev = wrap.querySelector('.video-strip-nav--prev');
+        var next = wrap.querySelector('.video-strip-nav--next');
+        if (!strip || !prev || !next) return;
+
+        function updateStripNav() {
+          var maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+          var x = strip.scrollLeft;
+          var eps = 2;
+          prev.disabled = x <= eps;
+          next.disabled = x >= maxScroll - eps;
+        }
+
+        function stepStrip(dir) {
+          strip.scrollBy({ left: dir * strip.clientWidth, behavior: 'smooth' });
+        }
+
+        prev.addEventListener('click', function (e) {
+          e.preventDefault();
+          stepStrip(-1);
+        });
+        next.addEventListener('click', function (e) {
+          e.preventDefault();
+          stepStrip(1);
+        });
+        strip.addEventListener('scroll', updateStripNav, { passive: true });
+        strip.addEventListener(
+          'wheel',
+          function (e) {
+            if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 0.5) {
+              e.preventDefault();
+            }
+          },
+          { passive: false }
+        );
+        window.addEventListener('resize', updateStripNav);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(updateStripNav);
+          ro.observe(strip);
+        }
+        updateStripNav();
+      });
+
+      if ('IntersectionObserver' in window) {
+        function pauseWhenOffScreen(entries) {
+          entries.forEach(function (entry) {
+            var v = entry.target;
+            if (v.tagName !== 'VIDEO') return;
+            if (!entry.isIntersecting) v.pause();
+          });
+        }
+
+        document.querySelectorAll('.video-hero--slideshow').forEach(function (stripRoot) {
+          var stripIo = new IntersectionObserver(pauseWhenOffScreen, {
+            root: stripRoot,
+            threshold: 0
+          });
+          stripRoot.querySelectorAll('video').forEach(function (v) { stripIo.observe(v); });
+        });
+
+        if (carousel) {
+          var carouselIo = new IntersectionObserver(pauseWhenOffScreen, {
+            root: carousel,
+            threshold: 0
+          });
+          carousel.querySelectorAll('video').forEach(function (v) { carouselIo.observe(v); });
+        }
+
+        document.querySelectorAll('.overlay .modal').forEach(function (modalEl) {
+          var modalIo = new IntersectionObserver(pauseWhenOffScreen, {
+            root: modalEl,
+            threshold: 0
+          });
+          modalEl.querySelectorAll('video').forEach(function (v) { modalIo.observe(v); });
+        });
+      }
+
+      recipePopup.querySelector('.recipe-popup__close').addEventListener('click', closeRecipePopup);
+      recipePopup.addEventListener('click', function (e) { if (e.target === recipePopup) closeRecipePopup(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && recipePopup.classList.contains('open')) closeRecipePopup();
+      });
+
+      function openModal(id) {
+        var overlay = document.getElementById(id);
+        if (!overlay) return;
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(overlay) {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        overlay.querySelectorAll('video').forEach(function (v) { v.pause(); });
+        if (overlay.id === 'modal-1') {
+          overlay.querySelectorAll('.modal-video-item--quote-active').forEach(function (el) {
+            el.classList.remove('modal-video-item--quote-active');
+          });
+        }
+      }
+
+      crumbs.forEach(function (btn) {
+        btn.addEventListener('click', function () { openModal(btn.getAttribute('data-bio')); });
+      });
+      document.querySelectorAll('.recipe-block__btn[data-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () { openModal(btn.getAttribute('data-modal')); });
+      });
+
+      overlays.forEach(function (overlay) {
+        var closeBtn = overlay.querySelector('.modal-close');
+        if (closeBtn) closeBtn.addEventListener('click', function () { closeModal(overlay); });
+        overlay.addEventListener('click', function (e) {
+          if (e.target === overlay) closeModal(overlay);
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (recipePopup.classList.contains('open')) return;
+          var open = document.querySelector('.overlay.open');
+          if (open) closeModal(open);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

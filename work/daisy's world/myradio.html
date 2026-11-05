@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Well Ain't That A Daisy</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Helvetica Neue',sans-serif;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  overflow-x:hidden;
+  overflow-y:auto;
+  background:#000;color:#fff;
+  min-height:100vh;
+  min-height:100dvh;
+  -webkit-tap-highlight-color:transparent;
+}
+@media(min-width:769px){
+  body{overflow:hidden}
+}
+
+/* MAIN BACKGROUND */
+#main-bg{
+  position:fixed;inset:0;width:100%;height:100%;
+  object-fit:cover;z-index:-4;filter:brightness(.75);
+}
+
+/* MUSIC-VIDEO STACK (dual layers for clip-to-clip dissolve) */
+.music-video-stack{
+  position:fixed;inset:0;z-index:-3;
+  pointer-events:none;
+}
+.music-video-stack.active{
+  z-index:10;pointer-events:auto;
+}
+.music-video-layer{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity .85s ease;
+  pointer-events:none;
+}
+
+/* DARK GRADIENT */
+.overlay{
+  position:fixed;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.2));
+  z-index:-2;transition:opacity 1s ease;
+}
+.overlay.dim{opacity:.2}
+
+/* SHELL: desktop = full-screen overlay; mobile = flex column */
+.radio-stack{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding:0;
+}
+.radio-stack > *{pointer-events:auto}
+
+.radio-top-bar{
+  flex-shrink:0;
+  position:relative;
+  z-index:4;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+  min-height:0;
+}
+.radio-top-left,
+.radio-top-right{
+  display:flex;
+  align-items:center;
+  flex-shrink:0;
+}
+.radio-top-right{
+  justify-content:flex-end;
+}
+
+/* MAIN TITLE */
+.title{
+  text-align:center;font-size:clamp(18px,4vw,40px);
+  letter-spacing:6px;text-transform:uppercase;
+  font-weight:300;animation:fadeIn 2s forwards;z-index:2;
+  position:relative;
+  line-height:1.15;
+  padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right));
+  word-wrap:break-word;overflow-wrap:anywhere;
+}
+
+/* SONG TITLE */
+.song-title{
+  text-align:center;font-size:clamp(13px,1.5vw,22px);
+  letter-spacing:4px;font-weight:400;
+  opacity:.85;transition:.6s;z-index:2;
+  position:relative;
+  line-height:1.35;
+  padding:0 max(18px,env(safe-area-inset-left)) 0 max(18px,env(safe-area-inset-right));
+  max-width:100%;
+}
+.song-title.animate{opacity:0;transform:translateY(20px)}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ALBUM + SIDE ARROWS (desktop: centered overlay; mobile: flex row) */
+.radio-stage{
+  position:absolute;
+  left:0;right:0;top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(8px,2vw,32px);
+  z-index:0;
+  padding:0 max(10px,env(safe-area-inset-left)) 0 max(10px,env(safe-area-inset-right));
+  min-height:0;
+}
+.album-panel{
+  width:420px;height:420px;max-width:min(420px,calc(100vw - 160px));
+  max-height:min(420px,calc(100vh - 280px));
+  border-radius:18px;
+  overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);
+  z-index:1;flex-shrink:0;
+}
+.album-panel video{width:100%;height:100%;object-fit:cover}
+
+/* CONTROLS (icon only — no circular chrome) */
+.controls{
+  position:absolute;
+  bottom:max(24px,env(safe-area-inset-bottom,0px) + 24px);
+  left:0;right:0;
+  display:flex;justify-content:center;
+  align-items:center;gap:clamp(28px,8vw,48px);z-index:3;
+  padding:0 max(12px,env(safe-area-inset-left)) 0 max(12px,env(safe-area-inset-right));
+}
+.control-btn{
+  appearance:none;
+  -webkit-appearance:none;
+  background:transparent;
+  border:none;
+  border-radius:10px;
+  padding:10px 12px;
+  min-width:44px;min-height:44px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  color:#fff;
+  transition:opacity .2s,transform .2s;
+}
+.control-btn:hover{
+  transform:scale(1.08);
+  opacity:1;
+}
+.control-btn:active{
+  transform:scale(1.02);
+}
+.control-btn:focus-visible{
+  outline:2px solid rgba(255,255,255,.5);
+  outline-offset:3px;
+}
+.control-btn svg{
+  width:32px;height:32px;
+  fill:currentColor;
+  display:block;
+}
+
+/* PLAYLIST ARROWS */
+.playlist-arrow{
+  position:relative;
+  flex-shrink:0;
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:5;transition:transform .3s,background .3s;
+}
+.playlist-arrow:hover{
+  background:rgba(255,255,255,.25);
+  transform:scale(1.08);
+}
+.playlist-arrow svg{width:26px;fill:#fff}
+
+/* PLAYLIST (top left) — icon only */
+#playlistToggle{
+  appearance:none;
+  -webkit-appearance:none;
+  display:flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;
+  padding:8px;
+  border:none;border-radius:10px;
+  background:transparent;
+  color:#fff;cursor:pointer;
+  transition:opacity .2s,transform .2s;
+}
+#playlistToggle:hover{
+  transform:scale(1.08);
+  opacity:1;
+}
+#playlistToggle:focus-visible{
+  outline:2px solid rgba(255,255,255,.5);
+  outline-offset:3px;
+}
+#playlistToggle svg{width:26px;height:26px;fill:currentColor;display:block}
+
+/* SUMMON (top right) */
+#summonBtn{
+  padding:12px 22px;
+  border-radius:30px;border:1px solid rgba(255,255,255,.4);
+  background:rgba(255,255,255,.1);
+  backdrop-filter:blur(10px);
+  color:#fff;cursor:pointer;transition:.3s;
+}
+#summonBtn:hover{background:rgba(255,255,255,.25)}
+
+#closeVideo{
+  position:fixed;
+  top:max(16px,env(safe-area-inset-top));
+  right:max(16px,env(safe-area-inset-right));
+  font-size:28px;color:#fff;
+  cursor:pointer;z-index:20;display:none;
+  padding:8px;line-height:1;
+}
+#closeVideo.show{display:block}
+
+/* PLAYLIST LIST PANEL */
+.playlist-panel{
+  position:fixed;top:0;right:0;width:340px;max-width:88vw;
+  height:100%;overflow:hidden;
+  z-index:15;transform:translateX(100%);
+  transition:transform .4s cubic-bezier(0.4,0,0.2,1);
+  display:flex;flex-direction:column;
+  border-left:1px solid rgba(255,255,255,.2);
+  box-shadow:-20px 0 60px rgba(0,0,0,.5);
+}
+.playlist-panel.open{transform:translateX(0)}
+
+/* Panel background: current playlist video (blurred) */
+.playlist-panel-bg{
+  position:absolute;inset:0;
+  pointer-events:none;
+}
+.playlist-panel-bg video{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(0.35) saturate(0.9) blur(12px);
+  transform:scale(1.08);
+}
+/* Warm gradient overlay – ties to main overlay feel */
+.playlist-panel-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,
+    rgba(28,18,38,.94) 0%,
+    rgba(42,28,52,.92) 35%,
+    rgba(32,22,42,.96) 100%);
+  pointer-events:none;
+}
+/* Subtle top-edge glow */
+.playlist-panel-overlay::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  opacity:.8;
+}
+
+.playlist-panel-header{
+  position:relative;
+  padding:16px 20px 20px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,transparent 100%);
+}
+.playlist-panel-header h2{
+  font-size:13px;font-weight:600;
+  letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,.95);
+  text-shadow:0 0 30px rgba(255,255,255,.15);
+  flex:1;
+  min-width:0;
+}
+/* Small album preview in header – uses current song's album video */
+.playlist-panel-now-art{
+  width:48px;height:48px;border-radius:10px;
+  overflow:hidden;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 4px 20px rgba(0,0,0,.4);
+}
+.playlist-panel-now-art video{
+  width:100%;height:100%;object-fit:cover;
+}
+.playlist-panel-close{
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.9);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:.2s;
+  flex-shrink:0;
+}
+.playlist-panel-close:hover{
+  background:rgba(255,255,255,.18);
+  border-color:rgba(255,255,255,.35);
+}
+
+.playlist-tracks{
+  position:relative;
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:16px 12px 24px;
+}
+/* Custom scrollbar */
+.playlist-tracks::-webkit-scrollbar{width:6px}
+.playlist-tracks::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:3px}
+.playlist-tracks::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:3px}
+.playlist-tracks::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.35)}
+
+.playlist-track{
+  padding:14px 16px;margin-bottom:6px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:background .25s, border-color .25s, box-shadow .25s;
+  border:1px solid transparent;
+  display:flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,.04);
+}
+.playlist-track:hover{
+  background:rgba(255,255,255,.1);
+  border-color:rgba(255,255,255,.1);
+  box-shadow:0 4px 20px rgba(0,0,0,.2);
+}
+.playlist-track.playing{
+  background:rgba(255,255,255,.12);
+  border-color:rgba(235,215,180,.4);
+  box-shadow:0 0 0 1px rgba(235,215,180,.15),0 4px 24px rgba(0,0,0,.25);
+}
+.playlist-track.playing .track-num{
+  color:rgba(255,230,200,1);
+  font-weight:600;
+}
+.playlist-track.playing .track-title{
+  color:#fff;
+}
+/* Mini album thumb per track – uses your album video URLs */
+.playlist-track-art{
+  width:44px;height:44px;border-radius:8px;
+  overflow:hidden;flex-shrink:0;
+  background:rgba(0,0,0,.3);
+  border:1px solid rgba(255,255,255,.12);
+}
+.playlist-track-art video{
+  width:100%;height:100%;object-fit:cover;
+}
+.playlist-track-info{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:10px;
+}
+.playlist-track .track-num{
+  font-size:12px;
+  color:rgba(255,255,255,.55);
+  min-width:22px;
+}
+.playlist-track .track-title{
+  font-size:14px;letter-spacing:1px;
+  color:rgba(255,255,255,.9);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ——— Desktop: absolute title placement + fixed-edge arrows ——— */
+@media(min-width:769px){
+  .title{
+    position:absolute;top:7.5%;left:0;right:0;width:100%;
+    z-index:2;
+  }
+  .song-title{
+    position:absolute;top:15.5%;left:0;right:0;width:100%;
+    z-index:2;
+  }
+  /* Full-area stage so the album’s absolute % centering is correct */
+  .radio-stage{
+    position:absolute;
+    inset:0;
+    transform:none;
+    padding:0;
+    justify-content:center;
+    align-items:center;
+    pointer-events:none;
+  }
+  .radio-stage .album-panel{
+    pointer-events:auto;
+  }
+  .album-panel{
+    position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    width:420px;height:420px;
+    max-width:min(420px,calc(100vw - 180px));
+    max-height:min(420px,calc(100vh - 220px));
+  }
+  #prevPlaylist,#nextPlaylist{
+    position:fixed;top:50%;transform:translateY(-50%);
+    pointer-events:auto;
+  }
+  #prevPlaylist{left:max(16px,env(safe-area-inset-left));}
+  #nextPlaylist{right:max(16px,env(safe-area-inset-right));}
+  .playlist-arrow:hover{
+    transform:scale(1.08);
+  }
+  #prevPlaylist.playlist-arrow:hover,
+  #nextPlaylist.playlist-arrow:hover{
+    transform:translateY(-50%) scale(1.1);
+  }
+}
+
+/* ——— Mobile / narrow: flex column, no overlap ——— */
+@media(max-width:768px){
+  .radio-stack{
+    position:relative;
+    min-height:100vh;
+    min-height:100dvh;
+    padding-bottom:max(12px,env(safe-area-inset-bottom));
+    gap:clamp(10px,2.5vh,20px);
+  }
+  .radio-top-bar{
+    padding-top:max(10px,env(safe-area-inset-top));
+    padding-bottom:4px;
+  }
+  .title{
+    position:relative;
+    top:auto;
+    font-size:clamp(15px,4.8vw,22px);
+    letter-spacing:clamp(2px,.8vw,5px);
+    padding-top:0;
+    margin-top:-4px;
+  }
+  .song-title{
+    position:relative;
+    top:auto;
+    font-size:clamp(12px,3.6vw,16px);
+    letter-spacing:clamp(1px,.5vw,3px);
+    margin-top:-2px;
+  }
+  .radio-stage{
+    position:relative;
+    top:auto;
+    transform:none;
+    flex:1;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(6px,2vw,14px);
+    min-height:min(52vh,420px);
+    padding:clamp(8px,2vh,20px) max(8px,env(safe-area-inset-left)) clamp(8px,2vh,20px) max(8px,env(safe-area-inset-right));
+  }
+  .album-panel{
+    position:relative;
+    left:auto;top:auto;
+    transform:none;
+    width:min(78vw,320px);
+    height:min(78vw,320px);
+    max-width:min(78vw,320px);
+    max-height:min(78vw,320px);
+    aspect-ratio:1;
+  }
+  .playlist-arrow{
+    width:48px;height:48px;
+  }
+  .playlist-arrow svg{width:22px}
+  #summonBtn{
+    padding:10px 14px;font-size:12px;
+  }
+  #playlistToggle svg{width:24px;height:24px}
+  .controls{
+    position:relative;
+    bottom:auto;
+    margin-top:auto;
+    padding-top:clamp(8px,2vh,16px);
+    padding-bottom:max(16px,env(safe-area-inset-bottom,0px) + 8px);
+    gap:clamp(20px,6vw,36px);
+  }
+  .control-btn{
+    padding:8px 10px;
+    min-width:48px;min-height:48px;
+  }
+  .control-btn svg{width:30px;height:30px}
+  .playlist-panel{
+    width:min(100vw - 16px,340px);
+    max-width:100%;
+    padding-right:env(safe-area-inset-right,0px);
+    box-sizing:border-box;
+  }
+  .playlist-panel-header{
+    padding:12px 14px 16px;
+    flex-wrap:wrap;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ✅ MAIN BACKGROUND (now switchable per playlist) -->
+<video id="main-bg" autoplay muted loop playsinline>
+  <source id="mainBgSrc" src="https://video.wixstatic.com/video/0caac7_1c4515a219a74e9b89456cc64fc32918/1080p/mp4/file.mp4" type="video/mp4">
+</video>
+
+<div id="musicVideoStack" class="music-video-stack">
+  <video id="music-video-a" class="music-video-layer" muted playsinline preload="auto"></video>
+  <video id="music-video-b" class="music-video-layer" muted playsinline preload="auto"></video>
+</div>
+<div class="overlay"></div>
+
+<div class="radio-stack">
+  <div class="radio-top-bar">
+    <div class="radio-top-left">
+      <button type="button" id="playlistToggle" title="Playlist" aria-label="Open playlist">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.5c0 1.38-1.12 2.5-2.5 2.5S12 15.88 12 14.5s1.12-2.5 2.5-2.5c.59 0 1.12.21 1.5.55V2h3v4h-2z"/></svg>
+      </button>
+    </div>
+    <div class="radio-top-right">
+      <button type="button" id="summonBtn">Summon Visuals</button>
+    </div>
+  </div>
+
+  <div id="mainTitle" class="title"></div>
+  <div id="songTitle" class="song-title"></div>
+
+  <div class="radio-stage">
+    <div id="prevPlaylist" class="playlist-arrow" onclick="changePlaylist(-1)">
+      <svg viewBox="0 0 24 24">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </div>
+    <div class="album-panel">
+      <video id="album-video" autoplay muted loop playsinline></video>
+    </div>
+    <div id="nextPlaylist" class="playlist-arrow" onclick="changePlaylist(1)">
+      <svg viewBox="0 0 24 24">
+        <path d="M9 6l6 6-6 6"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="control-btn" onclick="prevSong()" title="Previous" aria-label="Previous track">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6v12h2V6zm12 0l-8.5 6L18 18V6z"/>
+      </svg>
+    </button>
+    <button type="button" class="control-btn" onclick="togglePlay()" title="Play or pause" aria-label="Play or pause">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path id="playIcon" d="M8 5v14l11-7z"/>
+      </svg>
+    </button>
+    <button type="button" class="control-btn" onclick="nextSong()" title="Next" aria-label="Next track">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 18l8.5-6L6 6v12zM16 6h2v12h-2z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div id="closeVideo">✕</div>
+
+<!-- PLAYLIST LIST -->
+<div id="playlistPanel" class="playlist-panel">
+  <div class="playlist-panel-bg">
+    <video id="playlistPanelBgVideo" autoplay muted loop playsinline></video>
+  </div>
+  <div class="playlist-panel-overlay"></div>
+  <div class="playlist-panel-header">
+    <h2 id="playlistPanelTitle">Playlist</h2>
+    <div class="playlist-panel-now-art">
+      <video id="playlistPanelNowArt" autoplay muted loop playsinline></video>
+    </div>
+    <button type="button" class="playlist-panel-close" id="playlistPanelClose" aria-label="Close">✕</button>
+  </div>
+  <div class="playlist-tracks" id="playlistTracks"></div>
+</div>
+
+<script>
+/* ================= PLAYLIST STRUCTURE ================= */
+
+// To put it MILDly — station track list
+const baseSongs = [
+  {
+    title: "We're Grand",
+    audio: "https://static.wixstatic.com/mp3/0caac7_38eaab9c99f74df895cc0fc14c94c1f0.mp3",
+    album: "https://video.wixstatic.com/video/0caac7_97e737ce085341afad2c7c7803fb7408/1080p/mp4/file.mp4",
+    videos: [
+      "https://video.wixstatic.com/video/0caac7_58f40157f69140acb9347b68d43e0b3c/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_15627c168e7f4cf88b50d57c96d5b067/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_bda88f4270344ec08695c6ea1222091d/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_f1106cb3cfbb4437a4a2c731e2f5efd0/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_399308be4d884a4ba5072bebf712359b/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_6939c3683cb74c759dabc1e3ed8ae8ce/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_8cff771d99c342bcbfc5c570fec02780/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_cf226d01c7b34da7bbe3f42e9dc91d50/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_ee6836a95f984e399e73341ce281803e/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_14ed96c5aecc462a86d2e7c4621b5e02/1080p/mp4/file.mp4"
+    ]
+  },
+  {
+    title: "Yellow in a Small Town",
+    audio: "https://static.wixstatic.com/mp3/0caac7_da8fc633a37c483b98208fe885fb500b.mp3",
+    album: "https://video.wixstatic.com/video/0caac7_032c45bee17446b7b0f93fad321a986d/1080p/mp4/file.mp4",
+    videos: [
+      "https://video.wixstatic.com/video/0caac7_527bb13545ab487dada6a0c2363e95b1/1080p/mp4/file.mp4", //dirt riding horse
+      "https://video.wixstatic.com/video/0caac7_b002f90cc72d41a39b67e062e83693e3/1080p/mp4/file.mp4", //china set
+      "https://video.wixstatic.com/video/0caac7_f67521c730394aa890568ca33d5a609b/1080p/mp4/file.mp4", //jr high cheer
+      "https://video.wixstatic.com/video/0caac7_2b539d47d22e4d0e91ae432871a6225d/1080p/mp4/file.mp4", //rufus
+      "https://video.wixstatic.com/video/0caac7_9667b14498464f3ea8d264b5059a25bc/1080p/mp4/file.mp4", //puddles
+      "https://video.wixstatic.com/video/0caac7_2808386a7ed843e59e9e2796935b1d17/1080p/mp4/file.mp4", //young playing mud
+      "https://video.wixstatic.com/video/0caac7_a58f10df345d4b9a8640cbde8c019c3f/1080p/mp4/file.mp4", //teen headphones
+      "https://video.wixstatic.com/video/0caac7_a3adee89b680465f8c9d49dbc1d3c893/1080p/mp4/file.mp4", //gobbler lockers
+      "https://video.wixstatic.com/video/0caac7_2ca1b5b6233a4db5932b4e13f8d27e8f/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_f05f1c8bd5cc4597ae0ce30ec4965904/1080p/mp4/file.mp4", //karaoke1
+      "https://video.wixstatic.com/video/0caac7_eb954ee77804422ebb7944319386a330/1080p/mp4/file.mp4", //karaoke2
+      "https://video.wixstatic.com/video/0caac7_8df5a6a618774a838e67b4bd4e1e266e/1080p/mp4/file.mp4", //finger chew
+      "https://video.wixstatic.com/video/0caac7_8076acbc37e14614836c34cbf432f98f/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_c500cc7b82874a4596f52d265dea858e/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_ab3cb0699f994f869c282873d0b4b34b/1080p/mp4/file.mp4",//lockers smile
+      "https://video.wixstatic.com/video/0caac7_5651e9836fc64199a8ebbe949edd5cdf/1080p/mp4/file.mp4", //run with dog
+      "https://video.wixstatic.com/video/0caac7_f89b15096a714640bd43b1c38ec24070/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_229369672e5d4c35b1a12bbe1bff8836/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_42a2ba9f57974d10b835df62fd15f971/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_7df7c6d0d38441c3aae4b54d107a3ae8/1080p/mp4/file.mp4", //mom and baby
+      "https://video.wixstatic.com/video/0caac7_ad25ce8fb8d14ac7b6d575fd8e4ea65a/1080p/mp4/file.mp4", //cats
+      "https://video.wixstatic.com/video/0caac7_f2afffdae3384ad2a13a66692a4ab5e5/1080p/mp4/file.mp4", //adom baxter
+      "https://video.wixstatic.com/video/0caac7_97192ade79504512bbd7f030dadb76cb/1080p/mp4/file.mp4" //me and pierce
+    ]
+  },
+  {
+    title: "The Girl She Grew From",
+    audio: "https://static.wixstatic.com/mp3/0caac7_d28b3874bea743fab98c0cf7e380673d.mp3",
+    album: "https://video.wixstatic.com/video/0caac7_18bc618dd060401d9e0e5e87d75feaea/1080p/mp4/file.mp4",
+    videos: [
+      "https://video.wixstatic.com/video/0caac7_7fdde87c27854f8da3966fa5d1951d43/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_d07863bf317440fb979c26ff7faca020/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_43654e8b69b9433397c4cfa6970a8b50/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_5bb7166b18974d7c82d059664199ff97/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_0574230a3301471ab17cfaa646b16f2f/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_c0ef21167ffc4f57b49550d4fdb631dc/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_b0703ab9cbd540c29f1b319d02f83f5d/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_855df9547c9c4b90af16febb3e8e14d7/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_6fbe572a1b054d08bed314b2d8e2b8ae/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_796a4dc024f947d6b675ac2c4be6f8fd/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_59a292c9f05046b3839f6001c53204cb/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_ed16d803b0f8485ab7e83b1ed05ffc52/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_0fc0fad4384e47979f9cc8eb8fdd68b1/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_9267b1e3ab014800ae5cc51eece03ecd/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_9bb08d7664424869a95ee2f0b3cca416/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_0f868d8ace6f419fa01cd59bf622224f/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_f8c4536e71814e5795a56c0b8f7527f6/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_2c4094cdaa2446d7b391bb4777d6fdd7/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_c0223d3a8ee54683981e33a10956d94c/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_a02f6ab585e148ed9060c5c7a785788d/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_7661bb848bcb4e999eb8323b0de047c5/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_07fa5bfd0de449caab49ce77d9d3951e/1080p/mp4/file.mp4"
+    ]
+  },
+  {
+    title: "Still Here",
+    audio: "https://static.wixstatic.com/mp3/0caac7_13bc3c24abb144648f13cd91dc86f04f.mp3",
+    album: "https://video.wixstatic.com/video/0caac7_4e463fa6b71f4281b040a302d5e173f2/1080p/mp4/file.mp4",
+    videos: [
+      "https://video.wixstatic.com/video/0caac7_ee3ab8f430314346b0b839de0ca78a81/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_e38ccae52a274de6915c0eaa60a8bf0b/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_72a002467a894a4db8585dd637473eb8/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_19e7db73d7de4c91b79e2dd41a91acae/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_aea212f8c7284ce882b714402cf6a453/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_6eb1046f3987411a809c6cce6f5c4ece/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_46a83cbcc76a479e84767d5594c6b03a/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_72df1ab3ffc14762b9214a8411992a73/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_8151e5d53a6f4167acdd1212f495fbef/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_d9347d8c850a451b94257770de59151d/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_e7eb1dcc33f8459ebaea0ab47595c133/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_52ed2e9e452e4198b9f321e7f195b2a4/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_af4f25498ed949d2ae9e271698dcff14/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_c2267b4a1b3846179bd738fd8a4d0094/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_f60b63c978684441a899b20d2c8cb41a/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_1fcc8b711d5c4025b3e845053730a110/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_15005fdcdfcc407cacc2c62912285654/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_35acd25d26814319adba3b0ea153f943/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_702b0ba6f2174cbf91471b64fc45891e/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_2b308e5596e440dfab2772155dfa46d2/1080p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_9dde25f075054e7e8fb4c1d1b118d70d/1080p/mp4/file.mp4"
+    ]
+  }
+];
+
+const playlists = [
+  {
+    name: "To put it MILDly",
+    bg: "https://video.wixstatic.com/video/0caac7_1c4515a219a74e9b89456cc64fc32918/1080p/mp4/file.mp4",
+    songs: baseSongs
+  }
+];
+
+/* ================= CORE STATE ================= */
+
+let currentPlaylist = 0;
+let currentSong = 0;
+let currentVideoIndex = 0;
+
+const MV_DISSOLVE_MS = 880;
+
+const audio      = new Audio();
+const musicVideoStack = document.getElementById("musicVideoStack");
+const mvLayers = [
+  document.getElementById("music-video-a"),
+  document.getElementById("music-video-b")
+];
+let mvTop = 0;
+let mvDissolveTimer = null;
+let mvCleanupFn = null;
+
+function flushMvDissolve(){
+  if (mvDissolveTimer){
+    clearTimeout(mvDissolveTimer);
+    mvDissolveTimer = null;
+  }
+  if (typeof mvCleanupFn === "function"){
+    mvCleanupFn();
+    mvCleanupFn = null;
+  }
+}
+
+const albumVideo = document.getElementById("album-video");
+const playIcon   = document.getElementById("playIcon");
+const songTitle  = document.getElementById("songTitle");
+const mainTitle  = document.getElementById("mainTitle");
+
+const mainBg     = document.getElementById("main-bg");
+const mainBgSrc  = document.getElementById("mainBgSrc");
+
+/* ================= BACKGROUND SWITCH ================= */
+
+const playlistPanelBgVideo = document.getElementById("playlistPanelBgVideo");
+const playlistPanelNowArt  = document.getElementById("playlistPanelNowArt");
+
+function updateBackground(){
+  const url = playlists[currentPlaylist].bg;
+  if(!url) return;
+
+  mainBgSrc.src = url;
+  mainBg.load();
+  const p = mainBg.play();
+  if(p && typeof p.catch === "function") p.catch(()=>{});
+
+  // Keep playlist panel bg in sync with current station
+  playlistPanelBgVideo.src = url;
+  playlistPanelBgVideo.load();
+  playlistPanelBgVideo.play().catch(()=>{});
+}
+
+/* ================= PLAYER LOGIC ================= */
+
+function getSongs(){
+  return playlists[currentPlaylist].songs;
+}
+
+function mvBaseOpacity(){
+  return musicVideoStack.classList.contains("active") ? 0.95 : 0.25;
+}
+
+function syncMvZ(){
+  mvLayers[mvTop].style.zIndex = "2";
+  mvLayers[1 - mvTop].style.zIndex = "1";
+}
+
+function pauseAllMusicVideos(){
+  mvLayers.forEach(v => { v.pause(); });
+}
+
+function playVisibleMusicVideo(){
+  mvLayers[mvTop].play().catch(function(){});
+}
+
+function clearMvHandlers(){
+  mvLayers.forEach(v => {
+    v.onended = null;
+    v.onerror = null;
+  });
+}
+
+function bindMvHandlers(layer){
+  layer.onended = advanceMusicVideo;
+  layer.onerror = advanceMusicVideo;
+}
+
+function advanceMusicVideo(){
+  const vids = getSongs()[currentSong].videos;
+  const len = vids.length;
+  if (!len) return;
+
+  flushMvDissolve();
+
+  if (len <= 1){
+    const layer = mvLayers[mvTop];
+    clearMvHandlers();
+    layer.currentTime = 0;
+    layer.play().catch(function(){});
+    bindMvHandlers(layer);
+    return;
+  }
+
+  clearMvHandlers();
+
+  const oldTop = mvLayers[mvTop];
+  const oldBottom = mvLayers[1 - mvTop];
+  const fadedOutLayer = oldTop;
+  const base = mvBaseOpacity();
+
+  currentVideoIndex = (currentVideoIndex + 1) % len;
+  const nextIdx = currentVideoIndex;
+
+  if (oldBottom.dataset.mvIdx !== String(nextIdx)){
+    oldBottom.src = vids[nextIdx];
+    oldBottom.dataset.mvIdx = String(nextIdx);
+  }
+  oldBottom.load();
+  oldBottom.play().catch(function(){});
+
+  oldBottom.style.opacity = "0";
+  void oldBottom.offsetHeight;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      oldBottom.style.opacity = String(base);
+      oldTop.style.opacity = "0";
+    });
+  });
+
+  mvTop = 1 - mvTop;
+  syncMvZ();
+
+  mvCleanupFn = function(){
+    fadedOutLayer.pause();
+    fadedOutLayer.removeAttribute("src");
+    delete fadedOutLayer.dataset.mvIdx;
+    fadedOutLayer.load();
+
+    const preloadIdx = (currentVideoIndex + 1) % len;
+    fadedOutLayer.src = vids[preloadIdx];
+    fadedOutLayer.dataset.mvIdx = String(preloadIdx);
+    fadedOutLayer.load();
+
+    bindMvHandlers(mvLayers[mvTop]);
+    mvCleanupFn = null;
+  };
+  mvDissolveTimer = setTimeout(() => {
+    if (typeof mvCleanupFn === "function") mvCleanupFn();
+    mvDissolveTimer = null;
+  }, MV_DISSOLVE_MS);
+}
+
+function updateTitle(){
+  songTitle.classList.add("animate");
+  setTimeout(()=>{
+    songTitle.textContent = getSongs()[currentSong].title;
+    songTitle.classList.remove("animate");
+  },300);
+}
+
+function loadSong(index){
+  currentSong = index;
+  currentVideoIndex = 0;
+
+  const song = getSongs()[index];
+
+  audio.src = song.audio;
+  albumVideo.src = song.album;
+  updateTitle();
+  playMusicVideo();
+  renderPlaylistTracks();
+}
+
+function playMusicVideo(){
+  const vids = getSongs()[currentSong].videos;
+  const len = vids.length;
+  if (!len) return;
+
+  flushMvDissolve();
+  clearMvHandlers();
+
+  mvTop = 0;
+  const top = mvLayers[0];
+  const bot = mvLayers[1];
+  const base = mvBaseOpacity();
+
+  top.style.zIndex = "2";
+  bot.style.zIndex = "1";
+  syncMvZ();
+
+  if (len === 1){
+    bot.removeAttribute("src");
+    delete bot.dataset.mvIdx;
+    bot.load();
+    bot.style.opacity = "0";
+    top.src = vids[0];
+    top.dataset.mvIdx = "0";
+    top.style.opacity = String(base);
+    top.play().catch(function(){});
+    bindMvHandlers(top);
+    return;
+  }
+
+  function goToIndex(index){
+    currentVideoIndex = index;
+    const nextIndex = (index + 1) % len;
+
+    top.src = vids[index];
+    top.dataset.mvIdx = String(index);
+    top.play().catch(function(){});
+
+    bot.src = vids[nextIndex];
+    bot.dataset.mvIdx = String(nextIndex);
+    bot.load();
+
+    top.style.opacity = String(base);
+    bot.style.opacity = "0";
+
+    bindMvHandlers(top);
+  }
+
+  goToIndex(0);
+}
+
+function togglePlay(){
+  if(audio.paused){
+    audio.play();
+    playVisibleMusicVideo();
+    playIcon.setAttribute("d","M6 6h12v12H6z");
+  }else{
+    audio.pause();
+    pauseAllMusicVideos();
+    playIcon.setAttribute("d","M8 5v14l11-7z");
+  }
+}
+
+function prevSong(){
+  const wasPlaying = !audio.paused;
+
+  currentSong--;
+  if(currentSong < 0){
+    currentSong = getSongs().length - 1;
+  }
+
+  loadSong(currentSong);
+
+  if(wasPlaying){
+    audio.play();
+    playVisibleMusicVideo();
+    playIcon.setAttribute("d","M6 6h12v12H6z");
+  } else {
+    audio.pause();
+    pauseAllMusicVideos();
+    playIcon.setAttribute("d","M8 5v14l11-7z");
+  }
+}
+
+function nextSong(){
+  const wasPlaying = !audio.paused;
+
+  currentSong++;
+  if(currentSong >= getSongs().length){
+    currentSong = 0;
+  }
+
+  loadSong(currentSong);
+
+  if(wasPlaying){
+    audio.play();
+    playVisibleMusicVideo();
+    playIcon.setAttribute("d","M6 6h12v12H6z");
+  } else {
+    audio.pause();
+    pauseAllMusicVideos();
+    playIcon.setAttribute("d","M8 5v14l11-7z");
+  }
+}
+
+/* ================= PLAYLIST SWITCH ================= */
+
+function changePlaylist(direction){
+  audio.pause();
+  pauseAllMusicVideos();
+  playIcon.setAttribute("d","M8 5v14l11-7z");
+
+  currentPlaylist += direction;
+  if(currentPlaylist < 0) currentPlaylist = playlists.length - 1;
+  if(currentPlaylist >= playlists.length) currentPlaylist = 0;
+
+  // Update big title + background
+  mainTitle.textContent = playlists[currentPlaylist].name;
+  updateBackground();
+
+  currentSong = 0;
+  loadSong(0);
+
+  // stay paused until user hits play
+  audio.pause();
+  pauseAllMusicVideos();
+
+  renderPlaylistTracks();
+  document.getElementById("playlistPanelTitle").textContent = playlists[currentPlaylist].name;
+}
+
+/* ================= PLAYLIST LIST UI ================= */
+
+const playlistPanel   = document.getElementById("playlistPanel");
+const playlistTracksEl = document.getElementById("playlistTracks");
+const playlistPanelTitle = document.getElementById("playlistPanelTitle");
+
+function renderPlaylistTracks(){
+  playlistPanelTitle.textContent = playlists[currentPlaylist].name;
+  const songs = getSongs();
+
+  // Header "now playing" album art – current song's album video
+  const current = songs[currentSong];
+  if (current && current.album) {
+    playlistPanelNowArt.src = current.album;
+    playlistPanelNowArt.load();
+    playlistPanelNowArt.play().catch(()=>{});
+  }
+
+  playlistTracksEl.innerHTML = songs.map((s, i) => {
+    const isPlaying = i === currentSong;
+    const albumSrc = (s.album || "").replace(/"/g, "&quot;");
+    return `<div class="playlist-track ${isPlaying ? "playing" : ""}" data-index="${i}" role="button" tabindex="0">
+      <div class="playlist-track-art">
+        <video muted loop playsinline preload="metadata"><source src="${albumSrc}" type="video/mp4"></video>
+      </div>
+      <div class="playlist-track-info">
+        <span class="track-num">${i + 1}</span>
+        <span class="track-title">${s.title}</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  // Start album preview videos (muted, loop) for visible thumbnails
+  playlistTracksEl.querySelectorAll(".playlist-track-art video").forEach(v => {
+    v.play().catch(()=>{});
+  });
+
+  playlistTracksEl.querySelectorAll(".playlist-track").forEach(el => {
+    el.addEventListener("click", () => playTrack(parseInt(el.dataset.index, 10)));
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        playTrack(parseInt(el.dataset.index, 10));
+      }
+    });
+  });
+}
+
+function playTrack(index){
+  const wasPlaying = !audio.paused;
+  loadSong(index);
+  if (wasPlaying) {
+    audio.play();
+    playVisibleMusicVideo();
+    playIcon.setAttribute("d", "M6 6h12v12H6z");
+  }
+}
+
+document.getElementById("playlistToggle").addEventListener("click", () => {
+  playlistPanel.classList.toggle("open");
+});
+
+document.getElementById("playlistPanelClose").addEventListener("click", () => {
+  playlistPanel.classList.remove("open");
+});
+
+/* ================= VISUAL MODE ================= */
+
+const summonBtn  = document.getElementById('summonBtn');
+const closeVideo = document.getElementById('closeVideo');
+const overlay    = document.querySelector('.overlay');
+const uiToHide   = [
+  document.querySelector('.title'),
+  songTitle,
+  document.querySelector('.album-panel'),
+  document.querySelector('.controls')
+];
+
+function showVisuals(){
+  musicVideoStack.classList.add('active');
+  overlay.classList.add('dim');
+  closeVideo.classList.add('show');
+  summonBtn.style.display='none';
+  uiToHide.forEach(el=>el.style.opacity=0);
+  mvLayers[mvTop].style.opacity = String(mvBaseOpacity());
+}
+
+function hideVisuals(){
+  musicVideoStack.classList.remove('active');
+  overlay.classList.remove('dim');
+  closeVideo.classList.remove('show');
+  summonBtn.style.display='';
+  uiToHide.forEach(el=>el.style.opacity='');
+  mvLayers[mvTop].style.opacity = String(mvBaseOpacity());
+}
+
+summonBtn.addEventListener('click',showVisuals);
+closeVideo.addEventListener('click',hideVisuals);
+
+/* ================= INIT ================= */
+
+if (playlists.length <= 1) {
+  document.getElementById("prevPlaylist").style.display = "none";
+  document.getElementById("nextPlaylist").style.display = "none";
+}
+
+mainTitle.textContent = playlists[currentPlaylist].name;
+updateBackground();
+
+loadSong(0);
+audio.volume = 0.8;
+
+// Auto-advance to next song when track ends (playlist/radio style)
+audio.addEventListener("ended", () => nextSong());
+
+</script>
+</body>
+</html>

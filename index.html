@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>
+/* arriving through the door: start inside the same cream light the entrance faded into */
+try{ if (sessionStorage.getItem('ld-through')){ sessionStorage.removeItem('ld-through'); document.documentElement.classList.add('arriving'); } }catch(e){}
+</script>
+<style>
+#arrive{display:none;position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
+#arrive .cream{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, #fffaf0, #f6e3b4 70%)}
+#arrive .gold{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at 50% 45%, rgba(255,226,170,.85) 0%, rgba(232,182,110,.55) 40%, rgba(120,80,35,.35) 75%, rgba(13,12,11,0) 100%)}
+
+.arriving #arrive{display:block}
+#arrive i{position:absolute;border-radius:50%;background:radial-gradient(circle, rgba(255,244,214,.75), rgba(255,236,190,.35) 60%, rgba(255,236,190,0) 72%);mix-blend-mode:screen}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lacey Daisy</title>
+<meta name="description" content="Lacey Daisy builds places you can wander: interactive worlds, games, music players, stories and websites.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0c0b; --ink-2:#14120f; --ink-3:#1c1915;
+  --line:rgba(201,168,108,.18);
+  --gold:#c9a86c; --gold-hi:#dab978; --gold-lo:#b78f43;
+  --cream:#f0ebe0; --mute:#a39a89; --dim:#6e644f;
+  --serif:'Cormorant Garamond', Georgia, serif;
+  --sans:'DM Sans', system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--cream);font-family:var(--sans);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.locked{overflow:hidden}
+a{color:inherit;text-decoration:none}
+em{font-style:italic;color:var(--gold-hi)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.eyebrow{font-family:var(--sans);font-size:.68rem;letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}
+
+/* ── The front door ── */
+#door{position:fixed;inset:0;z-index:40;display:grid;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(ellipse 60% 50% at 50% 46%, #1e1a13 0%, var(--ink) 70%);
+  transition:opacity 1.6s ease, visibility 1.6s}
+#door.gone{opacity:0;visibility:hidden}
+#door .glow{position:absolute;left:50%;top:44%;width:520px;height:520px;max-width:120vw;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(circle, rgba(218,185,120,.10), transparent 62%);animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.7}}
+.daisy{width:58px;height:58px;margin:0 auto 42px;opacity:0;animation:rise 1.8s .3s ease forwards}
+.daisy{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.daisy svg{width:100%;height:100%;overflow:visible;will-change:transform}
+.daisy:focus-visible{outline:1px solid var(--gold);outline-offset:8px;border-radius:50%}
+#daisyFx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:41}
+.daisy::after{content:'';position:absolute;left:50%;top:94%;width:1px;height:30px;translate:-50% 0;background:linear-gradient(var(--gold),rgba(201,168,108,0))}
+/* she loves me? she loves me not */
+.loves{position:absolute;left:calc(100% + 14px);top:2px;white-space:nowrap;pointer-events:none;font-family:var(--serif);font-style:italic;font-size:1.05rem;
+  color:var(--gold-hi);opacity:0;transform-origin:0 100%}
+.loves.pop{animation:lovesPop 2.4s cubic-bezier(.25,.9,.3,1) forwards}
+@keyframes lovesPop{0%{opacity:0;transform:translate(-6px,8px) scale(.6) rotate(-8deg)}
+  18%{opacity:1;transform:translate(0,0) scale(1.06) rotate(2deg)}28%{transform:translate(0,-2px) scale(1) rotate(0)}
+  75%{opacity:1;transform:translate(4px,-8px) scale(1)}100%{opacity:0;transform:translate(8px,-16px) scale(.96)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#door .eyebrow{opacity:0;animation:rise 1.6s .7s ease forwards}
+#door h1{font-family:var(--serif);font-weight:300;font-size:clamp(3.4rem,11vw,7.5rem);line-height:.95;margin:18px 0 22px;letter-spacing:-.01em;opacity:0;animation:rise 2s 1s ease forwards}
+#door p.line{font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,2.6vw,1.45rem);color:var(--mute);opacity:0;animation:rise 2s 1.5s ease forwards}
+.fairy{margin:34px auto 0;display:block;position:relative;width:84px;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;
+  perspective:320px;opacity:0;animation:rise 1.6s 2.1s ease forwards;-webkit-tap-highlight-color:transparent}
+/* the round door: its warm light behind, the wooden frame, and the green door that swings on its left hinge */
+.fairy .light,.fairy .ring,.fairy .leaf{position:absolute;inset:0;pointer-events:none}
+.fairy .light{opacity:0;transition:opacity .7s ease;clip-path:circle(35% at 49.7% 48.5%);
+  background:radial-gradient(circle at 49.7% 52%, #fffaf0 0%, #ffe9b0 18%, rgba(243,213,142,.7) 30%, rgba(200,150,80,.5) 36%)}
+.fairy .ring img,.fairy .leaf img{width:100%;height:100%;display:block;user-select:none}
+.fairy .ring{-webkit-mask:radial-gradient(circle closest-side at 49.7% 48.5%, transparent 72%, #000 72.8%);mask:radial-gradient(circle closest-side at 49.7% 48.5%, transparent 72%, #000 72.8%);
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+.fairy .leaf{clip-path:circle(35.1% at 49.7% 48.5%);transform-origin:14.7% 48.5%;transition:transform 1s cubic-bezier(.3,1.2,.45,1)}
+@media (hover:hover){ .fairy:hover .leaf{transform:rotateY(-55deg)} .fairy:hover .light{opacity:1} }
+.fairy:focus-visible{outline:1px solid var(--gold);outline-offset:6px;border-radius:50%}
+.fairy.opening .leaf{transform:rotateY(-100deg)!important;transition-duration:.9s}
+.fairy.opening .light{opacity:1}
+#door small{display:block;margin-top:22px;font-size:.7rem;color:var(--dim);font-style:italic;font-family:var(--serif);opacity:0;animation:rise 1.6s 2.5s ease forwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ── Nav ── */
+nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px clamp(16px,4vw,48px);
+  background:linear-gradient(var(--ink) 55%, transparent)}
+nav .mark{font-family:var(--serif);font-size:1.45rem;font-weight:400}
+nav ul{display:flex;gap:clamp(14px,2.6vw,34px);list-style:none}
+nav ul a{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--mute);transition:color .3s}
+nav ul a:hover{color:var(--gold-hi)}
+nav .menu{display:none;background:none;border:0;padding:10px 0 10px 14px;cursor:pointer;color:var(--gold-hi);font-family:var(--serif);font-style:italic;font-size:1.1rem;letter-spacing:.03em}
+@media (max-width:760px){
+  nav{background:var(--ink);border-bottom:1px solid var(--line)}
+  nav .menu{display:block}
+  nav ul{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:center;gap:0;padding:8px 0 22px;
+    background:var(--ink);border-bottom:1px solid var(--line);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .35s,transform .35s,visibility .35s}
+  nav.open ul{opacity:1;visibility:visible;transform:none}
+  nav ul a{display:block;padding:13px 0;font-size:.74rem}
+}
+/* phones: two spaces per row so the list isn't endless */
+@media (max-width:600px){
+  .grid.grid{grid-template-columns:1fr 1fr;gap:12px}
+  .room.room .txt{padding:12px 12px 14px}
+  .room.room h3{font-size:1.08rem;margin:0}
+}
+
+section{padding:clamp(70px,11vw,140px) clamp(16px,4vw,48px);max-width:1280px;margin:0 auto}
+h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.02;margin:14px 0 18px}
+.lede{font-family:var(--serif);font-size:clamp(1.15rem,2.2vw,1.4rem);color:var(--mute);max-width:640px;font-style:italic}
+.rule{height:1px;background:var(--line);margin:0 clamp(16px,4vw,48px)}
+
+/* ── Welcome ── */
+#welcome{min-height:78vh;display:grid;align-content:center;text-align:center}
+#welcome h2{font-size:clamp(2.8rem,8vw,6rem)}
+#welcome .lede{margin:0 auto}
+#welcome .scroll{margin-top:56px;font-size:.66rem;letter-spacing:.4em;text-transform:uppercase;color:var(--dim)}
+#welcome .scroll::after{content:'';display:block;width:1px;height:54px;background:linear-gradient(var(--gold),transparent);margin:16px auto 0;animation:drip 2.4s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ── The Work ── */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:38px 0 34px}
+.filters button{font-family:var(--sans);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;background:none;color:var(--mute);border:1px solid var(--line);padding:9px 16px;cursor:pointer;transition:all .3s}
+.filters button:hover{color:var(--cream);border-color:var(--gold-lo)}
+.filters button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:clamp(18px,2.4vw,30px)}
+.whisper{font-family:var(--serif);font-style:italic;font-size:clamp(1rem,2vw,1.2rem);color:var(--mute);margin-top:14px;letter-spacing:.02em}
+.room{display:block;background:var(--ink-2);border:1px solid var(--line);transition:transform .5s ease, border-color .5s}
+.room:hover{transform:translateY(-4px);border-color:rgba(218,185,120,.5)}
+.room .pic{aspect-ratio:16/10;overflow:hidden;background:var(--ink-3);position:relative}
+.room .pic img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.86);transition:transform 1.2s ease, filter .6s}
+.room:hover .pic img{transform:scale(1.04);filter:none}
+.room .pic .none{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-style:italic;color:var(--dim)}
+.room .txt{padding:20px 22px 24px}
+.room .kind{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lo)}
+.room h3{font-family:var(--serif);font-weight:400;font-size:1.65rem;line-height:1.1;margin:8px 0 8px}
+.room p{font-size:.86rem;color:var(--mute)}
+.room.hide{display:none}
+
+/* ── Commissions ── */
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px}
+@media (max-width:900px){.offers{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.offers{grid-template-columns:1fr}}
+.offer{background:var(--ink);padding:34px 30px 38px}
+.offer .n{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:1.1rem}
+.offer h3{font-family:var(--serif);font-weight:400;font-size:1.75rem;margin:10px 0 12px;line-height:1.1}
+.offer p{font-size:.9rem;color:var(--mute)}
+.offer .eg{margin-top:16px;font-size:.78rem;color:var(--dim);font-style:italic;font-family:var(--serif);font-size:.98rem}
+
+/* ── Meet ── */
+.meet{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(30px,6vw,90px);align-items:center}
+.meet blockquote{font-family:var(--serif);font-weight:300;font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.15}
+.meet .body p{color:var(--mute);margin-bottom:18px;font-size:.98rem}
+.meet .body p:first-child{color:var(--cream)}
+@media (max-width:820px){.meet{grid-template-columns:1fr}}
+
+/* ── Soon & Hello ── */
+.soon{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,30px);margin-top:44px}
+.soon div{border:1px solid var(--line);padding:34px 30px}
+.soon h3{font-family:var(--serif);font-weight:400;font-size:1.8rem}
+.soon p{color:var(--mute);font-size:.9rem;margin-top:8px}
+@media (max-width:700px){.soon{grid-template-columns:1fr}}
+#hello{text-align:center}
+#hello .lede{margin:0 auto 40px}
+.btn{display:inline-block;font-size:.72rem;letter-spacing:.38em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold-hi);padding:15px 40px;transition:all .4s}
+.btn:hover{background:var(--gold);color:var(--ink)}
+footer{text-align:center;padding:50px 16px 60px;font-family:var(--serif);font-style:italic;color:var(--dim)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity 1.2s ease, transform 1.2s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,#door *{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+<div id="arrive" aria-hidden="true"></div>
+<script>
+/* the light lingers, a few soft glows drift up and away, and it slowly melts to reveal the page */
+(function(){
+  const a=document.getElementById('arrive'); if (!document.documentElement.classList.contains('arriving')) { a.remove(); return; }
+  a.innerHTML='<div class="gold"></div><div class="cream"></div>';
+  for (let i=0;i<14;i++){ const o=document.createElement('i'), r=60+Math.random()*180;
+    o.style.cssText=`width:${r}px;height:${r}px;left:${Math.random()*100}%;top:${Math.random()*100}%;margin:${-r/2}px 0 0 ${-r/2}px;opacity:${.35+Math.random()*.4}`;
+    o.animate([{transform:'translateY(0) scale(1)'},{transform:`translateY(${-60-Math.random()*90}px) scale(${1.1+Math.random()*.4})`}],{duration:3400,easing:'ease-out',fill:'forwards'});
+    a.appendChild(o); }
+  const go=()=>{
+    /* the cream melts into a warm golden glow, and the glow recedes into the page */
+    a.querySelector('.cream').animate([{opacity:1},{opacity:1,offset:.25},{opacity:0}],{duration:1800,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'});
+    a.querySelectorAll('i').forEach(o=>o.animate([{opacity:getComputedStyle(o).opacity},{opacity:0}],{duration:2600,delay:600,easing:'ease-in-out',fill:'forwards'}));
+    const f=a.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:3200,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
+    f.onfinish=()=>{ a.remove(); document.documentElement.classList.remove('arriving'); };
+  };
+  if (document.readyState==='complete') go(); else addEventListener('load', go, {once:true});
+  setTimeout(()=>{ if (a.isConnected && !a.getAnimations().some(x=>x.effect && x.effect.target===a)) go(); }, 1500);
+})();
+</script>
+<div class="grain"></div>
+
+<!-- The front door -->
+<nav>
+  <a href="#welcome" class="mark">Lacey <em>Daisy</em></a>
+  <button class="menu" type="button" aria-expanded="false" aria-label="Menu">menu</button>
+  <ul>
+    <li><a href="#work">The Spaces</a></li>
+    <li><a href="#commissions">Commissions</a></li>
+    <li><a href="#meet">Meet Lacey</a></li>
+    <li><a href="#soon">Shop &amp; Merch</a></li>
+    <li><a href="#hello">Say Hello</a></li>
+  </ul>
+</nav>
+<script>
+/* phones: the menu word opens the links; picking one (or tapping away) closes it */
+(()=>{
+  const nav=document.querySelector('nav'), btn=nav.querySelector('.menu');
+  const set=open=>{ nav.classList.toggle('open',open); btn.setAttribute('aria-expanded',open); btn.textContent=open?'close':'menu'; };
+  btn.addEventListener('click',e=>{ e.stopPropagation(); set(!nav.classList.contains('open')); });
+  nav.querySelectorAll('ul a').forEach(a=>a.addEventListener('click',()=>set(false)));
+  document.addEventListener('click',e=>{ if (!nav.contains(e.target)) set(false); });
+})();
+</script>
+
+<main>
+  <section id="welcome">
+    <h2 class="reveal">Every piece here is a <em>space</em>.</h2>
+    <div class="scroll reveal">Explore</div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section id="work">
+    <h2 class="reveal">Where <em>to?</em></h2>
+    <div class="filters reveal" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section id="commissions">
+    <div class="eyebrow reveal">Commissions</div>
+    <h2 class="reveal">Want one of your <em>own</em>?</h2>
+    <p class="lede reveal">If you can picture it, I can probably build it. Here's where most people start.</p>
+    <div class="offers reveal">
+      <div class="offer"><div class="n">i.</div><h3>A website that feels like <em>you</em></h3><p>Your business, your shop, your thing. Walking in should feel like walking into your actual place.</p><div class="eg">Like Sandy Paws, Pig Project</div></div>
+      <div class="offer"><div class="n">ii.</div><h3>An <em>experience</em></h3><p>A launch, an invite, a tribute, a night out. Something people step inside instead of scrolling past.</p><div class="eg">Like Inside Her Head, One Night Only, The Garden Society</div></div>
+      <div class="offer"><div class="n">iii.</div><h3>Learning that's <em>fun</em></h3><p>Reading, puzzles, quests. Kids learn best when they don't realize they're learning.</p><div class="eg">Like Benji Bear, Puzzle Gallery, The 52-Week Journey</div></div>
+      <div class="offer"><div class="n">iv.</div><h3>Music you can <em>see</em></h3><p>Players and radios for anybody with songs worth a better home.</p><div class="eg">Like Well Ain't That A Daisy</div></div>
+      <div class="offer"><div class="n">v.</div><h3>Your story, told <em>right</em></h3><p>Memories, tributes, the people who matter. The stuff you don't want to lose.</p><div class="eg">Like Little Bears, Sandwiches?</div></div>
+      <div class="offer"><div class="n">vi.</div><h3>Something <em>weird</em></h3><p>Doesn't fit in a box? Good. Me neither.</p><div class="eg">Like Max Retro TV, Voodoo Pin Lab</div></div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section id="meet">
+    <div class="meet">
+      <div class="reveal">
+        <div class="eyebrow">Meet Lacey</div>
+        <blockquote style="margin-top:18px">Hi. I'm so glad to be <em>here</em>.</blockquote>
+      </div>
+      <div class="body reveal">
+        <p>I take everyday things and give them a little wonder. Websites, games, music, stories. Whatever I can't stop thinking about.</p>
+        <p>I wander a lot. I always find my way back.</p>
+        <p>God gave me a head full of wonder. I'm just trying to use it right.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section id="soon">
+    <div class="eyebrow reveal">Coming soon</div>
+    <h2 class="reveal">Things to <em>take home</em></h2>
+    <div class="soon reveal">
+      <div><div class="eyebrow">The Shop</div><h3>Digital <em>goodies</em></h3><p>Games, lessons and templates you get to keep.</p></div>
+      <div><div class="eyebrow">The Merch</div><h3>One of a <em>kind</em></h3><p>Made with my own two hands. When it's gone, it's gone.</p></div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section id="hello">
+    <div class="eyebrow reveal">Say hello</div>
+    <h2 class="reveal">Have a space in <em>mind</em>?</h2>
+    <p class="lede reveal">Wanna build something together? Or just wanna say hi? Either way, I'd love to hear from you.</p>
+    <a class="btn reveal" href="#hello" id="mail">Say hi</a>
+  </section>
+</main>
+
+<footer>Lacey Daisy · made by hand</footer>
+
+<script>
+/* Each room: [section, title (with <em>), one line, link, thumbnail] */
+const DP = "work/", DW = DP + "daisy's%20world/", NL = "trail/";
+const T = "thumbs/";
+const ROOMS = [
+  ["Worlds", "Inside Her <em>Head</em>", "Same street, headphones on. What she hears, you hear.", DW+"insideherhead.html", "DP_dw_insideherhead"],
+  ["Worlds", "Refocus <em>Room</em>", "A quiet room with a jukebox, a dog and nowhere to be.", DP+"refocusroom.html", "DP_refocusroom"],
+  ["Worlds", "The Garden <em>Society</em>", "A cast of characters who live in the garden.", DW+"garden.html", "DP_dw_garden"],
+  ["Worlds", "One Night <em>Only</em>", "Take your seat. The house goes dark when you enter.", DP+"blues.html", "DP_blues"],
+  ["Worlds", "The <em>Pew</em>", "A rainbow experience, one seat at a time.", DP+"chairexperience.html", "DP_chairexperience"],
+  ["Worlds", "The <em>Ark</em>", "", DW+"ark2.html", "DP_dw_ark2"],
+  ["Games", "Sunrise <em>Meadowlark</em>", "Wander the stalls, gather what you love, choose when to fight.", DW+"laceydaisygame.html", "DP_dw_laceydaisygame"],
+  ["Games", "The <em>Meadow</em>", "A stroll through tall grass, ending at the ice-cream cart.", DW+"grassy-field-game.html", "DP_dw_grassy-field-game"],
+  ["Games", "Butterfly <em>Flight</em>", "Float, drift, and don't look down.", DW+"butterflygame.html", "DP_dw_butterflygame"],
+  ["Games", "Puzzle <em>Gallery</em>", "Pieces of Daisy's world, waiting to be put back.", DW+"puzzle_hub.html", "DP_dw_puzzle_hub"],
+  ["Games", "Easter Bunny <em>Experience</em>", "", DP+"easterbunny2.html", "DP_easterbunny2"],
+  ["Games", "Oregon <em>Trail</em>", "", NL+"oregontrail.html", "NL_oregontrail"],
+  ["Learning", "Read a Book with <em>Benji Bear</em>", "Story time, page by page.", DP+"read-a-book-with-benji-bear.html", "DP_read-a-book-with-benji-bear"],
+  ["Learning", "The 52-Week <em>Journey</em>", "A year of Sunday school, one week at a time.", DP+"sundayschool.html", "DP_sundayschool"],
+  ["Music", "Well Ain't That A <em>Daisy</em>", "My radio. Press play and summon the visuals.", DW+"myradio.html", "DP_dw_myradio"],
+  ["Music", "<em>Résumé</em>", "", DW+"resume.html", "DP_dw_resume"],
+  ["Stories", "<em>Sandwiches?</em>", "A diner story.", DW+"sandwiches.html", "DP_dw_sandwiches"],
+  ["Stories", "Little <em>Bears</em>", "", DW+"goodnight-prayers.html", "DP_dw_goodnight-prayers"],
+  ["For business", "Sandy <em>Paws</em>", "Winthrop's premier dog atelier.", DP+"sandypaws.html", "DP_sandypaws"],
+  ["For business", "Pig <em>Project</em>", "", DP+"Work%20for%20P/pigproject.html", "DP_Work_for_P_pigproject"],
+  ["Experiments", "Max Retro <em>TV</em>", "Change the channel. Then change it again.", DW+"daisybox2.html", "DP_dw_daisybox2"],
+  ["Experiments", "Voodoo Pin <em>Lab</em>", "", DW+"voodoo-pins.html", "DP_dw_voodoo-pins"],
+];
+
+const grid = document.getElementById('grid'), filters = document.getElementById('filters');
+const kinds = ["All", ...new Set(ROOMS.map(r => r[0]))];
+kinds.forEach((k, i) => {
+  const b = document.createElement('button'); b.textContent = k; if (!i) b.className = 'on';
+  b.onclick = () => { filters.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    grid.querySelectorAll('.room').forEach(c => c.classList.toggle('hide', k !== 'All' && c.dataset.kind !== k)); };
+  filters.appendChild(b);
+});
+ROOMS.forEach(([kind, title, line, href, thumb]) => {
+  const a = document.createElement('a'); a.className = 'room reveal'; a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.dataset.kind = kind;
+  a.innerHTML = `<div class="pic"><img loading="lazy" alt="" src="${T}${encodeURIComponent(thumb)}.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'a space'}))"></div>
+    <div class="txt"><h3>${title}</h3></div>`;
+  grid.appendChild(a);
+});
+
+/* Fade rooms in as you wander */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* Email goes here once Lacey picks the address */
+document.getElementById('mail').onclick = e => { e.preventDefault(); };
+</script>
+</body>
+</html>

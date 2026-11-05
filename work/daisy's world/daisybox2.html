@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MAX RETRO TV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Shrikhand&display=swap" rel="stylesheet">
+    <style>
+        /* Corner “doodads” + TV: shared insets so layout matches across sizes / notches */
+        :root {
+            --hud-pad-left: max(12px, env(safe-area-inset-left, 0px));
+            --hud-pad-right: max(12px, env(safe-area-inset-right, 0px));
+            --hud-pad-top: max(8px, env(safe-area-inset-top, 0px));
+            --hud-pad-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+            /* Quotes sit above the bottom HUD row (audio + channel share one baseline) */
+            --hud-bottom-quotes: calc(var(--hud-pad-bottom) + 2.45rem);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Back-most layer: artwork (cursor / knob effects stay on #bg above this) */
+        #bg-back {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            max-width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 0;
+            background-image: url('https://static.wixstatic.com/media/0caac7_7bbcfae38c6b42d19ca302340613cfae~mv2.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            pointer-events: none;
+        }
+
+        /* Tint / vignette over #bg-back — transparent stops so the photo stays visible */
+        #bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            max-width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 1;
+            background: radial-gradient(circle at center, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.55) 100%);
+            transition: background 0.2s;
+            pointer-events: none;
+        }
+
+        /* TV fits the viewport: full PNG visible (transparent margins stay on-screen). */
+        .tv-container {
+            position: relative;
+            z-index: 10;
+            box-sizing: border-box;
+            width: min(calc(100vw - 40px), calc(100vh - 40px));
+            width: min(calc(100vw - 40px), calc(100dvh - 40px));
+            aspect-ratio: 1 / 1;
+            height: auto;
+            flex-shrink: 0;
+            will-change: transform, filter;
+            transition: filter 0.35s ease;
+        }
+
+        /* TV screen stack: two videos crossfade + CRT treatment (aligned to transparent screen from 9b598dd PNG) */
+        #tv-screen-stack {
+            --tv-glow-r: 218;
+            --tv-glow-g: 188;
+            --tv-glow-b: 102;
+            --mouse-h: 38;
+            position: absolute;
+            z-index: 2;
+            top: 6.65%;
+            left: 9.57%;
+            width: 80.76%;
+            height: 50.68%;
+            background: #0a0a0a;
+            border-radius: 6% 6% 6% 6% / 10% 10% 10% 10%;
+            overflow: hidden;
+            box-shadow:
+                inset 0 0 55px rgba(0, 0, 0, 0.55),
+                inset 0 0 12px rgba(0, 0, 0, 0.4),
+                0 0 22px rgba(var(--tv-glow-r), var(--tv-glow-g), var(--tv-glow-b), 0.32),
+                0 0 52px rgba(var(--tv-glow-r), var(--tv-glow-g), var(--tv-glow-b), 0.14),
+                0 0 28px hsl(var(--mouse-h) 62% 58% / 0.12);
+            transition: box-shadow 0.35s ease;
+            filter: drop-shadow(0 0 14px hsl(var(--mouse-h) 55% 50% / 0.08));
+        }
+
+        .tv-screen-inner {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            overflow: hidden;
+            animation: tv-crt-flicker 0.11s steps(2, end) infinite;
+        }
+
+        @keyframes tv-crt-flicker {
+            0%, 100% { opacity: 1; filter: brightness(1); }
+            50% { opacity: 0.992; filter: brightness(0.985); }
+        }
+
+        .tv-screen-stack .tv-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.65s ease-in-out;
+            z-index: 1;
+            filter: contrast(1.04) saturate(1.06);
+        }
+
+        .tv-screen-stack .tv-video.is-on {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        .tv-crt-overlays {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        /* Scanlines */
+        .tv-crt-scanlines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.11) 2px,
+                rgba(0, 0, 0, 0.11) 3px
+            );
+            mix-blend-mode: multiply;
+            opacity: 0.85;
+        }
+
+        /* “Fishbowl” / tube: center lift + edge falloff */
+        .tv-crt-fishbowl {
+            position: absolute;
+            inset: -2%;
+            background:
+                radial-gradient(
+                    ellipse 92% 88% at 50% 46%,
+                    rgba(255, 255, 255, 0.04) 0%,
+                    transparent 42%,
+                    transparent 58%,
+                    rgba(0, 0, 0, 0.38) 100%
+                );
+            mix-blend-mode: soft-light;
+            opacity: 0.95;
+        }
+
+        .tv-crt-phosphor {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 100% 100% at 50% 50%, rgba(80, 255, 120, 0.03), transparent 72%);
+            mix-blend-mode: overlay;
+            pointer-events: none;
+        }
+
+        /* Channel-change static (canvas draws noise while .is-on) */
+        #tv-static-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 14;
+            pointer-events: none;
+            opacity: 0;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            mix-blend-mode: screen;
+            transition: opacity 0.05s linear;
+        }
+
+        #tv-static-canvas.is-on {
+            opacity: 0.94;
+        }
+
+        /* Intro “Leave it off” — powered-down tube (no picture, no glow) */
+        #tv-screen-stack.tv-off {
+            background: #010101;
+            box-shadow:
+                inset 0 0 72px rgba(0, 0, 0, 0.94),
+                inset 0 0 22px rgba(0, 0, 0, 0.88),
+                0 0 6px rgba(0, 0, 0, 0.4);
+            filter: none;
+        }
+
+        #tv-screen-stack.tv-off .tv-screen-inner {
+            animation: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #tv-screen-stack.tv-off #tv-static-canvas {
+            opacity: 0 !important;
+            pointer-events: none;
+        }
+
+        /* Power-off: dim tube then JS clears sources + .tv-off */
+        #tv-screen-stack.tv-powering-off .tv-screen-inner {
+            animation: none !important;
+            transition: opacity 0.32s ease-in, transform 0.32s ease-in;
+            opacity: 0;
+            transform: scale(0.96, 0.9) translateY(3%);
+        }
+
+        #tv-screen-stack.tv-powering-off .tv-crt-overlays {
+            transition: opacity 0.26s ease-in;
+            opacity: 0;
+        }
+
+        /* Power-on warm-up (wake / “Turn on the TV”) */
+        #tv-screen-stack.tv-warm-start:not(.tv-power-on) .tv-screen-inner {
+            animation: none !important;
+            opacity: 0;
+            transform: scale(0.94, 0.88) translateY(4%);
+            transition: none;
+        }
+
+        #tv-screen-stack.tv-power-on .tv-screen-inner {
+            animation: tv-crt-flicker 0.11s steps(2, end) infinite;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            transition: opacity 0.45s ease-out, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #tv-screen-stack.tv-warm-start::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 12;
+            background: radial-gradient(ellipse 78% 68% at 50% 48%, rgba(255, 210, 165, 0.42), transparent 70%);
+            opacity: 0;
+            mix-blend-mode: screen;
+        }
+
+        #tv-screen-stack.tv-power-on::after {
+            animation: tv-warm-bloom 0.58s ease-out forwards;
+        }
+
+        @keyframes tv-warm-bloom {
+            0% { opacity: 0.88; filter: blur(0); }
+            100% { opacity: 0; filter: blur(10px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tv-container {
+                transition: none;
+            }
+
+            #tv-screen-stack.tv-powering-off .tv-screen-inner,
+            #tv-screen-stack.tv-power-on .tv-screen-inner {
+                transition: none !important;
+            }
+
+            #tv-screen-stack.tv-warm-start:not(.tv-power-on) .tv-screen-inner {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+
+            #tv-screen-stack.tv-warm-start::after,
+            #tv-screen-stack.tv-power-on::after {
+                display: none !important;
+            }
+        }
+
+        /* THE TV IMAGE (FRONT) — square container matches 1:1 PNG so hole % stay aligned */
+        .tv-frame {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* THE CHANNEL KNOB */
+        #knob {
+            position: absolute;
+            z-index: 4;
+            bottom: 30.5%;
+            right: 12.5%;
+            width: 7%;
+            height: 9%;
+            cursor: pointer;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #knob:hover { background: rgba(255, 255, 255, 0.05); }
+
+        #ch-display {
+            position: fixed;
+            bottom: var(--hud-pad-bottom);
+            right: var(--hud-pad-right);
+            z-index: 100;
+            color: #0f0;
+            font-family: monospace;
+            font-size: clamp(0.95rem, 2.8vmin, 1.5rem);
+            text-shadow: 0 0 10px #0f0;
+            pointer-events: none;
+            max-width: min(42vw, 11rem);
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        /* Daisy visualizer — fixed upper-left, above TV (explicit square box so canvas never collapses) */
+        #viz-anchor {
+            position: fixed;
+            top: var(--hud-pad-top);
+            left: var(--hud-pad-left);
+            /* Scales with viewport like the TV; stays in the corner at every size */
+            width: clamp(118px, min(300px, 32vmin, 38vw), 300px);
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            box-sizing: border-box;
+        }
+
+        #canvas-safe-zone {
+            width: 100%;
+            height: 0;
+            padding-bottom: 100%;
+            position: relative;
+        }
+
+        #daisy-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.85));
+        }
+
+        #viz-ui-layer {
+            margin-top: clamp(-22px, -5.5vmin, -28px);
+            display: flex;
+            gap: clamp(14px, 4.5vmin, 28px);
+            pointer-events: auto;
+            flex-wrap: nowrap;
+            justify-content: center;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0 4px;
+        }
+
+        .viz-floating-text {
+            background: none;
+            border: none;
+            color: #dbb07c;
+            font-family: 'Shrikhand', cursive;
+            font-size: clamp(1rem, 4vw, 1.65rem);
+            text-transform: uppercase;
+            cursor: pointer;
+            outline: none;
+            text-shadow: 3px 3px 12px rgba(0, 0, 0, 1);
+            transition: 0.2s ease;
+            user-select: none;
+        }
+
+        .viz-floating-text:hover {
+            color: #fff;
+            transform: scale(1.08);
+        }
+
+        #viz-track-counter {
+            position: fixed;
+            bottom: var(--hud-pad-bottom);
+            left: var(--hud-pad-left);
+            color: rgba(219, 176, 124, 0.55);
+            font-size: clamp(0.62rem, 1.85vmin, 0.72rem);
+            letter-spacing: clamp(1.5px, 0.42vmin, 3px);
+            z-index: 50;
+            font-family: system-ui, sans-serif;
+            pointer-events: none;
+            max-width: min(calc(100vw - var(--hud-pad-left) - var(--hud-pad-right) - 5.5rem), 320px);
+            line-height: 1.35;
+        }
+
+        /* Quotes of WhatsHerFace — bottom-left, above audio HUD */
+        .whatsherface-quotes {
+            position: fixed;
+            left: var(--hud-pad-left);
+            bottom: var(--hud-bottom-quotes);
+            max-width: min(380px, calc(100vw - var(--hud-pad-left) - var(--hud-pad-right) - 8px));
+            z-index: 52;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(14px);
+            animation: whatsherface-quotes-appear 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+        }
+
+        @keyframes whatsherface-quotes-appear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .whatsherface-quotes__glow {
+            position: absolute;
+            inset: -12px -16px -12px -16px;
+            background: radial-gradient(ellipse 85% 80% at 10% 80%, rgba(219, 176, 124, 0.14) 0%, transparent 62%);
+            filter: blur(10px);
+            z-index: -1;
+            opacity: 0.9;
+        }
+
+        .whatsherface-quotes__title {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            font-size: clamp(0.7rem, 2.1vw, 0.82rem);
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: rgba(245, 236, 216, 0.88);
+            margin: 0 0 10px;
+            text-shadow: 0 0 24px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .whatsherface-quotes__text {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: clamp(1.05rem, 3.2vw, 1.35rem);
+            line-height: 1.35;
+            color: rgba(255, 250, 249, 0.94);
+            margin: 0;
+            border-left: 2px solid rgba(219, 176, 124, 0.45);
+            padding-left: 12px;
+            min-height: 2.6em;
+            text-shadow: 0 0 18px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.45);
+            transition: opacity 0.65s ease;
+        }
+
+        .whatsherface-quotes__text.is-fading {
+            opacity: 0;
+        }
+
+        @media (max-width: 640px) {
+            :root {
+                --hud-bottom-quotes: calc(var(--hud-pad-bottom) + 2.65rem);
+            }
+
+            .whatsherface-quotes__title {
+                letter-spacing: 0.2em;
+            }
+
+            #viz-anchor {
+                width: clamp(108px, 36vw, 220px);
+            }
+        }
+
+        /* Short phones: keep quotes from colliding with TV center */
+        @media (max-height: 620px) {
+            :root {
+                --hud-bottom-quotes: calc(var(--hud-pad-bottom) + 2.15rem);
+            }
+
+            .whatsherface-quotes__text {
+                font-size: clamp(0.92rem, 2.8vmin, 1.2rem);
+                min-height: 2.2em;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .whatsherface-quotes {
+                animation: none;
+                opacity: 1;
+                transform: none;
+            }
+
+            .whatsherface-quotes__text {
+                transition: none;
+            }
+
+            .tv-screen-inner {
+                animation: none !important;
+                opacity: 1;
+                filter: none;
+            }
+
+            #tv-static-canvas {
+                transition: none;
+            }
+        }
+
+        /* Top-right frame: sticker slideshow + occasional arrow hints */
+        .sticker-slideshow-wrap {
+            position: fixed;
+            top: var(--hud-pad-top);
+            right: var(--hud-pad-right);
+            width: clamp(132px, min(268px, 28vmin, 34vw), 268px);
+            z-index: 125;
+            overflow: visible;
+            filter: drop-shadow(10px 18px 28px rgba(0, 0, 0, 0.5));
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+
+        .sticker-slideshow-wrap:hover {
+            transform: scale(1.03);
+            filter: drop-shadow(12px 22px 36px rgba(0, 0, 0, 0.55));
+        }
+
+        .sticker-slideshow__hit {
+            position: relative;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+            line-height: 0;
+            display: block;
+            overflow: visible;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sticker-slideshow__hit:focus-visible {
+            outline: 3px solid rgba(219, 176, 124, 0.95);
+            outline-offset: 6px;
+            border-radius: 6px;
+        }
+
+        .sticker-slideshow__mat {
+            position: absolute;
+            z-index: 1;
+            top: 14%;
+            left: 11%;
+            right: 11%;
+            bottom: 23%;
+            background: linear-gradient(160deg, rgba(250, 246, 239, 0.55) 0%, rgba(235, 228, 216, 0.5) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 2px;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+        }
+
+        .sticker-slideshow__slide {
+            width: 99%;
+            height: 99%;
+            max-width: 99%;
+            max-height: 99%;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+            user-select: none;
+            filter: drop-shadow(2px 4px 10px rgba(0, 0, 0, 0.25));
+        }
+
+        /* Decorative PNG only — scaled visually; mat + sticker layout stay tied to unscaled box */
+        .sticker-slideshow__frame {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: auto;
+            display: block;
+            pointer-events: none;
+            user-select: none;
+            transform: scale(1.07);
+            transform-origin: center center;
+        }
+
+        .sticker-slideshow__nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 4;
+            width: 30px;
+            height: 44px;
+            margin: 0;
+            padding: 0;
+            border: none;
+            border-radius: 10px;
+            background: rgba(20, 18, 24, 0.55);
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.35rem;
+            line-height: 1;
+            font-family: system-ui, sans-serif;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease, background 0.2s ease, transform 0.2s ease;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .sticker-slideshow__nav:hover {
+            background: rgba(40, 36, 48, 0.75);
+        }
+
+        .sticker-slideshow__nav--prev {
+            left: -6px;
+        }
+
+        .sticker-slideshow__nav--next {
+            right: -6px;
+        }
+
+        .sticker-slideshow-wrap.sticker-slideshow-wrap--hint-arrows .sticker-slideshow__nav {
+            opacity: 0.94;
+            pointer-events: auto;
+            animation: sticker-nav-nudge 0.9s ease-in-out 2;
+        }
+
+        @keyframes sticker-nav-nudge {
+            0%, 100% { transform: translateY(-50%) translateX(0); }
+            50% { transform: translateY(-50%) translateX(var(--nudge, 3px)); }
+        }
+
+        .sticker-slideshow-wrap.sticker-slideshow-wrap--hint-arrows .sticker-slideshow__nav--prev {
+            --nudge: -3px;
+        }
+
+        .sticker-slideshow-wrap.sticker-slideshow-wrap--hint-arrows .sticker-slideshow__nav--next {
+            --nudge: 3px;
+        }
+
+        @media (max-width: 640px) {
+            .sticker-slideshow__nav {
+                width: 26px;
+                height: 38px;
+                font-size: 1.15rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sticker-slideshow-wrap.sticker-slideshow-wrap--hint-arrows .sticker-slideshow__nav {
+                animation: none;
+            }
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Project popup (empty body — fill #project-modal-body later) */
+        #project-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 400;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 12px));
+            padding-right: max(24px, calc(env(safe-area-inset-right, 0px) + 12px));
+            padding-bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+            padding-left: max(24px, calc(env(safe-area-inset-left, 0px) + 12px));
+            box-sizing: border-box;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        #project-modal.is-open {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        #project-modal .project-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            cursor: pointer;
+        }
+
+        #project-modal .project-modal-panel {
+            position: relative;
+            width: min(720px, 100%);
+            max-height: min(85vh, 900px);
+            background: #1a1a1c;
+            border: 2px solid rgba(219, 176, 124, 0.45);
+            border-radius: 14px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #project-modal .project-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            z-index: 2;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #dbb07c;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        #project-modal .project-modal-close:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+        }
+
+        #project-modal-body {
+            flex: 1;
+            min-height: 200px;
+            overflow: auto;
+            padding: 52px 16px 20px;
+            box-sizing: border-box;
+        }
+
+        #project-modal-body iframe {
+            display: block;
+            width: 100%;
+            height: min(75vh, 820px);
+            min-height: 360px;
+            border: 0;
+            border-radius: 8px;
+            background: #0a0a0c;
+        }
+
+        #project-modal.has-embed .project-modal-panel {
+            width: min(960px, 96vw);
+            max-height: min(92vh, 960px);
+        }
+
+        /* —— Intro gate (choice → main site, no creature clip) —— */
+        #intro-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: #000;
+            transition: opacity 0.85s ease;
+        }
+
+        #intro-layer.is-done {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #intro-choice {
+            text-align: center;
+            padding: 24px;
+            max-width: 90vw;
+        }
+
+        .intro-tagline {
+            font-family: 'Shrikhand', cursive;
+            color: rgba(219, 176, 124, 0.55);
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin: 0 0 12px;
+        }
+
+        .intro-heading {
+            font-family: 'Shrikhand', cursive;
+            color: #f5ecd8;
+            font-size: clamp(1.75rem, 6vw, 2.75rem);
+            font-weight: 400;
+            margin: 0 0 32px;
+            text-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .intro-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .intro-btn {
+            font-family: 'Shrikhand', cursive;
+            font-size: clamp(1rem, 3.5vw, 1.35rem);
+            padding: 14px 28px;
+            border-radius: 999px;
+            border: 2px solid #dbb07c;
+            background: rgba(219, 176, 124, 0.18);
+            color: #dbb07c;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s, color 0.2s;
+        }
+
+        .intro-btn:hover {
+            background: #dbb07c;
+            color: #1a1208;
+            transform: scale(1.04);
+        }
+
+        .intro-btn--ghost {
+            background: transparent;
+            color: rgba(245, 236, 216, 0.85);
+            border-color: rgba(245, 236, 216, 0.35);
+        }
+
+        .intro-btn--ghost:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Cold open: black → fade into intro / scene (pointer-events none so UI stays usable) */
+        #opening-fade {
+            position: fixed;
+            inset: 0;
+            z-index: 5500;
+            background: #000;
+            opacity: 1;
+            pointer-events: none;
+            transition: opacity 2.4s cubic-bezier(0.22, 0.92, 0.36, 1);
+        }
+        #opening-fade.is-clear {
+            opacity: 0;
+        }
+        #opening-fade.is-gone {
+            visibility: hidden;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="opening-fade" aria-hidden="true"></div>
+
+    <div id="intro-layer">
+        <div id="intro-choice">
+            <p class="intro-tagline">MAX RETRO TV</p>
+            <h1 class="intro-heading">What do you want to do?</h1>
+            <div class="intro-buttons">
+                <button type="button" class="intro-btn" id="intro-tv-on">Turn on the TV</button>
+                <button type="button" class="intro-btn intro-btn--ghost" id="intro-tv-off">Leave it off</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bg-back" aria-hidden="true"></div>
+    <div id="bg"></div>
+
+    <div class="tv-container" id="tv-box">
+        <div id="tv-screen-stack" class="tv-screen-stack" aria-hidden="true">
+            <div class="tv-screen-inner">
+                <video id="tv-video-a" class="tv-video is-on" muted playsinline preload="auto"></video>
+                <video id="tv-video-b" class="tv-video" muted playsinline preload="auto"></video>
+                <div class="tv-crt-overlays">
+                    <div class="tv-crt-scanlines"></div>
+                    <div class="tv-crt-fishbowl"></div>
+                    <div class="tv-crt-phosphor"></div>
+                </div>
+                <canvas id="tv-static-canvas" width="200" height="120" aria-hidden="true"></canvas>
+            </div>
+        </div>
+
+        <!-- TV Image sits in front -->
+        <img class="tv-frame" src="https://static.wixstatic.com/media/0caac7_9b598dd508854ad89359240994c821cb~mv2.png" alt="">
+
+        <!-- Clickable Area -->
+        <div id="knob" title="Click to change channel"></div>
+    </div>
+
+    <div id="ch-display">CH: 1</div>
+
+    <div id="viz-anchor">
+        <div id="canvas-safe-zone">
+            <canvas id="daisy-canvas" width="500" height="500"></canvas>
+        </div>
+        <div id="viz-ui-layer">
+            <button type="button" id="viz-play-btn" class="viz-floating-text">PLAY</button>
+            <button type="button" id="viz-next-btn" class="viz-floating-text">NEXT</button>
+        </div>
+    </div>
+
+    <aside id="whatsherface-quotes" class="whatsherface-quotes" aria-labelledby="whatsherface-quotes-heading" aria-live="polite">
+        <div class="whatsherface-quotes__glow" aria-hidden="true"></div>
+        <h2 id="whatsherface-quotes-heading" class="whatsherface-quotes__title">Quotes of WhatsHerFace</h2>
+        <p class="whatsherface-quotes__text" id="whatsherface-quotes-text">&ldquo;just trying to be less of a Gru in this world&rdquo;</p>
+    </aside>
+
+    <div id="viz-track-counter">AUDIO: —</div>
+
+    <div id="sticker-slideshow-wrap" class="sticker-slideshow-wrap">
+        <button type="button" class="sticker-slideshow__nav sticker-slideshow__nav--prev" id="sticker-slideshow-prev" aria-label="Previous sticker">‹</button>
+        <button type="button" class="sticker-slideshow__nav sticker-slideshow__nav--next" id="sticker-slideshow-next" aria-label="Next sticker">›</button>
+        <button type="button" class="sticker-slideshow__hit" id="sticker-slideshow-hit" aria-label="Sticker 1 of 9. Click for next. Double-click opens this project.">
+            <span class="sticker-slideshow__mat" aria-hidden="true">
+                <img id="sticker-slideshow-img" class="sticker-slideshow__slide" src="https://static.wixstatic.com/media/0caac7_8f64fee4d3d8495d896eef41fc60cb64~mv2.png" alt="Sticker 1 of 9">
+            </span>
+            <img class="sticker-slideshow__frame" src="https://static.wixstatic.com/media/0caac7_39e5ffa4c56c4d1c8135f9374cb707be~mv2.png" alt="" decoding="async">
+        </button>
+    </div>
+
+    <div id="project-modal" aria-hidden="true">
+        <div class="project-modal-backdrop" tabindex="-1"></div>
+        <div class="project-modal-panel" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+            <button type="button" class="project-modal-close" aria-label="Close">&times;</button>
+            <h2 id="project-modal-title" class="visually-hidden">Project</h2>
+            <div id="project-modal-body"></div>
+        </div>
+    </div>
+
+    <audio id="audio-engine" crossOrigin="anonymous"></audio>
+
+    <script>
+        /** One channel: each clip plays its full length; next clip starts when the current one ends (not tied to song timestamps). */
+        const playlists = [
+            [
+                'https://video.wixstatic.com/video/0caac7_58f2e112161d44468c29980fdf12da47/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_9bd8d343657e4218aa92b5d9779deb6e/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_6765d06aef83404c91133f17998b4008/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_ab70fcdd96904d2ca4051cc52faa2759/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_0349d9d3eda140ddac9686331e4ba0a0/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_ce7afad7a9374338b3820db380e41645/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_21407dfa42f84357aecead10bf428d01/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_ba98af7119bd4f6f8741a91ca8e31bc2/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_ef78aff05f0540eda8a26ab62dc33039/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_c4f391af5f644c66a39a0b8847350c16/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_7acd8463ff1246b3aed8bc86c2e54e6f/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_6155f8d3a56b49fc8b7ef16a888b48c4/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_e7d27c1584ae48608dd53866b276245e/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_45954f3c5125407ba5c59a9741f5badb/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_b521e020ff864e47b8bf3b30ec9130bc/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_aa84c2222b2642359204d34aab443f16/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_3f8ff89a9b0040948a382d6f23baeeb9/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_b960dda4fdf14d01a3d5c3dbdae4968b/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_054a79992c5348c891cfbe0194b145bd/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_ed4abbf5ec864a89b83a1890c1c1edae/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_56915d8d0b5f4415bf66dc051ae9be6a/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_bbe18d7b9f7d4e0eb8a4a4d880b40075/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_cc0de64844ff49b4917a0be82f7d31e2/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_39d9a70f23e940ba900de07d779946ca/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_e10d10e273b6495580a0906c03cc6c48/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_2baca29054434e8a83129e3cbe25387a/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_4b76e1ecdefa4455990410e5be4ac927/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_abbebadb6ea4438d804ac3ba1423b041/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_451480bfa0bb4344a874c97725cc15fe/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_6443e8afaf88418eb581b400cfc6492e/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_8ee3f6627143481cbc8b37302a21020c/720p/mp4/file.mp4'
+            ],
+            /* Song 2 — clips play full length, loop the list until the track ends (same as CH 1). */
+            [
+                'https://video.wixstatic.com/video/0caac7_57213713df93418eb1cf1e8a75dbdcc2/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_509ff48844d64531a2e7ba291b46f560/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_3a2539d33b4d470ebdfd9555745bb260/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_b763d6e9a56f433491bfe658bff7cecd/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_c133c2bfc0104a3294020f82151143e6/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_101f57de53be48a8b7e019f32fbfa076/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_0a28cb5d081f44738f5fa25f47401538/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_e4491555ae6f4894bcd1ae6f3a18749f/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_91399ffb00c243a499c162fbacc432ab/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_1b709fa89034450cb47ee56cd0fb8c66/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_edcb7401ab804a56b9547bd5e5b12769/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_f223806e353b4c93b2e6a98e9125390b/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_c77564c82f434de496d3bdf7f4701b42/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_411fb7c0c6784cff8fb59e074ffadb00/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_5d92894cda294ec7be4cc5ab3764c4d2/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_a585b545a691405dbe532112532be9b5/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_f08f52dadcca4422bb69a8b6b6355611/720p/mp4/file.mp4',
+                'https://video.wixstatic.com/video/0caac7_885b4292f72347f0b4b5452a687e9c56/720p/mp4/file.mp4'
+            ]
+        ];
+
+        const stickerGallery = [
+            { id: '0', src: 'https://static.wixstatic.com/media/0caac7_8f64fee4d3d8495d896eef41fc60cb64~mv2.png', label: 'Open All Three' },
+            { id: '1', src: 'https://static.wixstatic.com/media/0caac7_7ad42c9c843b4e3e8ca093157099a7cb~mv2.png', label: 'Open Sandwiches' },
+            { id: '2', src: 'https://static.wixstatic.com/media/0caac7_c20c5e6350e54c338ca891290a122833~mv2.png', label: 'Open Garden' },
+            { id: '3', src: 'https://static.wixstatic.com/media/0caac7_87fadb03114a4cc4a566d53ea643591f~mv2.png', label: 'Open Inside Her Head' },
+            { id: '4', src: 'https://static.wixstatic.com/media/0caac7_3ef8310bfa9e48e0bc331b24eeca99ea~mv2.png', label: 'Open Lazy Daisy' },
+            { id: '5', src: 'https://static.wixstatic.com/media/0caac7_ce97df6c03664c4887c041f505859232~mv2.png', label: 'Open Ark' },
+            { id: '6', src: 'https://static.wixstatic.com/media/0caac7_c05f295ee7b24f23bbd14e423d70f9bc~mv2.png', label: 'Open Boston' },
+            { id: '7', src: 'https://static.wixstatic.com/media/0caac7_8742f9f505ba4dcfba7f2fb696af6b3f~mv2.png', label: 'Open Goodnight Prayers' },
+            { id: '8', src: 'https://static.wixstatic.com/media/0caac7_152558d99755492a9807423cadcbea00~mv2.png', label: 'Open My Radio' },
+        ];
+
+        const introLayer = document.getElementById('intro-layer');
+        const introChoice = document.getElementById('intro-choice');
+        const openingFade = document.getElementById('opening-fade');
+        let siteStarted = false;
+        let shouldAutoPlayMusic = false;
+        /** False after intro “Leave it off” — no picture, no CRT glow loop, switchSource no-ops. */
+        let tvPowerOn = true;
+
+        let curChan = 0;
+        let curVid = 0;
+
+        const tvVideos = [
+            document.getElementById('tv-video-a'),
+            document.getElementById('tv-video-b')
+        ];
+        let tvActiveSlot = 0;
+        let tvLoadGen = 0;
+        let lastTvClipUrl = '';
+        const TV_FADE_MS = 680;
+
+        const knob = document.getElementById('knob');
+        const bg = document.getElementById('bg');
+        const tvBox = document.getElementById('tv-box');
+        const tvScreenStack = document.getElementById('tv-screen-stack');
+        const tvGlowSample = document.createElement('canvas');
+        tvGlowSample.width = 16;
+        tvGlowSample.height = 10;
+
+        function setTvOn(slot) {
+            tvVideos.forEach((v, i) => v.classList.toggle('is-on', i === slot));
+        }
+
+        function switchSource() {
+            document.getElementById('ch-display').innerText = `CH: ${curChan + 1}`;
+            if (!tvPowerOn) return;
+
+            const url = playlists[curChan][curVid];
+            const myGen = ++tvLoadGen;
+            const outgoing = tvVideos[tvActiveSlot];
+            const inSlot = 1 - tvActiveSlot;
+            const incoming = tvVideos[inSlot];
+
+            if (url === lastTvClipUrl && outgoing.getAttribute('src')) {
+                outgoing.currentTime = 0;
+                outgoing.play().catch(() => {});
+                return;
+            }
+
+            if (!outgoing.getAttribute('src')) {
+                lastTvClipUrl = url;
+                outgoing.src = url;
+                outgoing.play().catch(() => {});
+                setTvOn(tvActiveSlot);
+                return;
+            }
+
+            lastTvClipUrl = url;
+            incoming.src = url;
+            incoming.load();
+            incoming.play().then(() => {
+                if (myGen !== tvLoadGen) return;
+                tvActiveSlot = inSlot;
+                setTvOn(tvActiveSlot);
+                outgoing.pause();
+                setTimeout(() => {
+                    if (myGen !== tvLoadGen) return;
+                    outgoing.removeAttribute('src');
+                    outgoing.load();
+                }, TV_FADE_MS);
+            }).catch(() => {
+                if (myGen !== tvLoadGen) return;
+            });
+        }
+
+        let staticBurstGen = 0;
+
+        function runChannelStaticBurst() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const c = document.getElementById('tv-static-canvas');
+            if (!c || !tvScreenStack) return;
+            const myBurst = ++staticBurstGen;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            const w = c.width;
+            const h = c.height;
+            const tEnd = performance.now() + 500;
+            c.classList.add('is-on');
+            function frame(now) {
+                if (myBurst !== staticBurstGen) {
+                    c.classList.remove('is-on');
+                    return;
+                }
+                if (now >= tEnd) {
+                    c.classList.remove('is-on');
+                    return;
+                }
+                const img = ctx.createImageData(w, h);
+                const d = img.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    const v = (Math.random() * 256) | 0;
+                    d[i] = d[i + 1] = d[i + 2] = v;
+                    d[i + 3] = 255;
+                }
+                ctx.putImageData(img, 0, 0);
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        let tvGlowRafId = 0;
+        let lastTvGlowSample = 0;
+
+        function sampleAndApplyTvGlow(ts) {
+            tvGlowRafId = 0;
+            if (!tvScreenStack || document.hidden) {
+                tvGlowRafId = requestAnimationFrame(sampleAndApplyTvGlow);
+                return;
+            }
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            if (ts - lastTvGlowSample < 260) {
+                tvGlowRafId = requestAnimationFrame(sampleAndApplyTvGlow);
+                return;
+            }
+            lastTvGlowSample = ts;
+
+            let r = 218;
+            let g = 188;
+            let b = 102;
+            const v = tvVideos[tvActiveSlot];
+            if (v && v.readyState >= 2 && v.videoWidth > 0) {
+                try {
+                    const gctx = tvGlowSample.getContext('2d', { willReadFrequently: true });
+                    gctx.drawImage(v, 0, 0, tvGlowSample.width, tvGlowSample.height);
+                    const data = gctx.getImageData(0, 0, tvGlowSample.width, tvGlowSample.height).data;
+                    let sr = 0;
+                    let sg = 0;
+                    let sb = 0;
+                    const n = data.length / 4;
+                    for (let i = 0; i < data.length; i += 4) {
+                        sr += data[i];
+                        sg += data[i + 1];
+                        sb += data[i + 2];
+                    }
+                    r = Math.min(255, Math.round(sr / n) + 42);
+                    g = Math.min(255, Math.round(sg / n) + 28);
+                    b = Math.min(235, Math.round(sb / n) + 18);
+                    r = Math.max(72, r);
+                    g = Math.max(55, g);
+                    b = Math.max(28, b);
+                } catch (_) {
+                    /* Canvas may be tainted without CORS; keep warm defaults */
+                }
+            }
+
+            tvScreenStack.style.setProperty('--tv-glow-r', String(r));
+            tvScreenStack.style.setProperty('--tv-glow-g', String(g));
+            tvScreenStack.style.setProperty('--tv-glow-b', String(b));
+
+            tvGlowRafId = requestAnimationFrame(sampleAndApplyTvGlow);
+        }
+
+        function startTvGlowLoop() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (!tvGlowRafId) tvGlowRafId = requestAnimationFrame(sampleAndApplyTvGlow);
+        }
+
+        let channelSfxCtx;
+        function playChannelChangeSound() {
+            try {
+                if (!channelSfxCtx) channelSfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const ctx = channelSfxCtx;
+                if (ctx.state === 'suspended') ctx.resume();
+
+                const t0 = ctx.currentTime;
+                const dur = 0.34;
+
+                const noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+                const n = noiseBuf.getChannelData(0);
+                for (let i = 0; i < n.length; i++) {
+                    const env = 1 - i / n.length;
+                    n[i] = (Math.random() * 2 - 1) * env * 0.95;
+                }
+                const src = ctx.createBufferSource();
+                src.buffer = noiseBuf;
+
+                const band = ctx.createBiquadFilter();
+                band.type = 'bandpass';
+                band.Q = 3.2;
+                band.frequency.setValueAtTime(520, t0);
+                band.frequency.linearRampToValueAtTime(2400, t0 + 0.11);
+                band.frequency.linearRampToValueAtTime(480, t0 + dur);
+
+                const gNoise = ctx.createGain();
+                gNoise.gain.setValueAtTime(0, t0);
+                gNoise.gain.linearRampToValueAtTime(0.38, t0 + 0.015);
+                gNoise.gain.exponentialRampToValueAtTime(0.004, t0 + dur);
+
+                src.connect(band).connect(gNoise).connect(ctx.destination);
+                src.start(t0);
+                src.stop(t0 + dur + 0.02);
+
+                const clickOsc = ctx.createOscillator();
+                clickOsc.type = 'square';
+                clickOsc.frequency.setValueAtTime(95, t0);
+                clickOsc.frequency.exponentialRampToValueAtTime(45, t0 + 0.035);
+                const gClick = ctx.createGain();
+                gClick.gain.setValueAtTime(0.12, t0);
+                gClick.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
+                clickOsc.connect(gClick).connect(ctx.destination);
+                clickOsc.start(t0);
+                clickOsc.stop(t0 + 0.05);
+
+                channelTuneWhine(ctx, t0, dur);
+            } catch (_) {}
+        }
+
+        function channelTuneWhine(ctx, t0, dur) {
+            const o = ctx.createOscillator();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(180, t0);
+            o.frequency.linearRampToValueAtTime(720, t0 + dur * 0.25);
+            o.frequency.linearRampToValueAtTime(220, t0 + dur);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0, t0);
+            g.gain.linearRampToValueAtTime(0.06, t0 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.002, t0 + dur);
+            o.connect(g).connect(ctx.destination);
+            o.start(t0);
+            o.stop(t0 + dur);
+        }
+
+        knob.onclick = () => {
+            if (tvPowerOn) runChannelStaticBurst();
+            playChannelChangeSound();
+            curChan = (curChan + 1) % playlists.length;
+            curVid = 0;
+            switchSource();
+            // Pulse BG
+            bg.style.background = "rgba(255, 255, 255, 0.92)";
+            setTimeout(() => {
+                bg.style.background = "radial-gradient(circle at center, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.55) 100%)";
+            }, 50);
+        };
+
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            const hue = x * 360;
+            bg.style.background =
+                `radial-gradient(circle at ${e.clientX}px ${e.clientY}px, hsla(${hue}, 85%, 52%, 0.5) 0%, transparent 42%), ` +
+                `radial-gradient(circle at center, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.5) 100%)`;
+
+            if (tvScreenStack) {
+                tvScreenStack.style.setProperty('--mouse-h', String(Math.round(hue)));
+            }
+
+            // Subtle parallax only — no extra scale (keeps full TV in view)
+            const tx = (x - 0.5) * -16;
+            const ty = (y - 0.5) * -16;
+            tvBox.style.transform = `translate(${tx}px, ${ty}px)`;
+
+            // Bezel / set ambient depth: soft light follows cursor (whole TV, including frame)
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                tvBox.style.filter = '';
+            } else {
+                const lx = (x - 0.5) * -24;
+                const ly = (y - 0.5) * -19;
+                const centerDist = Math.min(1, Math.hypot(x - 0.5, y - 0.5) * 2.35);
+                const amb = 0.075 + (1 - centerDist) * 0.14;
+                tvBox.style.filter = `drop-shadow(${lx}px ${ly}px 26px rgba(255, 236, 210, ${amb.toFixed(3)}))`;
+            }
+        });
+
+        let tvPowerOffTimer = 0;
+        let tvPowerOnAnimTimer = 0;
+
+        function finishTvPowerOffCleanup() {
+            if (!tvScreenStack || tvPowerOn) return;
+            tvVideos.forEach((v) => {
+                v.pause();
+                v.removeAttribute('src');
+                v.load();
+            });
+            tvActiveSlot = 0;
+            setTvOn(0);
+            lastTvClipUrl = '';
+            if (tvGlowRafId) {
+                cancelAnimationFrame(tvGlowRafId);
+                tvGlowRafId = 0;
+            }
+            lastTvGlowSample = 0;
+            tvScreenStack.classList.remove('tv-powering-off');
+            tvScreenStack.classList.add('tv-off');
+        }
+
+        function applyTvPowerVisuals() {
+            if (!tvScreenStack) return;
+            clearTimeout(tvPowerOffTimer);
+            tvPowerOffTimer = 0;
+
+            if (tvPowerOn) {
+                tvScreenStack.classList.remove('tv-powering-off');
+                tvScreenStack.classList.remove('tv-off');
+                return;
+            }
+
+            tvScreenStack.classList.remove('tv-warm-start', 'tv-power-on');
+            if (tvScreenStack.classList.contains('tv-off')) return;
+
+            tvScreenStack.classList.add('tv-powering-off');
+            const ms = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340;
+            const runFinish = () => {
+                tvPowerOffTimer = 0;
+                if (tvPowerOn) return;
+                finishTvPowerOffCleanup();
+            };
+            if (ms <= 0) runFinish();
+            else tvPowerOffTimer = setTimeout(runFinish, ms);
+        }
+
+        function triggerTvPowerOnAnim() {
+            if (!tvScreenStack) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            clearTimeout(tvPowerOnAnimTimer);
+            tvScreenStack.classList.remove('tv-warm-start', 'tv-power-on');
+            tvScreenStack.classList.add('tv-warm-start');
+            void tvScreenStack.offsetWidth;
+            requestAnimationFrame(() => {
+                tvScreenStack.classList.add('tv-power-on');
+            });
+            tvPowerOnAnimTimer = setTimeout(() => {
+                tvPowerOnAnimTimer = 0;
+                tvScreenStack.classList.remove('tv-warm-start', 'tv-power-on');
+            }, 560);
+        }
+
+        /** “Leave it off” then PLAY song — power on the tube and show video. */
+        function wakeTvForMusic() {
+            if (tvPowerOn) return;
+            tvPowerOn = true;
+            applyTvPowerVisuals();
+            triggerTvPowerOnAnim();
+            switchSource();
+            startTvGlowLoop();
+        }
+
+        function enterMainSite() {
+            if (siteStarted) return;
+            siteStarted = true;
+            introChoice.style.display = 'none';
+            introLayer.classList.add('is-done');
+            setTimeout(() => {
+                introLayer.style.display = 'none';
+            }, 900);
+
+            applyTvPowerVisuals();
+            if (tvPowerOn) {
+                triggerTvPowerOnAnim();
+                switchSource();
+                startTvGlowLoop();
+            }
+            if (shouldAutoPlayMusic) playMusicFromCurrentTrack();
+        }
+
+        document.getElementById('intro-tv-on').addEventListener('click', () => {
+            tvPowerOn = true;
+            shouldAutoPlayMusic = true;
+            enterMainSite();
+        });
+        document.getElementById('intro-tv-off').addEventListener('click', () => {
+            tvPowerOn = false;
+            shouldAutoPlayMusic = false;
+            enterMainSite();
+        });
+
+        (function runOpeningFade() {
+            if (!openingFade) return;
+            function kick() {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        openingFade.classList.add('is-clear');
+                    });
+                });
+            }
+            /* Start fade as soon as DOM is ready (script at end of body); no need to wait for full load. */
+            kick();
+            openingFade.addEventListener(
+                'transitionend',
+                function (e) {
+                    if (e.propertyName !== 'opacity') return;
+                    openingFade.classList.add('is-gone');
+                },
+                { passive: true }
+            );
+        })();
+
+        // --- Daisy visualizer + music (Web Audio analyser; swap URLs in audioTracks) ---
+        const vizCanvas = document.getElementById('daisy-canvas');
+        const vizCtx = vizCanvas.getContext('2d');
+        const audioEngine = document.getElementById('audio-engine');
+        const vizPlayBtn = document.getElementById('viz-play-btn');
+        const vizNextBtn = document.getElementById('viz-next-btn');
+        const vizTrackCounter = document.getElementById('viz-track-counter');
+
+        const audioTracks = [
+            'https://static.wixstatic.com/mp3/0caac7_ecca884ddf794695a82aa99183715be9.mp3',
+            'https://static.wixstatic.com/mp3/0caac7_41ced2347eac49369214a8bf15a26d1b.mp3'
+        ];
+
+        const imgVinyl = new Image();
+        imgVinyl.src = 'https://static.wixstatic.com/media/0caac7_c35fc67ddab647e98c354fbff7c5afb7~mv2.png';
+        const imgDaisy = new Image();
+        imgDaisy.src = 'https://static.wixstatic.com/media/0caac7_753031bee53a422aa890344aad594b11~mv2.png';
+
+        let audioCtx, analyser, mediaSource;
+        let dataArray = new Uint8Array(256);
+        let musicTrackIdx = 0;
+        let daisyRot = 0;
+
+        /** First N audio tracks use playlists[0…N-1] on the TV; play/pause follows audio. Each clip runs full length; `ended` advances (wraps) until the song ends. */
+        const MUSIC_VIDEO_SYNC_COUNT = 2;
+
+        function tvAudioSyncActive() {
+            return (
+                musicTrackIdx < MUSIC_VIDEO_SYNC_COUNT &&
+                musicTrackIdx < playlists.length &&
+                playlists[musicTrackIdx] &&
+                playlists[musicTrackIdx].length > 0
+            );
+        }
+
+        function syncTvToCurrentSong() {
+            if (musicTrackIdx < MUSIC_VIDEO_SYNC_COUNT && musicTrackIdx < playlists.length) {
+                curChan = musicTrackIdx;
+                curVid = 0;
+                switchSource();
+            }
+        }
+
+        tvVideos.forEach((v) => {
+            v.addEventListener('ended', () => {
+                if (!tvPowerOn) return;
+                if (tvVideos[tvActiveSlot] !== v) return;
+                const n = playlists[curChan].length;
+                if (!n) return;
+                curVid = (curVid + 1) % n;
+                switchSource();
+            });
+        });
+
+        function syncPlayPauseButton() {
+            vizPlayBtn.textContent = audioEngine.paused ? 'PLAY' : 'PAUSE';
+        }
+
+        function initAudioGraph() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioCtx.createAnalyser();
+            mediaSource = audioCtx.createMediaElementSource(audioEngine);
+            mediaSource.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            analyser.fftSize = 256;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+        }
+
+        /** False until audio has reached `playing` once — avoids pausing TV on `load()`/reset `pause` events. */
+        let audioHasStartedPlaying = false;
+
+        function playMusicFromCurrentTrack() {
+            initAudioGraph();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            audioHasStartedPlaying = false;
+            audioEngine.src = audioTracks[musicTrackIdx];
+            audioEngine.load();
+            audioEngine.play().catch(() => {
+                syncPlayPauseButton();
+            });
+            vizTrackCounter.textContent =
+                'AUDIO: ' + (musicTrackIdx + 1).toString().padStart(2, '0') + ' / ' + audioTracks.length.toString().padStart(2, '0');
+            syncTvToCurrentSong();
+        }
+
+        vizNextBtn.addEventListener('click', () => {
+            musicTrackIdx = (musicTrackIdx + 1) % audioTracks.length;
+            playMusicFromCurrentTrack();
+        });
+
+        vizPlayBtn.addEventListener('click', () => {
+            initAudioGraph();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (audioEngine.paused) {
+                if (!audioEngine.src) playMusicFromCurrentTrack();
+                else {
+                    audioEngine.play().catch(() => {
+                        syncPlayPauseButton();
+                    });
+                }
+            } else {
+                audioEngine.pause();
+            }
+        });
+
+        audioEngine.addEventListener('play', () => {
+            syncPlayPauseButton();
+        });
+
+        audioEngine.addEventListener('playing', () => {
+            audioHasStartedPlaying = true;
+            if (tvAudioSyncActive()) {
+                wakeTvForMusic();
+                tvVideos[tvActiveSlot].play().catch(() => {});
+            }
+        });
+        audioEngine.addEventListener('pause', () => {
+            syncPlayPauseButton();
+            if (!tvAudioSyncActive()) return;
+            if (!audioHasStartedPlaying) return;
+            if (audioEngine.ended) return;
+            tvVideos.forEach((vid) => vid.pause());
+        });
+        audioEngine.addEventListener('ended', () => {
+            if (audioTracks.length === 1) {
+                audioEngine.currentTime = 0;
+                curVid = 0;
+                curChan = 0;
+                switchSource();
+                audioEngine.play().catch(() => {
+                    syncPlayPauseButton();
+                });
+                return;
+            }
+            musicTrackIdx = (musicTrackIdx + 1) % audioTracks.length;
+            playMusicFromCurrentTrack();
+        });
+        syncPlayPauseButton();
+
+        function vizRenderLoop() {
+            requestAnimationFrame(vizRenderLoop);
+            if (analyser) analyser.getByteFrequencyData(dataArray);
+
+            const w = 500;
+            const h = 500;
+            if (vizCanvas.width !== w) {
+                vizCanvas.width = w;
+                vizCanvas.height = h;
+            }
+            const cx = 250;
+            const cy = 250;
+            vizCtx.clearRect(0, 0, w, h);
+
+            const bass = dataArray[5] || 0;
+            const mid = dataArray[20] || 0;
+            daisyRot += 0.015 + mid / 1500;
+
+            const daisyReady = imgDaisy.complete && imgDaisy.naturalWidth > 0;
+            const vinylReady = imgVinyl.complete && imgVinyl.naturalWidth > 0;
+
+            const num = 6;
+            for (let i = 0; i < num; i++) {
+                const freq = dataArray[i * 8] || 0;
+                const angle = (i * Math.PI * 2) / num + daisyRot;
+                const dist = 100 + freq / 2.5;
+                const dx = cx + Math.cos(angle) * dist;
+                const dy = cy + Math.sin(angle) * dist;
+                vizCtx.save();
+                vizCtx.translate(dx, dy);
+                vizCtx.rotate(daisyRot * 2);
+                const s = 60 + freq / 4;
+                vizCtx.shadowBlur = 15;
+                vizCtx.shadowColor = 'white';
+                if (daisyReady) vizCtx.drawImage(imgDaisy, -s / 2, -s / 2, s, s);
+                vizCtx.restore();
+            }
+
+            vizCtx.save();
+            vizCtx.translate(cx, cy);
+            vizCtx.rotate(-daisyRot * 0.5);
+            const vSize = 140 + bass / 3;
+            const grad = vizCtx.createRadialGradient(0, 0, 0, 0, 0, vSize / 1.5);
+            grad.addColorStop(0, `rgba(255, 255, 255, ${bass / 400})`);
+            grad.addColorStop(1, 'transparent');
+            vizCtx.fillStyle = grad;
+            vizCtx.beginPath();
+            vizCtx.arc(0, 0, vSize / 1.2, 0, Math.PI * 2);
+            vizCtx.fill();
+            if (vinylReady) vizCtx.drawImage(imgVinyl, -vSize / 2, -vSize / 2, vSize, vSize);
+            vizCtx.restore();
+        }
+
+        vizRenderLoop();
+
+        const projectModal = document.getElementById('project-modal');
+        const projectModalBody = document.getElementById('project-modal-body');
+        const projectModalClose = projectModal.querySelector('.project-modal-close');
+        const projectModalBackdrop = projectModal.querySelector('.project-modal-backdrop');
+
+        const stickerProjectUrls = {
+            '1': 'sandwiches.html',
+            '2': 'garden.html',
+            '3': 'insideherhead.html',
+            '5': 'ark2.html',
+            '7': 'goodnight-prayers.html',
+            '8': 'myradio.html',
+        };
+
+        function openProjectModal(stickerId, title) {
+            const page = stickerProjectUrls[String(stickerId)];
+            if (!page) return;
+            projectModalBody.innerHTML = '';
+            const iframe = document.createElement('iframe');
+            iframe.src = page;
+            iframe.title = title || page;
+            iframe.setAttribute('loading', 'lazy');
+            projectModalBody.appendChild(iframe);
+            projectModal.classList.add('is-open', 'has-embed');
+            projectModal.setAttribute('aria-hidden', 'false');
+            projectModal.dataset.activeSticker = String(stickerId);
+            projectModalClose.focus();
+        }
+
+        function closeProjectModal() {
+            projectModalBody.innerHTML = '';
+            projectModal.classList.remove('is-open', 'has-embed');
+            projectModal.setAttribute('aria-hidden', 'true');
+            delete projectModal.dataset.activeSticker;
+        }
+
+        (function initStickerSlideshow() {
+            const wrap = document.getElementById('sticker-slideshow-wrap');
+            const hitBtn = document.getElementById('sticker-slideshow-hit');
+            const slideImg = document.getElementById('sticker-slideshow-img');
+            const prevBtn = document.getElementById('sticker-slideshow-prev');
+            const nextBtn = document.getElementById('sticker-slideshow-next');
+            if (!wrap || !hitBtn || !slideImg || !stickerGallery.length) return;
+
+            let idx = 0;
+            const n = stickerGallery.length;
+
+            function applySlide() {
+                const item = stickerGallery[idx];
+                slideImg.src = item.src;
+                slideImg.alt = `Sticker ${idx + 1} of ${n}`;
+                hitBtn.setAttribute(
+                    'aria-label',
+                    `Sticker ${idx + 1} of ${n}. Click for next. Double-click opens ${item.label.replace(/^Open /, '')}.`,
+                );
+            }
+
+            function go(delta) {
+                idx = (idx + delta + n) % n;
+                applySlide();
+            }
+
+            applySlide();
+
+            let singleClickTimer;
+            hitBtn.addEventListener('click', () => {
+                clearTimeout(singleClickTimer);
+                singleClickTimer = window.setTimeout(() => {
+                    go(1);
+                }, 320);
+            });
+
+            hitBtn.addEventListener('dblclick', (e) => {
+                e.preventDefault();
+                clearTimeout(singleClickTimer);
+                const item = stickerGallery[idx];
+                openProjectModal(item.id, item.label);
+            });
+
+            prevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                go(-1);
+            });
+            nextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                go(1);
+            });
+
+            function flashArrowHint() {
+                wrap.classList.add('sticker-slideshow-wrap--hint-arrows');
+                window.setTimeout(() => wrap.classList.remove('sticker-slideshow-wrap--hint-arrows'), 2800);
+            }
+
+            window.setInterval(flashArrowHint, 30000);
+            window.setTimeout(flashArrowHint, 8000);
+        })();
+
+        projectModalClose.addEventListener('click', closeProjectModal);
+        projectModalBackdrop.addEventListener('click', closeProjectModal);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && projectModal.classList.contains('is-open')) {
+                closeProjectModal();
+            }
+        });
+
+        (function initWhatsherfaceQuotes() {
+            const el = document.getElementById('whatsherface-quotes-text');
+            if (!el) return;
+
+            const lines = [
+                'just trying to be less of a Gru in this world',
+                'they said she was Just wild and crazy...but Just wild and crazy doesn\'t output Beauty like this.',
+                'stay weird on purpose — the boring algorithm can wait',
+                'soft light for anyone who forgot they deserve it',
+                'grace is a practice you can restart any morning',
+                'the bravest thing sometimes is the smallest yes',
+                'your laugh is allowed to take up space',
+                'write the tender version first, edit later',
+                'nothing about you needs fixing for you to belong',
+                'small beauty still counts as beauty',
+                'stay porous — wonder gets in that way',
+                'doubt is loud; your quiet knowing still counts',
+                'the world is rough; keep your softness anyway',
+                'There\'s always a reason why you\'re remembered. Do you know what yours will be?',
+            ];
+
+            let i = 0;
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function render(idx) {
+                el.textContent = '\u201c' + lines[idx] + '\u201d';
+            }
+
+            function next() {
+                i = (i + 1) % lines.length;
+                if (reduced) {
+                    render(i);
+                    return;
+                }
+                el.classList.add('is-fading');
+                window.setTimeout(() => {
+                    render(i);
+                    el.classList.remove('is-fading');
+                }, 500);
+            }
+
+            if (!reduced && lines.length > 1) {
+                window.setInterval(next, 14000);
+            }
+        })();
+    </script>
+</body>
+</html>

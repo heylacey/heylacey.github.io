@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lacey — music year &amp; family partnership (Lisa Frank memo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://video.wixstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+
+  :root{--pink:#ff6eb4;--hot:#ff1493;--purple:#b388ff;--lav:#e0c3fc;--mint:#7fffd4;--cyan:#5ce1e6;--sun:#ffe066;--ink:#3d2066;--paper:#fff8ff;--shadow:rgba(120,40,140,0.28)}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{scroll-behavior:smooth;display:block;font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);line-height:1.65;font-size:clamp(1rem,1.05vw,1.12rem);overflow-x:hidden;min-height:100%;
+  background:radial-gradient(ellipse 120% 80% at 10% 15%,rgba(255,182,255,0.55),transparent 50%),radial-gradient(ellipse 100% 60% at 92% 8%,rgba(127,255,212,0.5),transparent 42%),radial-gradient(ellipse 70% 50% at 50% 100%,rgba(255,224,102,0.45),transparent 55%),linear-gradient(165deg,#ff9a9e 0%,#fecfef 22%,#a8edea 52%,#fed6e3 82%,#d4fc79 100%);background-attachment:fixed}
+  ::selection{background:rgba(255,20,147,0.25)}
+  .sparkle-field{pointer-events:none;position:fixed;inset:0;z-index:0;overflow:hidden}
+  .sparkle-field span{position:absolute;font-size:clamp(0.7rem,2vw,1rem);opacity:0.35;animation:laceySpark 20s linear infinite;animation-fill-mode:backwards;filter:drop-shadow(0 0 6px rgba(255,255,255,0.85))}
+  @keyframes laceySpark{0%{transform:translateY(110vh) rotate(0deg);opacity:0}10%{opacity:0.5}90%{opacity:0.45}100%{transform:translateY(-12vh) rotate(360deg);opacity:0}}
+  .page-wrap{position:relative;z-index:2;max-width:880px;margin:0 auto 48px;padding:16px 14px 40px}
+  .trapper{background:linear-gradient(155deg,#fff5fd 0%,#f5fffe 38%,#fffbeb 100%);border-radius:28px;border:4px solid #fff;box-shadow:0 0 0 3px var(--hot),0 0 0 8px var(--purple),0 0 0 12px rgba(92,225,230,0.45),0 24px 50px var(--shadow),inset 0 2px 0 rgba(255,255,255,0.95);overflow:hidden}
+  .trapper-inner{padding:10px 12px 32px 22px}
+  @media(min-width:640px){.trapper-inner{padding:14px 20px 40px 32px}}
+  .sponsor-home-coin{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:2000;background:none;border:none;padding:0;cursor:pointer;text-decoration:none;transition:transform 0.35s ease}
+  .sponsor-home-coin:hover{transform:scale(1.08) rotate(-6deg)}
+  .sponsor-home-coin img{width:56px;height:auto;filter:drop-shadow(0 4px 14px rgba(179,136,255,0.55))}
+  .page-timer{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));z-index:2000;font-size:0.62rem;font-weight:600;letter-spacing:0.06em;color:rgba(61,32,102,0.45);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.65);border:2px solid var(--lav);backdrop-filter:blur(6px);pointer-events:none}
+  .corner-mascot{position:fixed;top:max(4px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));left:auto;bottom:auto;z-index:1998;pointer-events:none;width:clamp(152px,44vw,236px);height:auto;display:flex;align-items:flex-start;justify-content:flex-end}
+  .corner-mascot__glow{position:absolute;bottom:8%;left:50%;width:140%;height:55%;transform:translateX(-50%);background:radial-gradient(ellipse 80% 100% at 50% 100%,rgba(255,182,255,0.55),rgba(127,255,212,0.25) 45%,transparent 72%);filter:blur(12px);opacity:0;animation:mascotGlowPop 1.1s ease 0.55s forwards}
+  .corner-mascot__img{position:relative;display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 10px 18px rgba(179,136,255,0.45)) drop-shadow(0 4px 0 rgba(255,255,255,0.9));will-change:transform,opacity,filter}
+  .corner-mascot--pending .corner-mascot__img{opacity:0;transform:translate3d(34%,-46%,0) rotate(18deg) scale(0.55);filter:blur(10px) drop-shadow(0 8px 14px rgba(179,136,255,0.3))}
+  .corner-mascot--pending .corner-mascot__glow{animation:none;opacity:0}
+  .corner-mascot.corner-mascot--in .corner-mascot__img{animation:mascotPeekIn 1.15s cubic-bezier(0.22,1.28,0.32,1) forwards}
+  .corner-mascot.corner-mascot--in.corner-mascot--settle .corner-mascot__img{animation:mascotIdle 4.5s ease-in-out infinite 1.15s}
+  @keyframes mascotPeekIn{0%{opacity:0;transform:translate3d(38%,-52%,0) rotate(18deg) scale(0.5);filter:blur(12px) drop-shadow(0 6px 10px rgba(179,136,255,0.25))}58%{opacity:1;transform:translate3d(-6%,10%,0) rotate(-6deg) scale(1.08);filter:blur(0) drop-shadow(0 14px 22px rgba(255,110,180,0.35))}78%{transform:translate3d(4%,-5%,0) rotate(3deg) scale(0.97)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1);filter:blur(0) drop-shadow(0 10px 18px rgba(179,136,255,0.45)) drop-shadow(0 4px 0 rgba(255,255,255,0.9))}}
+  @keyframes mascotIdle{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(0,5px,0) rotate(-1.5deg)}}
+  @keyframes mascotGlowPop{0%{opacity:0;transform:translateX(-50%) scale(0.6)}45%{opacity:0.95;transform:translateX(-50%) scale(1.05)}100%{opacity:0.65;transform:translateX(-50%) scale(1)}}
+  @media(prefers-reduced-motion:reduce){.corner-mascot__glow{animation:none;opacity:0.5}.corner-mascot--pending .corner-mascot__img,.corner-mascot.corner-mascot--in .corner-mascot__img{animation:none;opacity:1;transform:none;filter:drop-shadow(0 8px 14px rgba(179,136,255,0.35))}.corner-mascot.corner-mascot--settle .corner-mascot__img{animation:none}}
+  .hero-video-section{position:relative;width:100%;height:52vw;max-height:62vh;min-height:260px;overflow:hidden;border-radius:20px 20px 0 0;border:3px solid #fff;box-shadow:0 8px 0 var(--purple)}
+  .hero-embed-wrap{position:absolute;inset:0;z-index:0;background:#000}
+  .hero-myradio-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .hero-vid-bg{position:absolute;inset:0}
+  .hero-vid-bg video{position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;transform:translate(-50%,-50%);object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+  .hero-vid-bg video.active{opacity:1}
+  .hero-video-section::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,transparent 40%,rgba(255,248,255,0.75) 88%,var(--paper) 100%)}
+  .hero-vid-label{position:absolute;bottom:10px;right:14px;z-index:3;font-family:'Kalam',cursive;font-size:0.75rem;color:var(--ink);opacity:0.85}
+  .hero{text-align:center;padding:28px 16px 26px}
+  .hero-badge{display:inline-block;font-size:0.62rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--hot);background:rgba(255,255,255,0.85);padding:6px 14px;border-radius:999px;border:2px dashed var(--pink);margin-bottom:14px}
+  .hero h1{font-family:'Kalam',cursive;font-size:clamp(2rem,6vw,3.2rem);font-weight:700;line-height:1.08;color:var(--ink);margin-bottom:14px}
+  .hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--hot),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-sub{font-size:clamp(0.98rem,2.2vw,1.12rem);max-width:36em;margin:0 auto 22px;color:rgba(61,32,102,0.88)}
+  .hl{color:var(--hot);font-weight:600}.hlg{color:var(--purple);font-weight:700}
+  .tier-pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+  .tier-pill{background:#fff;border:3px solid var(--mint);border-radius:16px;padding:12px 16px;min-width:118px;text-align:center;box-shadow:3px 4px 0 var(--shadow);transition:transform 0.2s,border-color 0.2s}
+  .tier-pill:hover{transform:translateY(-3px);border-color:var(--purple)}
+  .tier-pill .amt{font-family:'Kalam',cursive;font-size:1.35rem;font-weight:700;color:var(--ink)}
+  .tier-pill .lbl{font-size:0.65rem;font-weight:600;color:rgba(61,32,102,0.55);text-transform:uppercase;letter-spacing:0.08em}
+  .stat-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
+  .stat-bubble{background:rgba(255,255,255,0.92);border:2px solid var(--sun);border-radius:18px;padding:14px 18px;min-width:130px;box-shadow:2px 3px 0 rgba(255,20,147,0.2)}
+  .stat-bubble b{display:block;font-family:'Kalam',cursive;font-size:1.5rem;color:var(--hot)}
+  .stat-bubble span{font-size:0.72rem;color:rgba(61,32,102,0.65);font-weight:600}
+  section{padding:44px 0}section.striped{background:rgba(255,255,255,0.35)}
+  .container{max-width:720px;margin:0 auto;padding:0 4px}
+  .section-badge{font-size:0.58rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--purple);margin-bottom:8px}
+  h2{font-family:'Kalam',cursive;font-size:clamp(1.35rem,3.5vw,2rem);color:var(--ink);margin-bottom:10px;line-height:1.15}
+  h3{font-size:1.05rem;font-weight:700;color:var(--ink);margin:20px 0 8px}
+  p+p{margin-top:12px}.muted{color:rgba(61,32,102,0.68)}
+  .divider{height:4px;width:72px;border-radius:4px;background:linear-gradient(90deg,var(--pink),var(--cyan),var(--sun));margin:14px auto}
+  .patch-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+  .patch-preview{position:relative;border-radius:14px;overflow:hidden;border:3px solid #fff;aspect-ratio:16/9;cursor:pointer;box-shadow:2px 4px 0 var(--shadow)}
+  .patch-preview:hover{transform:scale(1.02)}
+  .patch-preview video{width:100%;height:100%;object-fit:cover;display:block}
+  .patch-preview-label{position:absolute;bottom:0;left:0;right:0;padding:5px 8px;font-size:0.58rem;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(61,32,102,0.88))}
+  #patchSection{position:relative}
+  .all-patches{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:16px}
+  .all-patches .p-thumb{position:relative;border-radius:10px;overflow:hidden;border:2px solid #fff;cursor:pointer;transition:transform 0.2s}
+  .all-patches .p-thumb:hover{transform:rotate(-2deg) scale(1.04)}
+  .all-patches .p-thumb img{display:block;width:100%;height:auto}
+  .all-patches .p-label{position:absolute;bottom:0;left:0;right:0;padding:3px 4px;font-size:0.5rem;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(61,32,102,0.85));text-align:center}
+  .faq-list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .faq-item{background:rgba(255,255,255,0.75);border:2px solid var(--lav);border-radius:16px;overflow:hidden}
+  .faq-q{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;user-select:none}
+  .faq-num{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;font-weight:800;font-size:0.8rem;display:flex;align-items:center;justify-content:center}
+  .faq-title{flex:1;font-weight:700;font-size:0.95rem;color:var(--ink)}
+  .faq-toggle{color:var(--purple);font-size:1.2rem;transition:transform 0.25s}
+  .faq-item.open .faq-toggle{transform:rotate(45deg)}
+  .faq-ans{max-height:0;overflow:hidden;transition:max-height 0.45s ease}
+  .faq-item.open .faq-ans{max-height:1100px}
+  .music-plan-ol{padding-left:1.2em;margin-top:14px;max-width:40em;margin-left:auto;margin-right:auto;text-align:left}
+  .music-plan-ol li{margin:14px 0;padding-left:6px;line-height:1.55}
+  .music-plan-ol li strong{color:var(--hot)}
+  .aside-wbt{font-size:0.92rem;margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,0.55);border:2px dashed var(--lav);max-width:38em;margin-left:auto;margin-right:auto}
+  .faq-ans-inner{padding:0 16px 16px 52px;font-size:0.92rem;color:rgba(61,32,102,0.82);line-height:1.65}
+  .rev-table,.proj-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:0.88rem}
+  .rev-table th,.rev-table td,.proj-table th,.proj-table td{padding:10px 12px;text-align:left;border-bottom:2px dashed rgba(179,136,255,0.35)}
+  .rev-table th,.proj-table th{color:var(--purple);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.06em}
+  .proj-table .yr-highlight td{color:var(--hot);font-weight:700}
+  blockquote{margin:20px 0;padding:18px 20px;border-left:5px solid var(--pink);border-radius:0 16px 16px 0;background:rgba(255,255,255,0.8);font-family:'Kalam',cursive;font-size:1.02rem;color:var(--ink)}
+  blockquote cite{display:block;margin-top:10px;font-family:'Fredoka',sans-serif;font-size:0.78rem;font-style:normal;color:rgba(61,32,102,0.5)}
+  .heart-section{margin-top:8px;padding:28px 18px;border-radius:22px;background:linear-gradient(135deg,rgba(255,182,255,0.45),rgba(168,237,234,0.4));border:3px solid #fff;box-shadow:0 0 0 2px var(--sun)}
+  .heart-label{display:inline-block;font-size:0.55rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--hot);margin-bottom:10px}
+  .cta-section{text-align:center;padding:48px 16px 56px}
+  .cta-heart{font-size:2rem;line-height:1;margin-bottom:8px}
+  footer{text-align:center;padding:24px;font-size:0.72rem;color:rgba(61,32,102,0.45)}
+  .proof-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+  .proof-item{background:rgba(255,255,255,0.88);border:3px solid #fff;border-radius:18px;padding:18px 16px;box-shadow:2px 4px 0 var(--shadow);transition:transform 0.2s,border-color 0.2s}
+  .proof-item:hover{transform:translateY(-2px);border-color:var(--mint)}
+  .proof-val{font-family:'Kalam',cursive;font-size:clamp(1.35rem,3.2vw,1.85rem);font-weight:700;color:var(--hot);line-height:1.1}
+  .proof-val.purple{color:var(--purple)}.proof-val.cyan{color:var(--cyan)}.proof-val.sun{color:#c9a227}
+  .proof-desc{font-size:0.86rem;color:rgba(61,32,102,0.78);margin-top:8px;line-height:1.55}
+  .deal-card{margin-top:18px;padding:20px 18px;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,0.92),rgba(224,195,252,0.35));border:3px solid var(--lav);box-shadow:0 0 0 2px var(--sun)}
+  .deal-card h3{margin-top:0;font-family:'Kalam',cursive}
+  .timeline{display:flex;flex-direction:column;gap:0;margin-top:20px;position:relative;max-width:40em;margin-left:auto;margin-right:auto;text-align:left}
+  .timeline::before{content:'';position:absolute;left:17px;top:6px;bottom:6px;width:3px;border-radius:2px;background:linear-gradient(180deg,var(--pink),var(--cyan),var(--sun))}
+  .timeline-item{display:flex;gap:14px;align-items:flex-start;padding:14px 0;position:relative}
+  .timeline-dot{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Kalam',cursive;font-weight:700;font-size:0.72rem;color:#fff;z-index:1;border:2px solid #fff;box-shadow:0 2px 0 var(--shadow)}
+  .timeline-body h3{margin:0 0 4px;font-size:1rem}
+  .timeline-body p{font-size:0.9rem;color:rgba(61,32,102,0.75);margin:0}
+  .footnote-box{margin-top:22px;padding:18px 16px;border-radius:18px;background:rgba(255,255,255,0.65);border:2px dashed var(--pink);font-size:0.92rem;color:rgba(61,32,102,0.82);line-height:1.65}
+  .footnote-box strong{color:var(--hot)}
+  .rev-table .total td{color:var(--hot);font-weight:800;border-top:3px dashed rgba(255,20,147,0.35)}
+  .proj-table .yr-total td{color:var(--purple);font-weight:800;font-size:0.92rem;border-top:3px dashed rgba(179,136,255,0.45)}
+  @media(max-width:768px){
+    .rev-table,.proj-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .rev-table th,.rev-table td,.proj-table th,.proj-table td{white-space:nowrap;font-size:0.78rem;padding:8px 10px}
+  }
+  @media(max-width:640px){.tier-pills{flex-direction:column;align-items:stretch}.tier-pill{min-width:unset}.patch-preview-grid{grid-template-columns:repeat(2,1fr)}.proof-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sparkle-field" aria-hidden="true"><span style="left:0%;animation-delay:0.0s;animation-duration:16s">✦</span><span style="left:53%;animation-delay:0.7s;animation-duration:18s">✧</span><span style="left:6%;animation-delay:1.4s;animation-duration:20s">★</span><span style="left:59%;animation-delay:2.1s;animation-duration:22s">☆</span><span style="left:12%;animation-delay:2.8s;animation-duration:24s">♡</span><span style="left:65%;animation-delay:3.5s;animation-duration:16s">◆</span><span style="left:18%;animation-delay:4.2s;animation-duration:18s">✿</span><span style="left:71%;animation-delay:4.9s;animation-duration:20s">❀</span><span style="left:24%;animation-delay:5.6s;animation-duration:22s">✦</span><span style="left:77%;animation-delay:6.3s;animation-duration:24s">✧</span><span style="left:30%;animation-delay:7.0s;animation-duration:16s">★</span><span style="left:83%;animation-delay:7.7s;animation-duration:18s">☆</span><span style="left:36%;animation-delay:8.4s;animation-duration:20s">♡</span><span style="left:89%;animation-delay:9.1s;animation-duration:22s">◆</span><span style="left:42%;animation-delay:9.8s;animation-duration:24s">✿</span><span style="left:95%;animation-delay:10.5s;animation-duration:16s">❀</span><span style="left:48%;animation-delay:11.2s;animation-duration:18s">✦</span><span style="left:1%;animation-delay:11.9s;animation-duration:20s">✧</span></div>
+<a href="https://wishbonesandteehees.com" class="sponsor-home-coin" id="sponsorCoin" target="_top" rel="noopener" aria-label="Wishbones home"><img src="https://static.wixstatic.com/media/0caac7_f8fbdf674c884f9a9c2032812325a53c~mv2.png" alt="" decoding="async"></a>
+<div class="corner-mascot corner-mascot--pending" id="cornerMascot" aria-hidden="true"><div class="corner-mascot__glow"></div><img class="corner-mascot__img" src="https://static.wixstatic.com/media/0caac7_3d0243730cb442df97fdc8287629108b~mv2.png" alt="" width="200" height="200" decoding="async"></div>
+<div class="page-timer" id="pageTimer">you've been here <span id="pageTimerVal">0:00</span> ✨</div>
+<div class="page-wrap"><div class="trapper"><div class="trapper-inner">
+<div class="hero-video-section"><div class="hero-embed-wrap">
+<iframe id="heroRadioEmbed" class="hero-myradio-iframe" title="Well Ain't That A Daisy — my radio" src="myradio.html" loading="lazy" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div><span class="hero-vid-label" id="heroVidLabel">my radio · my code</span></div>
+<section class="hero">
+<p class="hero-badge">lacey's memo · music year · 2026</p>
+<h1>hi family 💖<br>this ask is my <em>music year</em></h1>
+<p class="hero-sub">twelve months on camera: i learn <strong>three instruments</strong> for real (messy middle included), document the grind so you can actually see it, and ship <strong>five original songs</strong> where i'm playing the parts i earned — not fake studio magic. i'm asking <strong>everyone</strong> who wants in to pick a monthly number between <span class="hlg">$100 and $1,000</span> that fits your life. after month twelve, family sponsors get a <strong>fair pool</strong> of my <em>music-related</em> profit — proportional to what each person put in — with a lawyer so the math stays kind. <strong>that's the partnership:</strong> runway now, transparent upside later — pierce's company is his lane; this ask is only the music year.</p>
+<p class="aside-wbt">i also work on <span class="hl">wishbones &amp; tee-hees</span> with pierce — the big interactive world you've maybe heard about. it's not what you're funding here; it's just <strong>the other place my hands ship code &amp; design</strong> so you know the vibe i train in.</p>
+<div class="tier-pills">
+<div class="tier-pill"><div class="amt">$100</div><div class="lbl">/ month</div></div>
+<div class="tier-pill"><div class="amt">$250</div><div class="lbl">/ month</div></div>
+<div class="tier-pill"><div class="amt">$500</div><div class="lbl">/ month</div></div>
+<div class="tier-pill"><div class="amt">$750</div><div class="lbl">/ month</div></div>
+<div class="tier-pill"><div class="amt">$1,000</div><div class="lbl">/ month</div></div>
+</div>
+<p class="muted" style="margin-top:14px;font-size:0.88rem">these are sticker tiers for conversation — if your number lives between two stickers, we still call it love.</p>
+<div class="stat-row">
+<div class="stat-bubble"><b>12</b><span>months documented</span></div>
+<div class="stat-bubble"><b>3</b><span>instruments</span></div>
+<div class="stat-bubble"><b>5</b><span>songs i play on</span></div>
+<div class="stat-bubble"><b>52</b><span>weeks of receipts</span></div>
+</div>
+</section>
+<section><div class="container">
+<p class="section-badge">where i train · context only</p>
+<h2>wishbones &amp; tee-hees is the gym i lift in</h2>
+<div class="divider"></div>
+<p class="muted" style="text-align:center;max-width:38em;margin:0 auto 6px">you should know the <em>level</em> i train at. on <span class="hl">wishbones &amp; tee-hees</span> with pierce: one-of-a-kind interactive worlds, a built-in radio of originals, and sessions long enough that strangers actually stay. that's the craft bar next to me while i learn instruments — context, not a second pitch.</p>
+<div class="proof-grid">
+<div class="proof-item"><div class="proof-val">32+</div><div class="proof-desc">coded interactive experiences on the platform — tornado rooms, galaxy generators, pirate hunts, aquariums, and more.</div></div>
+<div class="proof-item"><div class="proof-val purple">140+</div><div class="proof-desc">original songs in the world pierce composed — the sonic bar i'm around every week.</div></div>
+<div class="proof-item"><div class="proof-val cyan">441+</div><div class="proof-desc">blog posts with custom video loops — a content engine, not a side blog.</div></div>
+<div class="proof-item"><div class="proof-val sun">15:30</div><div class="proof-desc">avg session length people choose to stay inside what we build (not a 52-second bounce).</div></div>
+<div class="proof-item"><div class="proof-val">4</div><div class="proof-desc">people total who've worked on WBTH — tiny crew, huge surface area. i'm one of them.</div></div>
+</div>
+</div></section>
+<section><div class="container">
+<p class="section-badge">the plan · spelled out</p>
+<h2>how i'm doing the music</h2>
+<div class="divider"></div>
+<p class="muted" style="text-align:center;max-width:36em;margin:0 auto 8px">below is what i'm committing to — same bones as the family pitch, just written out so nobody has to guess.</p>
+<ol class="music-plan-ol">
+<li><strong>month 1 — lock the stack:</strong> pick the three instruments with a teacher (not vibes — actual curriculum), rent or buy baseline gear, insurance if needed. you get a "day zero" clip: awkward tuning, slow scales, all of it.</li>
+<li><strong>months 1–8 — learn hard:</strong> weekly private lessons + daily practice blocks. i film <em>short weekly receipts</em> — technique, metronome honesty, tiny wins — so family can scroll the arc, not only the finale.</li>
+<li><strong>months 6–11 — write in parallel:</strong> songs draft while my hands are still catching up. rewrites count. goal: five originals that pass my own bar, each mapped to an instrument lane i'm actually building.</li>
+<li><strong>months 10–12 — record &amp; release:</strong> track, mix, and master all five. i play the parts i earned on each song (overdubs only where it serves the song — still my take, not ghosted).</li>
+<li><strong>month 13 onward — family pool:</strong> an agreed % of <em>music</em> net (streams, downloads, sync, merch tied to these releases) goes to a family bucket; each sponsor's slice = their dollars in ÷ everyone's dollars in. lawyer draws the line so feelings and spreadsheets don't fight.</li>
+</ol>
+<div class="deal-card">
+<h3>the partnership (plain english)</h3>
+<p style="font-size:0.92rem;color:rgba(61,32,102,0.85);margin:0 0 14px">you pick <strong>$100–$1,000 / month</strong> for <strong>12 months</strong> toward my music runway. that money buys lessons, gear, studio time, and the film so you can see the grind — <em>not</em> shares of wishbones (that's pierce's company lane). after year one, an agreed slice of <strong>my music-only</strong> net (streams, downloads, sync, merch tied to these five songs / this journey) goes into a <strong>family bucket</strong>. your share of that bucket tracks how much you put in vs everyone else — proportional, transparent, paperwork.</p>
+<table class="rev-table"><thead><tr><th>if you pick…</th><th>× 12 mo</th><th>notes</th></tr></thead><tbody>
+<tr><td><strong>$100/mo</strong></td><td>$1,200 / yr</td><td>many hands build the pool</td></tr>
+<tr><td><strong>$500/mo</strong></td><td>$6,000 / yr</td><td>serious runway for teachers + studio</td></tr>
+<tr><td><strong>$1,000/mo</strong></td><td>$12,000 / yr</td><td>max sticker — still proportional, not a takeover</td></tr>
+<tr class="total"><td colspan="2"><strong>everyone's totals stack into one pool math</strong></td><td>lawyer + spreadsheet, not vibes</td></tr>
+</tbody></table>
+<p class="muted" style="margin-top:12px;font-size:0.85rem">later upside (courses, more merch, live stuff) rides the same <em>music brand</em> lane we document — lawyered so it stays clearly my music lane.</p>
+</div>
+</div></section>
+<section class="striped"><div class="container">
+<p class="section-badge">my code, my colors</p>
+<h2>this page is mine — not a template i stole</h2>
+<div class="divider"></div>
+<p>i wrote this html/css/js bundle for myself: lisa frank energy, trapper-keeper borders, sparkles i coded, and copy in my voice. up top i'm literally embedding <strong>myradio.html</strong> — same file i ship for the station — so you can hit play while you read. <em>the promise is still the music plan above.</em></p>
+<h3>hover clips (color + motion)</h3>
+<div class="patch-preview-grid" id="patchPreviewGrid">
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_9c4375ae56134ebaa7e0d2c8fb8878f7~mv2.png"><source src="https://video.wixstatic.com/video/6c593b_f25efe43d2e04b478efa6259e8aae6cd/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">Yaaargh</span></div>
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_f40bda589b9846708050c0e58ec28831~mv2.png"><source src="https://video.wixstatic.com/video/0caac7_0221710d909a43da8d1dacd57f13e53f/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">Tornado</span></div>
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_6d0efe3ade9b438592ed5c6b99c822d1~mv2.png"><source src="https://video.wixstatic.com/video/6c593b_cd74ee4e552d478695cea1f4bfe8f1d6/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">Aquafeels</span></div>
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_44ccf3e26ee74ef1a64df78c92a25740~mv2.png"><source src="https://video.wixstatic.com/video/0caac7_9af1a1b9b265484d86f7ce6e74e45d50/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">Radio</span></div>
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_b97d092e61794d7a965bc3cabfad5404~mv2.png"><source src="https://video.wixstatic.com/video/6c593b_ffe9648ba03f42a2b1e8a15d405b19a7/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">Horsing Around</span></div>
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_7d8789805fc642a6b6e384017211985f~mv2.png"><source src="https://video.wixstatic.com/video/6c593b_f897b800af79491196b66709cf97cc32/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">Firestarters</span></div>
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_b8419dfb6dea469fa23592965ae3d44a~mv2.png"><source src="https://video.wixstatic.com/video/6c593b_084e7a7ab8e94460a89a3b9320ce0e8a/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">Asteroid Show</span></div>
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_5a4b3eb613544edbb64106e95264f7a6~mv2.png"><source src="https://video.wixstatic.com/video/6c593b_bd4d95b3a7434e06b71562685458fcdc/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">Blue Pill</span></div>
+<div class="patch-preview"><video muted playsinline loop preload="metadata" poster="https://static.wixstatic.com/media/6c593b_77f788d3a8c1415db5498b3508d36106~mv2.png"><source src="https://video.wixstatic.com/video/6c593b_00efd8d291ff4fec96e46119a21ae9aa/1080p/mp4/file.mp4" type="video/mp4"></video><span class="patch-preview-label">TFRTA</span></div>
+</div>
+</div></section>
+<section><div class="container">
+<p class="section-badge">where dollars land</p>
+<h2>year-one buckets</h2>
+<div class="divider"></div>
+<table class="rev-table"><thead><tr><th>bucket</th><th>what it buys</th></tr></thead><tbody>
+<tr><td><strong>lessons</strong></td><td>teachers + rooms for three instruments</td></tr>
+<tr><td><strong>gear</strong></td><td>rent/buy, strings, cables, insurance</td></tr>
+<tr><td><strong>studio</strong></td><td>record, mix, master five songs</td></tr>
+<tr><td><strong>film</strong></td><td>so the gc actually sees the grind</td></tr>
+<tr><td><strong>launch</strong></td><td>first merch + course shell for year two</td></tr>
+</tbody></table>
+</div></section>
+<section class="striped"><div class="container">
+<p class="section-badge">timeline</p>
+<h2>twelve months, out loud</h2>
+<div class="divider"></div>
+<table class="proj-table"><thead><tr><th>phase</th><th>months</th><th>deliverable</th></tr></thead><tbody>
+<tr><td><strong>learn</strong></td><td>1 – 8</td><td>three instruments, weekly receipts</td></tr>
+<tr><td><strong>write</strong></td><td>6 – 11</td><td>songs while hands are still learning</td></tr>
+<tr class="yr-highlight"><td><strong>release</strong></td><td>10 – 12</td><td>five tracks, me on the parts i earned</td></tr>
+<tr><td><strong>pool</strong></td><td>13+</td><td>music profit share — proportional, lawyered</td></tr>
+</tbody></table>
+<div class="timeline">
+<div class="timeline-item"><div class="timeline-dot">Q1</div><div class="timeline-body"><h3>months 1–3 · instrument one</h3><p>lock curriculum, post awkward receipts, prove the weekly rhythm.</p></div></div>
+<div class="timeline-item"><div class="timeline-dot">Q2</div><div class="timeline-body"><h3>months 4–6 · instrument two</h3><p>layer the second lane; content stack doubles; family sees two arcs at once.</p></div></div>
+<div class="timeline-item"><div class="timeline-dot">Q3</div><div class="timeline-body"><h3>months 7–9 · instrument three</h3><p>third stack + early merch / course sketches if the film is hitting.</p></div></div>
+<div class="timeline-item"><div class="timeline-dot">Q4</div><div class="timeline-body"><h3>months 10–12 · ship the five</h3><p>record/mix/master for real; launch window; pool paperwork starts for year-two revenue.</p></div></div>
+</div>
+</div></section>
+<section><div class="container">
+<p class="section-badge">illustrative upside · not a promise</p>
+<h2>where a documented music year <em>can</em> go</h2>
+<div class="divider"></div>
+<p class="muted" style="text-align:center;max-width:36em;margin:0 auto 10px">music education is a giant industry; creators turn learning arcs into courses and merch every day. i'm <strong>not</strong> guaranteeing these numbers — just showing why the partnership isn't "random guitar lessons." the work ethic and distribution story come from the world above.</p>
+<table class="proj-table"><thead><tr><th>stream</th><th>conservative (yr 2)</th><th>moderate (yr 3)</th><th>upside (yr 5)</th></tr></thead><tbody>
+<tr><td><strong>courses</strong></td><td>$50k</td><td>$200k</td><td>$500k+</td></tr>
+<tr><td><strong>merch</strong></td><td>$15k</td><td>$60k</td><td>$150k+</td></tr>
+<tr><td><strong>streaming + sync</strong></td><td>$5k</td><td>$25k</td><td>$80k+</td></tr>
+<tr><td><strong>live + brand</strong></td><td>$10k</td><td>$50k</td><td>$200k+</td></tr>
+<tr class="yr-highlight"><td><strong>total music revenue (illustrative)</strong></td><td><strong>$80k</strong></td><td><strong>$335k</strong></td><td><strong>$930k+</strong></td></tr>
+<tr class="yr-total"><td><strong>family bucket slice (after agreed %)</strong></td><td colspan="3">split <em>proportionally</em> by what each person contributed — not a fixed "25% each" unless we all sign that.</td></tr>
+</tbody></table>
+<div class="footnote-box">
+<strong>wishbones as tailwind (optional, not pool math):</strong> when the platform gets louder, my music stuff can ride real attention too — still one human, still only this partnership page for the ask.
+</div>
+</div></section>
+<section><div class="container">
+<p class="section-badge">other work</p>
+<h2>wishbones &amp; tee-hees — stuff i help ship</h2>
+<div class="divider"></div>
+<p class="muted">tiny tiles, huge hours — thumbnails from <span class="hl">wishbones &amp; tee-hees</span> so you see the kind of builder i am. <em>only</em> the music-year partnership above is what i'm asking family to fund.</p>
+<div id="patchSection"><div class="all-patches"><div class="p-thumb" data-c="70,130,90"><img src="https://static.wixstatic.com/media/6c593b_0bbdb26158c546c8ae97868857e82395~mv2.png" alt="Five Sisters" loading="lazy"><span class="p-label">Five Sisters</span></div><div class="p-thumb" data-c="180,140,60"><img src="https://static.wixstatic.com/media/6c593b_044f544458bb4ae6971be63a82792037~mv2.png" alt="peemail" loading="lazy"><span class="p-label">peemail</span></div><div class="p-thumb" data-c="30,30,80"><img src="https://static.wixstatic.com/media/0caac7_220e8e6ef69745d8819efa7e2a6afeff~mv2.png" alt="Asteroid" loading="lazy"><span class="p-label">Asteroid</span></div><div class="p-thumb" data-c="60,20,100"><img src="https://static.wixstatic.com/media/0caac7_4533b120f366491e802c1bf90751325e~mv2.png" alt="Galax" loading="lazy"><span class="p-label">Galax</span></div><div class="p-thumb" data-c="140,100,40"><img src="https://static.wixstatic.com/media/0caac7_aacd32d3331c4443a28b72ea30ec2fe3~mv2.png" alt="Yaaargh" loading="lazy"><span class="p-label">Yaaargh</span></div><div class="p-thumb" data-c="80,50,30"><img src="https://static.wixstatic.com/media/0caac7_6194f562676b44c98714c71de9c29050~mv2.png" alt="Tornado" loading="lazy"><span class="p-label">Tornado</span></div><div class="p-thumb" data-c="20,80,120"><img src="https://static.wixstatic.com/media/6c593b_6d0efe3ade9b438592ed5c6b99c822d1~mv2.png" alt="Aqua" loading="lazy"><span class="p-label">Aqua</span></div><div class="p-thumb" data-c="100,60,90"><img src="https://static.wixstatic.com/media/6c593b_f76e1313167d468590726aa11c829f77~mv2.png" alt="IDCILI" loading="lazy"><span class="p-label">IDCILI</span></div><div class="p-thumb" data-c="150,50,50"><img src="https://static.wixstatic.com/media/6c593b_4e6aa8969db749509dd5ffd0793a6525~mv2.png" alt="TFRTA" loading="lazy"><span class="p-label">TFRTA</span></div><div class="p-thumb" data-c="120,40,140"><img src="https://static.wixstatic.com/media/0caac7_e1405120a7b341e3aa38541ecd3d619a~mv2.png" alt="Psychedelic" loading="lazy"><span class="p-label">Psychedelic</span></div><div class="p-thumb" data-c="180,80,140"><img src="https://static.wixstatic.com/media/0caac7_825d380d1def46bd80ae4fec13d6442f~mv2.png" alt="Candy" loading="lazy"><span class="p-label">Candy</span></div><div class="p-thumb" data-c="140,100,50"><img src="https://static.wixstatic.com/media/0caac7_ed6754dcc495423989773527d80b802a~mv2.png" alt="Cuckoo" loading="lazy"><span class="p-label">Cuckoo</span></div><div class="p-thumb" data-c="60,140,120"><img src="https://static.wixstatic.com/media/6c593b_47f7a215ad164eaaa5f091054c7555d0~mv2.png" alt="Birdcalls" loading="lazy"><span class="p-label">Birdcalls</span></div><div class="p-thumb" data-c="40,100,160"><img src="https://static.wixstatic.com/media/6c593b_ea0b0e2ba1f0434aa18119729085250b~mv2.png" alt="Fishing" loading="lazy"><span class="p-label">Fishing</span></div><div class="p-thumb" data-c="180,80,40"><img src="https://static.wixstatic.com/media/6c593b_95e9cba19a494a34abe1815f70afa13b~mv2.png" alt="Eat" loading="lazy"><span class="p-label">Eat</span></div><div class="p-thumb" data-c="30,80,40"><img src="https://static.wixstatic.com/media/0caac7_d48a0c233b554a22af7a07eda0ba6707~mv2.png" alt="Bogswamp" loading="lazy"><span class="p-label">Bogswamp</span></div><div class="p-thumb" data-c="50,120,70"><img src="https://static.wixstatic.com/media/6c593b_357f315c7b9b4b0ca9ae42cf692cd4cc~mv2.png" alt="You Can't Type" loading="lazy"><span class="p-label">Can't Type</span></div><div class="p-thumb" data-c="180,60,20"><img src="https://static.wixstatic.com/media/0caac7_d3d8b483d9b346ef99fc1e5adb594324~mv2.png" alt="Fire Starter" loading="lazy"><span class="p-label">Fire Starter</span></div><div class="p-thumb" data-c="40,80,140"><img src="https://static.wixstatic.com/media/0caac7_2c93995455114977a4a7c197b3ed1c8a~mv2.png" alt="Narwhal" loading="lazy"><span class="p-label">Narwhal</span></div><div class="p-thumb" data-c="120,20,20"><img src="https://static.wixstatic.com/media/0caac7_916fdc0b69ce4992b42503169dbc8db7~mv2.png" alt="Horror" loading="lazy"><span class="p-label">Horror</span></div></div></div>
+</div></section>
+<section><div class="container">
+<p class="section-badge">faq</p>
+<h2>before you say yes</h2>
+<div class="divider"></div>
+<div class="faq-list" id="faqList">
+<div class="faq-item"><div class="faq-q"><span class="faq-num">1</span><span class="faq-title">what if i can only swing $100?</span><span class="faq-toggle">+</span></div><div class="faq-ans"><div class="faq-ans-inner">perfect. many hands. the split math uses total dollars you contributed across the year — no side-eye for small stickers.</div></div></div>
+<div class="faq-item"><div class="faq-q"><span class="faq-num">2</span><span class="faq-title">how does proportional work with lots of cousins?</span><span class="faq-toggle">+</span></div><div class="faq-ans"><div class="faq-ans-inner">we set aside an agreed % of music net into a family bucket. each household's slice equals their sponsorship total divided by everyone's sponsorship total. spreadsheet energy, not drama energy.</div></div></div>
+<div class="faq-item"><div class="faq-q"><span class="faq-num">3</span><span class="faq-title">what counts as "music profit" for the pool?</span><span class="faq-toggle">+</span></div><div class="faq-ans"><div class="faq-ans-inner">money tied to these five releases and their direct rollouts — streaming, paid downloads, sync licenses, and merch that names this music year. pierce's company work lives in its own lane and isn't mixed into this pool unless we later put something in writing on purpose.</div></div></div>
+<div class="faq-item"><div class="faq-q"><span class="faq-num">4</span><span class="faq-title">life happens mid-year</span><span class="faq-toggle">+</span></div><div class="faq-ans"><div class="faq-ans-inner">we pause, talk, restart. family first, paperwork second.</div></div></div>
+<div class="faq-item"><div class="faq-q"><span class="faq-num">5</span><span class="faq-title">what does monthly actually buy?</span><span class="faq-toggle">+</span></div><div class="faq-ans"><div class="faq-ans-inner">the buckets on this page: instruments + maintenance, teachers + rooms, studio days for the five songs, and film so you can see the grind. if a month is lighter, it rolls forward — we're not buying handbags with sponsor money.</div></div></div>
+<div class="faq-item"><div class="faq-q"><span class="faq-num">6</span><span class="faq-title">why three instruments instead of one?</span><span class="faq-toggle">+</span></div><div class="faq-ans"><div class="faq-ans-inner">one lane is a video. three in a year is a <em>story</em> people follow — overlapping practice, honest frustration, and a finale where all three show up on the recordings. the ambition is part of the content.</div></div></div>
+<div class="faq-item"><div class="faq-q"><span class="faq-num">7</span><span class="faq-title">why family / not a bank?</span><span class="faq-toggle">+</span></div><div class="faq-ans"><div class="faq-ans-inner">because i want upside to land with people i love. a bank wants interest and a stranger wants control. family gets a deal tied to <em>my</em> music brand with transparent pool math — still lawyered, still real.</div></div></div>
+</div>
+</div></section>
+<section class="striped"><div class="container heart-section">
+<span class="heart-label">from me</span>
+<h2>i need one lane to go feral on craft</h2>
+<p>when you can make everything, you need a bounded game. music is mine. if you want upside with me, pick a tier and text me your start month. i'll send a one-pager before lawyers.</p>
+<blockquote style="margin-top:18px">pierce showed me what's possible when you go all-in on a creative vision. working on wishbones lit something in me i didn't know was there — now i want to aim that same energy at <em>my</em> music lane, with family in the upside.<cite>— lacey</cite></blockquote>
+<blockquote>thank you for reading my rainbow code.<cite>— lacey</cite></blockquote>
+</div></section>
+<section class="cta-section"><div class="cta-heart">💖🎸✨</div><p class="section-badge">next</p><h2>text me your number + start month</h2><p class="muted" style="max-width:34em;margin:0 auto">want to see the world i work in? <a href="https://wishbonesandteehees.com" target="_top" rel="noopener" style="color:var(--hot);font-weight:700">wishbonesandteehees.com</a> — just browsing, not part of this ask.</p></section>
+<footer><p>made with my keyboard · 2026</p></footer>
+</div></div></div>
+<script>
+(function(){
+  function vibrant(r,g,b,boost){
+    var mx = Math.max(r,g,b,1), s = (255*boost)/mx;
+    return [Math.min(255,Math.round(r*s)),Math.min(255,Math.round(g*s)),Math.min(255,Math.round(b*s))];
+  }
+  var section = document.getElementById('patchSection');
+  if(section){
+    var thumbs = section.querySelectorAll('.p-thumb');
+    var colorOverlay = document.createElement('div');
+    colorOverlay.style.cssText = 'position:absolute;inset:0;opacity:0;transition:opacity 0.55s ease;pointer-events:none;z-index:0;border-radius:18px';
+    section.style.position = 'relative';
+    section.insertBefore(colorOverlay, section.firstChild);
+    var fadeTimer = null;
+    thumbs.forEach(function(thumb){
+      var c = thumb.getAttribute('data-c');
+      thumb.addEventListener('mouseenter', function(){
+        if(!c) return;
+        clearTimeout(fadeTimer);
+        var p = c.split(','), r=parseInt(p[0],10), g=parseInt(p[1],10), b=parseInt(p[2],10);
+        var v = vibrant(r,g,b,1);
+        var hot = 'rgb('+Math.round(v[0]*0.55)+','+Math.round(v[1]*0.55)+','+Math.round(v[2]*0.55)+')';
+        var glow = 'rgb('+Math.round(v[0]*0.3)+','+Math.round(v[1]*0.3)+','+Math.round(v[2]*0.3)+')';
+        var mid = 'rgba('+v[0]+','+v[1]+','+v[2]+',0.15)';
+        colorOverlay.style.opacity = '0';
+        setTimeout(function(){
+          colorOverlay.style.background = 'radial-gradient(ellipse 100% 70% at 50% 40%,'+hot+','+glow+' 38%,'+mid+' 70%,transparent)';
+          colorOverlay.style.opacity = '1';
+        }, 120);
+      });
+      thumb.addEventListener('mouseleave', function(){
+        fadeTimer = setTimeout(function(){ colorOverlay.style.opacity = '0'; }, 80);
+      });
+    });
+  }
+  document.querySelectorAll('.faq-q').forEach(function(q){
+    q.addEventListener('click', function(){
+      var item = q.parentElement, was = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function(i){ i.classList.remove('open'); });
+      if(!was) item.classList.add('open');
+    });
+  });
+  var frame = document.getElementById('heroRadioEmbed');
+  var label = document.getElementById('heroVidLabel');
+  if (frame && label) {
+    var dm = document.body.getAttribute('data-myradio-src');
+    if (dm) frame.setAttribute('src', dm);
+    var names = ['my radio · my code',"well ain't that a daisy",'play while you read','scroll for the family pitch'], cur = 0;
+    setInterval(function(){
+      cur = (cur + 1) % names.length;
+      label.style.opacity = '0';
+      setTimeout(function(){ label.textContent = names[cur]; label.style.opacity = '0.85'; }, 420);
+    }, 6000);
+  }
+  document.querySelectorAll('.patch-preview').forEach(function(p){
+    var vid = p.querySelector('video'); if(!vid) return;
+    p.addEventListener('mouseenter', function(){ vid.currentTime=0; vid.play().catch(function(){}); });
+    p.addEventListener('mouseleave', function(){ vid.pause(); vid.currentTime=0; });
+  });
+  var pageStart = Date.now(), timerEl = document.getElementById('pageTimerVal');
+  setInterval(function(){
+    var elapsed = Math.floor((Date.now()-pageStart)/1000), m = Math.floor(elapsed/60), s = elapsed%60;
+    if(timerEl) timerEl.textContent = m + ':' + (s<10?'0':'') + s;
+    try{ localStorage.setItem('wbt-time-lacey-family', String(elapsed)); }catch(e){}
+  }, 1000);
+  var coinImg = document.querySelector('.sponsor-home-coin img'), accDeg = 0;
+  if(coinImg) document.addEventListener('pointerdown', function(e){
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    accDeg += 720; coinImg.style.transform = 'rotate('+accDeg+'deg)';
+  }, {capture:true});
+  var coinLink = document.getElementById('sponsorCoin');
+  if(coinLink) coinLink.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    try{ window.location.href = 'https://wishbonesandteehees.com'; }catch(_){}
+  });
+  var mascotEl = document.getElementById('cornerMascot');
+  var audioCtx = null;
+  var chimePlayed = false;
+  function playRevealChime(){
+    if(chimePlayed) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var ctx = audioCtx;
+      var start = function(){
+        if(chimePlayed) return;
+        chimePlayed = true;
+        var t0 = ctx.currentTime;
+        var master = ctx.createGain();
+        master.gain.setValueAtTime(0, t0);
+        master.gain.linearRampToValueAtTime(0.11, t0 + 0.028);
+        master.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.92);
+        master.connect(ctx.destination);
+        var freqs = [392, 523.25, 659.25];
+        freqs.forEach(function(freq, i){
+          var osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0 + i * 0.055);
+          var g = ctx.createGain();
+          var t = t0 + i * 0.055;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.22 - i * 0.045, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0006, t + 0.62 + i * 0.04);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(t);
+          osc.stop(t + 0.85);
+        });
+      };
+      if(ctx.state === 'suspended') ctx.resume().then(start).catch(function(){ chimePlayed = false; });
+      else start();
+    }catch(_){ chimePlayed = false; }
+  }
+  function tryChimeOnce(){
+    if(chimePlayed) return;
+    playRevealChime();
+  }
+  if(mascotEl){
+    var reduceMotion = false;
+    try{ reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
+    requestAnimationFrame(function(){
+      mascotEl.classList.remove('corner-mascot--pending');
+      mascotEl.classList.add('corner-mascot--in');
+      setTimeout(function(){ mascotEl.classList.add('corner-mascot--settle'); }, reduceMotion ? 0 : 1180);
+      if(!reduceMotion) setTimeout(tryChimeOnce, 380);
+    });
+    if(!reduceMotion){
+      var unlockChime = function(){
+        if(chimePlayed) return;
+        tryChimeOnce();
+        document.removeEventListener('pointerdown', unlockChime);
+        document.removeEventListener('keydown', unlockChime);
+      };
+      document.addEventListener('pointerdown', unlockChime, { once: true, passive: true });
+      document.addEventListener('keydown', unlockChime, { once: true });
+    }
+  }
+})();
+</script>
+</body>
+</html>

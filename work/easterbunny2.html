@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Easter Bunny Experience</title>
+    <style>
+        :root {
+            --bunny-pink: #ffcce7;
+            --grass-green: #90ee90;
+            --sky-blue: #a2d2ff;
+            --easter-purple: #ceb1ff;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, var(--sky-blue) 0%, #fff 100%);
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            overflow-x: hidden;
+        }
+
+        header { text-align: center; padding: 20px; color: #5d5d5d; z-index: 10; }
+        h1 { font-size: 2.5rem; text-shadow: 2px 2px #fff; margin-bottom: 10px; }
+
+        .nav-buttons { margin-bottom: 20px; }
+        button {
+            padding: 12px 24px; font-size: 1.1rem; cursor: pointer; border: none;
+            border-radius: 25px; margin: 5px; transition: transform 0.2s, background 0.2s;
+            background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button:hover { transform: scale(1.05); background: var(--bunny-pink); }
+        .active-btn { background: var(--easter-purple) !important; color: white; font-weight: bold; }
+
+        #content-area {
+            width: 90%; max-width: 900px; background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex; justify-content: center; align-items: center;
+            flex-direction: column; margin-bottom: 40px; min-height: 500px;
+            position: relative; overflow: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- EXPERIENCE 2: EGG HUNT --- */
+        #game-container {
+            position: relative; width: 100%; height: 500px;
+            background: url('https://images.unsplash.com/photo-1522441815192-d9f04eb0615c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80');
+            background-size: cover; background-position: bottom;
+            border-radius: 15px; overflow: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="18" r="8" fill="white" stroke="pink" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="white" stroke="pink" stroke-width="1"/><circle cx="16" cy="7" r="4" fill="white" stroke="pink" stroke-width="1"/><circle cx="22" cy="10" r="4" fill="white" stroke="pink" stroke-width="1"/></svg>') 16 16, auto;
+        }
+        
+        .score-board {
+            position: absolute; top: 15px; left: 15px;
+            background: rgba(255,255,255,0.9); padding: 8px 20px;
+            border-radius: 30px; font-weight: bold; font-size: 1.4rem;
+            color: #ff69b4; border: 3px solid var(--bunny-pink); z-index: 10;
+        }
+
+        .basket-choice-container {
+            display: flex; gap: 20px; margin-top: 20px;
+        }
+
+        .basket-option {
+            background: white; border-radius: 15px; padding: 10px; cursor: pointer;
+            transition: transform 0.2s, border 0.2s; border: 4px solid transparent;
+        }
+        .basket-option:hover { transform: scale(1.1); border-color: var(--bunny-pink); }
+        .basket-option img { width: 100px; height: 90px; object-fit: contain; }
+
+        /* --- EXPERIENCE 3: CHICKADEE PLAY --- */
+        #chickadee-container { 
+            position: relative; width: 100%; height: 500px; 
+            border-radius: 15px; overflow: hidden; background: #000; 
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="%23FF69B4" stroke-width="2"/><line x1="16" y1="0" x2="16" y2="32" stroke="%23FF69B4" stroke-width="1"/><line x1="0" y1="16" x2="32" y2="16" stroke="%23FF69B4" stroke-width="1"/><circle cx="16" cy="16" r="2" fill="%23FF69B4"/></svg>') 16 16, crosshair;
+        }
+        #chickadee-canvas { position: absolute; top: 0; left: 0; z-index: 2; }
+        #chickadee-video-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+
+        .game-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); display: flex;
+            justify-content: center; align-items: center;
+            color: white; flex-direction: column; text-align: center; z-index: 20;
+            padding: 20px;
+        }
+        
+        video { width: 100%; display: block; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🐰 Easter Bunny World 🥚</h1>
+        <div class="nav-buttons">
+            <button id="btnVideo" class="active-btn">Bunny Song</button>
+            <button id="btnGame">Easter Egg Hunt</button>
+            <button id="btnChickadee">Chickadee Play</button>
+        </div>
+    </header>
+
+    <main id="content-area">
+        <!-- 1. Video Experience -->
+        <div id="secVideo" style="width:100%;">
+            <video id="mainVideo" controls>
+                <source src="https://video.wixstatic.com/video/0caac7_78a3a24c83c54266bf7480fe3514d426/720p/mp4/file.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <!-- 2. Egg Hunt Game -->
+        <div id="secGame" class="hidden" style="width: 100%;">
+            <div id="game-container">
+                <div class="score-board">Score: <span id="gameScore">0</span> / 100</div>
+                <canvas id="gameCanvas"></canvas>
+                
+                <!-- NEW: Basket Selection Screen -->
+                <div id="basketSelectOverlay" class="game-overlay">
+                    <h2>Pick Your Basket!</h2>
+                    <div class="basket-choice-container">
+                        <div class="basket-option" onclick="setBasket(0)">
+                            <img src="https://static.wixstatic.com/media/0caac7_c3e1dd81ee604f5d84aff3cae77d789b~mv2.png" alt="Basket 1">
+                        </div>
+                        <div class="basket-option" onclick="setBasket(1)">
+                            <img src="https://static.wixstatic.com/media/0caac7_f1eae3f224dc4020a95d2bc22a1aa19e~mv2.png" alt="Basket 2">
+                        </div>
+                        <div class="basket-option" onclick="setBasket(2)">
+                            <img src="https://static.wixstatic.com/media/0caac7_ce0496ea876b4ba5bcee9a7811e6b0b6~mv2.png" alt="Basket 3">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Win Overlay -->
+                <div id="gameWinOverlay" class="game-overlay hidden">
+                    <h2 style="color: #ffeb3b;">YOU WON 100 POINTS! 🥚✨</h2>
+                    <div style="width: 80%; max-width: 450px; margin: 10px 0;">
+                        <video id="rewardVideo" playsinline>
+                            <source src="" type="video/mp4">
+                        </video>
+                    </div>
+                    <button onclick="showBasketSelect()">Play Again</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Chickadee Play -->
+        <div id="secChickadee" class="hidden" style="width: 100%;">
+            <div id="chickadee-container">
+                <video id="chickadee-video-bg" loop muted playsinline>
+                    <source src="https://video.wixstatic.com/video/0caac7_3edea248bc8f4c96acbfe5f848797d53/720p/mp4/file.mp4" type="video/mp4">
+                </video>
+                <canvas id="chickadee-canvas"></canvas>
+                <audio id="chickadee-music">
+                    <source src="https://static.wixstatic.com/mp3/0caac7_fcd685bf7f414e9a9e8bfc4cb3082aff.mp3" type="audio/mpeg">
+                </audio>
+                <div id="chickadeeOverlay" class="game-overlay">
+                    <h2>Chickadee Play</h2>
+                    <p>Pop the cosmic eggs with your slingshot!</p>
+                    <button onclick="startChickadee()">Launch Show</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- ASSETS ---
+        const eggUrls = [
+            'https://static.wixstatic.com/media/0caac7_c05f1082f6a94f618fa2156149ed0c04~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_82deece07b504cbd971102849128ae10~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_b3fa30167b88442787777b56029a669a~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_dedc7148c9f34036af8bc9ba55f66c83~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_2caa401ab8bb491783f40b76a15bd7ef~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_8e3678be31a7496392c1548ddd78c8f2~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_b08d1011dbcb4b94b69e16edbe13acf5~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_3f0a7c42607e43d2ab55a67c0e54aad8~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_dd68cab60b30442ebe3b44424b0ac86d~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_308db7554f5b479886e91cbd12804cd0~mv2.png'
+        ];
+        const eggImages = eggUrls.map(url => { const i = new Image(); i.src = url; return i; });
+        const bunnyImg = new Image(); bunnyImg.src = 'https://static.wixstatic.com/media/0caac7_3a5c65b016084c0aa6930d7ca5eda614~mv2.png';
+        const chickImg = new Image(); chickImg.src = 'https://static.wixstatic.com/media/0caac7_25ac6f4af195418b876e959f0d817b78~mv2.png';
+        
+        const basketUrls = [
+            'https://static.wixstatic.com/media/0caac7_c3e1dd81ee604f5d84aff3cae77d789b~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_f1eae3f224dc4020a95d2bc22a1aa19e~mv2.png',
+            'https://static.wixstatic.com/media/0caac7_ce0496ea876b4ba5bcee9a7811e6b0b6~mv2.png'
+        ];
+        const basketImages = basketUrls.map(url => { const i = new Image(); i.src = url; return i; });
+        
+        const rewardVids = [
+            'https://video.wixstatic.com/video/0caac7_88e4cf9a77ba448985526c9f98e15510/720p/mp4/file.mp4',
+            'https://video.wixstatic.com/video/0caac7_8e2b1710ce304937b29272fafb29017a/720p/mp4/file.mp4',
+            'https://video.wixstatic.com/video/0caac7_b60aa6777951489ea0cb8b220807a90b/720p/mp4/file.mp4'
+        ];
+
+        // --- SOUNDS ---
+        const sndCrack = new Audio('https://assets.mixkit.co/active_storage/sfx/2043/2043-preview.mp3');
+        const sndChirp = new Audio('https://assets.mixkit.co/active_storage/sfx/1944/1944-preview.mp3');
+        const sndBoing = new Audio('https://assets.mixkit.co/active_storage/sfx/1344/1344-preview.mp3');
+
+        // --- NAVIGATION ---
+        function resetUI() {
+            document.querySelectorAll('main > div').forEach(d => d.classList.add('hidden'));
+            document.querySelectorAll('.nav-buttons button').forEach(b => b.classList.remove('active-btn'));
+            document.getElementById('mainVideo').pause();
+            stopGame(); stopChickadee();
+        }
+
+        document.getElementById('btnVideo').onclick = () => { resetUI(); document.getElementById('secVideo').classList.remove('hidden'); document.getElementById('btnVideo').classList.add('active-btn'); };
+        document.getElementById('btnGame').onclick = () => { resetUI(); document.getElementById('secGame').classList.remove('hidden'); document.getElementById('btnGame').classList.add('active-btn'); initGameCanvas(); showBasketSelect(); };
+        document.getElementById('btnChickadee').onclick = () => { resetUI(); document.getElementById('secChickadee').classList.remove('hidden'); document.getElementById('btnChickadee').classList.add('active-btn'); initChickadeeCanvas(); };
+
+        // --- GAME 1: EGG HUNT ---
+        const gCanvas = document.getElementById('gameCanvas');
+        const gCtx = gCanvas.getContext('2d');
+        let gActive = false, gScore = 0, gItems = [], gAnim;
+        let selectedBasketImg = basketImages[0];
+        const basket = { x: 0, y: 380, w: 140, h: 120, catchAnim: 0 };
+
+        function initGameCanvas() { gCanvas.width = gCanvas.parentElement.clientWidth; gCanvas.height = 500; }
+        
+        function showBasketSelect() {
+            gActive = false;
+            document.getElementById('basketSelectOverlay').classList.remove('hidden');
+            document.getElementById('gameWinOverlay').classList.add('hidden');
+        }
+
+        function setBasket(index) {
+            selectedBasketImg = basketImages[index];
+            document.getElementById('basketSelectOverlay').classList.add('hidden');
+            startGame();
+        }
+
+        function startGame() {
+            gActive = true; gScore = 0; gItems = [];
+            document.getElementById('gameScore').innerText = 0;
+            gameLoop();
+        }
+
+        function stopGame() { gActive = false; cancelAnimationFrame(gAnim); }
+
+        function gameLoop() {
+            if(!gActive) return;
+            gCtx.clearRect(0,0,gCanvas.width, gCanvas.height);
+            
+            let bW = basket.w + (basket.catchAnim * 25);
+            let bH = basket.h - (basket.catchAnim * 20);
+            gCtx.drawImage(selectedBasketImg, basket.x - (bW-basket.w)/2, basket.y + (basket.h-bH), bW, bH);
+            basket.catchAnim *= 0.85;
+
+            // Spawn Logic
+            if(Math.random() < 0.018) {
+                let rand = Math.random();
+                let item;
+                if(rand < 0.70) { 
+                    item = { type: 'egg', x: Math.random()*(gCanvas.width-50), y:-60, s:3+Math.random()*2, img: eggImages[Math.floor(Math.random()*10)], pts: 1, w: 45, h: 55 };
+                } else if (rand < 0.90) { 
+                    item = { type: 'chick', x: Math.random()*(gCanvas.width-90), y:-100, s:4+Math.random()*2, img: chickImg, pts: 5, w: 90, h: 90 };
+                } else { 
+                    item = { type: 'bunny', x: Math.random()*(gCanvas.width-130), y:-160, s:5.5+Math.random()*2, img: bunnyImg, pts: 10, w: 130, h: 150 };
+                }
+                gItems.push(item);
+            }
+            
+            gItems.forEach((e, i) => {
+                e.y += e.s;
+                gCtx.drawImage(e.img, e.x, e.y, e.w, e.h);
+                
+                // Collision
+                if(e.y + e.h*0.8 > basket.y && e.x + e.w*0.8 > basket.x && e.x + e.w*0.2 < basket.x + basket.w && e.y < basket.y + 40) {
+                    gItems.splice(i,1); 
+                    gScore += e.pts; 
+                    basket.catchAnim = 1.2;
+                    document.getElementById('gameScore').innerText = gScore;
+
+                    if(e.type === 'egg') { sndCrack.currentTime = 0; sndCrack.play(); }
+                    else if(e.type === 'chick') { sndChirp.currentTime = 0; sndChirp.play(); }
+                    else if(e.type === 'bunny') { sndBoing.currentTime = 0; sndBoing.play(); }
+
+                    if(gScore >= 100) {
+                        gActive = false; 
+                        document.getElementById('gameWinOverlay').classList.remove('hidden');
+                        const v = document.getElementById('rewardVideo');
+                        v.src = rewardVids[Math.floor(Math.random()*3)]; v.play();
+                    }
+                }
+                if(e.y > 600) gItems.splice(i,1);
+            });
+            gAnim = requestAnimationFrame(gameLoop);
+        }
+        gCanvas.addEventListener('mousemove', (e) => { const r = gCanvas.getBoundingClientRect(); basket.x = (e.clientX - r.left) - basket.w/2; });
+
+        // --- EXPERIENCE 2: CHICKADEE PLAY ---
+        const cCanvas = document.getElementById('chickadee-canvas');
+        const cCtx = cCanvas.getContext('2d');
+        const cMusic = document.getElementById('chickadee-music');
+        const cVideo = document.getElementById('chickadee-video-bg');
+        let cActive = false, cEggs = [], cConfetti = [], cAnim;
+
+        function initChickadeeCanvas() { cCanvas.width = cCanvas.parentElement.clientWidth; cCanvas.height = 500; }
+
+        class Confetti {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.w = 6 + Math.random() * 6; this.h = 4 + Math.random() * 8;
+                this.vx = (Math.random() - 0.5) * 12; this.vy = (Math.random() - 0.5) * 15 - 5;
+                this.gravity = 0.25; this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 20; this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+                this.opacity = 1;
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.vy += this.gravity; this.rotation += this.rotationSpeed; this.opacity -= 0.015; }
+            draw() {
+                cCtx.save(); cCtx.translate(this.x, this.y); cCtx.rotate(this.rotation * Math.PI / 180);
+                cCtx.globalAlpha = this.opacity; cCtx.fillStyle = this.color;
+                cCtx.fillRect(-this.w/2, -this.h/2, this.w, this.h); cCtx.restore();
+            }
+        }
+
+        class ChickadeeEgg {
+            constructor() {
+                this.size = 55; this.img = eggImages[Math.floor(Math.random()*10)];
+                const side = Math.random() < 0.5;
+                this.x = side ? -70 : cCanvas.width + 70;
+                this.y = Math.random() * (cCanvas.height - 150) + 75;
+                this.vx = (side ? 1 : -1) * (3 + Math.random() * 4);
+                this.vy = (Math.random() - 0.5) * 2.5; this.rot = 0; this.rotS = (Math.random() - 0.5) * 0.15;
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.rot += this.rotS; }
+            draw() {
+                cCtx.save(); cCtx.translate(this.x, this.y); cCtx.rotate(this.rot);
+                cCtx.drawImage(this.img, -27, -32, 55, 65); cCtx.restore();
+            }
+        }
+
+        function startChickadee() {
+            cActive = true; cEggs = []; cConfetti = [];
+            document.getElementById('chickadeeOverlay').classList.add('hidden');
+            cVideo.play(); cMusic.currentTime = 0; cMusic.play();
+            chickadeeLoop();
+        }
+
+        function stopChickadee() { cActive = false; cancelAnimationFrame(cAnim); cVideo.pause(); cMusic.pause(); document.getElementById('chickadeeOverlay').classList.remove('hidden'); }
+
+        function chickadeeLoop() {
+            if(!cActive) return;
+            cCtx.clearRect(0,0,cCanvas.width, cCanvas.height);
+            if(Math.random() < 0.07) cEggs.push(new ChickadeeEgg());
+            cEggs.forEach((e, i) => { e.update(); e.draw(); if(e.x < -150 || e.x > cCanvas.width+150) cEggs.splice(i,1); });
+            cConfetti.forEach((p, i) => { p.update(); p.draw(); if(p.opacity <= 0) cConfetti.splice(i,1); });
+            cAnim = requestAnimationFrame(chickadeeLoop);
+        }
+
+        cCanvas.addEventListener('mousedown', (e) => {
+            const r = cCanvas.getBoundingClientRect();
+            const mx = e.clientX - r.left; const my = e.clientY - r.top;
+            cEggs.forEach((egg, i) => {
+                if(Math.hypot(egg.x - mx, egg.y - my) < 45) {
+                    for(let j=0; j<30; j++) cConfetti.push(new Confetti(egg.x, egg.y));
+                    cEggs.splice(i, 1);
+                }
+            });
+        });
+
+        window.onresize = () => { initGameCanvas(); initChickadeeCanvas(); };
+    </script>
+</body>
+</html>

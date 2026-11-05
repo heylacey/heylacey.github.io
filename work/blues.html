@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blues — One night only</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --void: #06080d;
+      --velvet: #0f1419;
+      --gold: #c9a962;
+      --gold-dim: rgba(201, 169, 98, 0.35);
+      --cream: #f2ebe3;
+      --cream-soft: rgba(242, 235, 227, 0.72);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--void);
+      color: var(--cream);
+      overflow: hidden;
+    }
+    body {
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    /* —— Splash & finale (shared) —— */
+    .theater-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 20%, rgba(40, 32, 24, 0.5) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 50% at 50% 100%, rgba(201, 169, 98, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, var(--velvet) 0%, var(--void) 45%, #0a0c10 100%);
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+    .theater-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.03) 2px,
+        rgba(0, 0, 0, 0.03) 4px
+      );
+      pointer-events: none;
+    }
+    .theater-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #splash { z-index: 10; }
+    #finale {
+      z-index: 25;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+
+    .splash-inner {
+      position: relative;
+      max-width: 28rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.75rem;
+    }
+    .tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    .headline {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: clamp(3rem, 14vw, 5.5rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+      text-shadow: 0 0 60px rgba(201, 169, 98, 0.15);
+    }
+    .headline span {
+      display: block;
+      color: var(--gold);
+      font-size: 0.55em;
+      letter-spacing: 0.28em;
+      margin-top: 0.35rem;
+    }
+    .headline-end {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: clamp(3.5rem, 16vw, 6.5rem);
+      line-height: 1;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      text-shadow: 0 0 50px rgba(201, 169, 98, 0.2);
+    }
+    .sub {
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--cream-soft);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    .rule {
+      width: 4rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    #enter {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.25em;
+      padding: 1rem 2.5rem;
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      background: rgba(201, 169, 98, 0.08);
+      cursor: pointer;
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+    }
+    #enter:hover {
+      background: rgba(201, 169, 98, 0.18);
+      box-shadow: 0 0 32px rgba(201, 169, 98, 0.2);
+    }
+    #enter:active {
+      transform: scale(0.98);
+    }
+    .fine {
+      font-size: 0.75rem;
+      color: rgba(242, 235, 227, 0.4);
+      letter-spacing: 0.12em;
+    }
+
+    /* —— Fullscreen player (no controls) —— */
+    #player {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: #000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease;
+    }
+    #player.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    #player:fullscreen,
+    #player:-webkit-full-screen {
+      background: #000;
+    }
+    #v {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" class="theater-screen" aria-hidden="false">
+    <div class="splash-inner">
+      <p class="tag">Tonight</p>
+      <h1 class="headline">One night only<span>Blues</span></h1>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="sub">Take your seat. The house goes dark when you enter.</p>
+      <button type="button" id="enter">Enter</button>
+      <p class="fine">No intermission</p>
+    </div>
+  </div>
+
+  <div id="finale" class="theater-screen hidden" aria-hidden="true">
+    <div class="splash-inner">
+      <p class="tag">Curtain</p>
+      <h2 class="headline-end">The End</h2>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="sub">The house lights are up. If you liked what you heard, go ahead—give it a hand. A little applause never killed nobody.</p>
+      <p class="fine">Thank you for coming out</p>
+    </div>
+  </div>
+
+  <div id="player" aria-hidden="true">
+    <video id="v" playsinline muted></video>
+  </div>
+
+  <audio id="song" preload="auto" src="https://static.wixstatic.com/mp3/0caac7_2905100ce51140c3a9907fdbe83aa7dd.mp3"></audio>
+
+  <script>
+    const VIDEOS = [
+      "https://video.wixstatic.com/video/0caac7_b4fd88b613694d079cb363fe1deab91e/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_ea719d41de5a4b608568bf4f3440aee2/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_dbbc1dd4fc094d4085426260e0e9066d/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_1e502fef95b8465bb2c4513d32d7e188/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_02b7c44c1b724d70b3e3cf1fe94a739f/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_ea241eabfcba4a7b999697c70ea5f317/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_9b19df00be054a6e86ecc63020c73de0/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_cba348148550439b83fea4c5ac26144c/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_b8dcabf2ebc74b6ba485a680d1c33a37/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_37e224f2f28c4df89db0c2db5853a4ca/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_b27df20e409b4eb5827f588ad5bebe8c/720p/mp4/file.mp4",
+      "https://video.wixstatic.com/video/0caac7_bcdadbff7e654df5b28f4140c1b7ed02/720p/mp4/file.mp4",
+    ];
+
+    const splash = document.getElementById("splash");
+    const finale = document.getElementById("finale");
+    const player = document.getElementById("player");
+    const videoEl = document.getElementById("v");
+    const audioEl = document.getElementById("song");
+    const enterBtn = document.getElementById("enter");
+
+    let index = 0;
+    let running = false;
+
+    function loadClip(i) {
+      index = ((i % VIDEOS.length) + VIDEOS.length) % VIDEOS.length;
+      videoEl.src = VIDEOS[index];
+    }
+
+    function playCurrent() {
+      return videoEl.play().catch(function () {});
+    }
+
+    function requestFullscreen() {
+      const el = player;
+      if (el.requestFullscreen) return el.requestFullscreen().catch(function () {});
+      if (el.webkitRequestFullscreen) return Promise.resolve(el.webkitRequestFullscreen());
+      if (videoEl.webkitEnterFullscreen) {
+        try {
+          videoEl.webkitEnterFullscreen();
+        } catch (e) {}
+        return Promise.resolve();
+      }
+      return Promise.resolve();
+    }
+
+    function onVideoEnded() {
+      if (!running) return;
+      if (audioEl.ended || audioEl.paused) return;
+      loadClip(index + 1);
+      playCurrent();
+    }
+
+    videoEl.addEventListener("ended", onVideoEnded);
+
+    function exitFullscreenIfAny() {
+      var d = document;
+      if (!d.fullscreenElement && !d.webkitFullscreenElement) return;
+      if (d.exitFullscreen) d.exitFullscreen().catch(function () {});
+      else if (d.webkitExitFullscreen) d.webkitExitFullscreen();
+    }
+
+    audioEl.addEventListener("ended", function () {
+      running = false;
+      videoEl.pause();
+      player.classList.remove("active");
+      player.setAttribute("aria-hidden", "true");
+      exitFullscreenIfAny();
+      finale.classList.remove("hidden");
+      finale.setAttribute("aria-hidden", "false");
+    });
+
+    audioEl.addEventListener("pause", function () {
+      if (!running) return;
+      if (audioEl.ended) return;
+      videoEl.pause();
+    });
+
+    audioEl.addEventListener("play", function () {
+      if (!running) return;
+      playCurrent();
+    });
+
+    enterBtn.addEventListener("click", function () {
+      running = true;
+      splash.classList.add("hidden");
+      splash.setAttribute("aria-hidden", "true");
+      player.classList.add("active");
+      player.setAttribute("aria-hidden", "false");
+      loadClip(0);
+      audioEl.currentTime = 0;
+      requestFullscreen();
+      audioEl.play().catch(function () {});
+      playCurrent();
+    });
+
+    loadClip(0);
+  </script>
+</body>
+</html>

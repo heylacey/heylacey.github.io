@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voodoo Revenge Dolls</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --page: #060607;
+      --text: #ece8e4;
+      --muted: #8c8680;
+      --violet-glow: rgba(155, 126, 217, 0.35);
+      --texture-bg: url("https://static.wixstatic.com/media/0caac7_b65159169045478689a1ad7d2b80c0f7~mv2.png");
+      /* Full experience page (video area + header); rail keeps --texture-bg */
+      --experience-stage-bg: url("https://static.wixstatic.com/media/0caac7_2f1c116b95d74017b4da1e444f55d103~mv2.png");
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-weight: 400;
+      color: var(--text);
+      background-color: var(--page);
+      background-image:
+        linear-gradient(180deg, rgba(6, 6, 7, 0.82) 0%, rgba(6, 6, 7, 0.88) 100%),
+        var(--texture-bg);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      position: relative;
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 3rem 0 5rem;
+    }
+
+    /* Title screen */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.25rem, 5vw, 2.5rem);
+      background: var(--page);
+      transition:
+        opacity 0.55s ease,
+        visibility 0.55s ease;
+    }
+
+    .splash.is-away {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-inner {
+      width: min(36rem, 100%);
+      text-align: center;
+    }
+
+    .splash header {
+      margin-bottom: 1.75rem;
+    }
+
+    .splash-about {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+    }
+
+    .splash .intro {
+      margin: 0 auto 2rem;
+    }
+
+    .enter-gate {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 0;
+      padding: 0.5rem 1rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+
+    .enter-gate:focus {
+      outline: none;
+    }
+
+    .enter-gate:focus-visible {
+      outline: 2px solid color-mix(in srgb, #9b7ed9 70%, white);
+      outline-offset: 8px;
+      border-radius: 4px;
+    }
+
+    .enter-gate img {
+      display: block;
+      width: clamp(72px, 18vw, 120px);
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 20px rgba(155, 126, 217, 0.35));
+      transition: filter 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+
+    .enter-gate:hover img,
+    .enter-gate:focus-visible img {
+      filter:
+        drop-shadow(0 0 16px rgba(232, 168, 184, 0.45))
+        drop-shadow(0 0 28px rgba(94, 196, 182, 0.35))
+        drop-shadow(0 8px 24px rgba(0, 0, 0, 0.4));
+      transform: translateY(4px) scale(1.06);
+    }
+
+    .enter-gate:hover,
+    .enter-gate:focus-visible {
+      transform: translateY(2px);
+      color: rgba(236, 232, 228, 0.9);
+    }
+
+    @keyframes enter-arrow-nudge {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(8px);
+      }
+    }
+
+    .enter-gate:not(:hover):not(:focus-visible) img {
+      animation: enter-arrow-nudge 2.2s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body {
+        background-attachment: scroll;
+      }
+
+      .splash {
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+      }
+
+      .enter-gate:not(:hover):not(:focus-visible) img {
+        animation: none;
+      }
+
+      .enter-gate,
+      .enter-gate img {
+        transition: none;
+      }
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.75rem;
+    }
+
+    .title-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+    }
+
+    h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      font-weight: 600;
+      font-variation-settings: "SOFT" 100;
+      margin: 0;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      background: linear-gradient(
+        125deg,
+        #f4f0fa 0%,
+        #e8a0b8 28%,
+        #e8c87a 52%,
+        #5ec4b6 78%,
+        #9b7ed9 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 10px 28px var(--violet-glow));
+    }
+
+    h1 span {
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .intro {
+      max-width: 52ch;
+      margin: 0 auto 3.5rem;
+      text-align: center;
+      font-weight: 300;
+      font-size: 1.05rem;
+      color: rgba(236, 232, 228, 0.88);
+    }
+
+    .intro p {
+      margin: 0 0 1.15rem;
+    }
+
+    .intro p:last-child {
+      margin-bottom: 0;
+    }
+
+    .intro strong {
+      font-weight: 500;
+      color: #f0ebe6;
+    }
+
+    .patch-section-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      margin: 0 0 2.25rem;
+      font-weight: 500;
+    }
+
+    .patch-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .patch-hit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .patch-hit:focus {
+      outline: none;
+    }
+
+    .patch-hit:focus-visible .patch-img-wrap {
+      outline: 2px solid color-mix(in srgb, var(--accent) 85%, white);
+      outline-offset: 6px;
+    }
+
+    .patch-img-wrap {
+      display: block;
+      line-height: 0;
+      transition: transform 0.35s cubic-bezier(0.34, 1.15, 0.64, 1);
+    }
+
+    .patch-hit img {
+      display: block;
+      width: clamp(140px, 22vw, 220px);
+      height: auto;
+      object-fit: contain;
+      transition: filter 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.15, 0.64, 1);
+    }
+
+    .patch-hit:hover .patch-img-wrap,
+    .patch-hit:focus-visible .patch-img-wrap {
+      transform: translateY(-4px);
+    }
+
+    .patch-hit:hover img,
+    .patch-hit:focus-visible img {
+      filter:
+        drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 65%, transparent))
+        drop-shadow(0 0 32px color-mix(in srgb, var(--accent) 45%, transparent))
+        drop-shadow(0 0 56px color-mix(in srgb, var(--accent) 28%, transparent));
+      transform: scale(1.04);
+    }
+
+    .patch-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(236, 232, 228, 0.75);
+      max-width: 12rem;
+      line-height: 1.35;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Modal — minimal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(0.75rem, env(safe-area-inset-top, 0px))
+        max(0.75rem, env(safe-area-inset-right, 0px))
+        max(0.75rem, env(safe-area-inset-bottom, 0px))
+        max(0.75rem, env(safe-area-inset-left, 0px));
+      background: rgba(3, 3, 4, 0.88);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-inner {
+      position: relative;
+      width: min(720px, calc(100% - 1.5rem));
+      max-height: min(94vh, 880px);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 3.25rem 1.75rem max(1rem, env(safe-area-inset-bottom, 0px));
+      border-radius: 14px;
+      background-color: rgba(10, 10, 12, 0.94);
+      background-image:
+        linear-gradient(180deg, rgba(6, 6, 7, 0.85) 0%, rgba(6, 6, 7, 0.9) 100%),
+        var(--texture-bg);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 52px;
+      height: 52px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 2rem;
+      line-height: 1;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .modal-close:hover,
+    .modal-close:focus-visible {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .modal-doll-frame {
+      position: relative;
+      flex-shrink: 1;
+      min-height: 0;
+      align-self: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-width: min(100%, 560px);
+      /* Leave room for title, “Best for” copy, and Experience control */
+      max-height: min(40vh, 440px, calc(100vh - 300px));
+      margin: 0 auto 0.75rem;
+      line-height: 0;
+    }
+
+    .modal-doll-video {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: min(100%, 560px);
+      max-height: min(40vh, 440px, calc(100vh - 300px));
+      object-fit: contain;
+      /* Black pixels composite as “transparent” vs the modal behind */
+      mix-blend-mode: screen;
+      pointer-events: auto;
+    }
+
+    .modal-name {
+      position: relative;
+      flex-shrink: 0;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.85rem, 4.5vw, 2.65rem);
+      font-weight: 600;
+      font-variation-settings: "SOFT" 100;
+      margin: 0 0 1rem;
+      text-align: center;
+      line-height: 1.12;
+      filter: drop-shadow(0 10px 28px var(--violet-glow));
+    }
+
+    .modal-name-chars {
+      display: block;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-name-char {
+      display: inline-block;
+      transition: transform 0.22s cubic-bezier(0.34, 1.45, 0.64, 1);
+      cursor: default;
+      background: linear-gradient(
+        125deg,
+        #f4f0fa 0%,
+        #e8a0b8 28%,
+        #e8c87a 52%,
+        #5ec4b6 78%,
+        #9b7ed9 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .modal-name-char--space {
+      display: inline-block;
+      width: 0.28em;
+      pointer-events: none;
+      background: none;
+      color: transparent;
+    }
+
+    @media (hover: hover) {
+      .modal-name-char:not(.modal-name-char--space):hover {
+        transform: translateY(-0.28em);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-name-char {
+        transition: none;
+      }
+    }
+
+    .modal-extra {
+      flex: 0 1 auto;
+      min-height: 0;
+      margin: 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+      font-weight: 500;
+      color: rgba(236, 232, 228, 0.92);
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .modal-to-experience {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.85rem auto 0;
+      padding: 0.6rem 1.25rem 0.2rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+    .modal-to-experience:focus {
+      outline: none;
+    }
+
+    .modal-to-experience:focus-visible {
+      outline: 2px solid color-mix(in srgb, #9b7ed9 70%, white);
+      outline-offset: 6px;
+      border-radius: 4px;
+    }
+
+    .modal-to-experience img {
+      width: clamp(84px, 18vw, 132px);
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 16px rgba(155, 126, 217, 0.35));
+      transition: filter 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.15, 0.64, 1);
+    }
+
+    .modal-to-experience:hover,
+    .modal-to-experience:focus-visible {
+      color: rgba(236, 232, 228, 0.92);
+      transform: translateY(2px);
+    }
+
+    .modal-to-experience:hover img,
+    .modal-to-experience:focus-visible img {
+      filter:
+        drop-shadow(0 0 14px rgba(232, 168, 184, 0.4))
+        drop-shadow(0 0 26px rgba(94, 196, 182, 0.3));
+      transform: translateY(4px) scale(1.05);
+    }
+
+    /* Experience room */
+    .experience {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      background-color: var(--page);
+      background-image:
+        linear-gradient(180deg, rgba(6, 6, 7, 0.88) 0%, rgba(6, 6, 7, 0.92) 100%),
+        var(--experience-stage-bg);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      overflow: hidden;
+    }
+
+    .experience.is-open {
+      display: flex;
+    }
+
+    .experience-top {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1rem 0.85rem 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .experience-context {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      font-weight: 500;
+      color: rgba(236, 232, 228, 0.85);
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .experience-back {
+      flex-shrink: 0;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .experience-back:hover,
+    .experience-back:focus-visible {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .experience-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .experience-rail {
+      flex-shrink: 0;
+      width: min(302px, 52vw);
+      padding: 1rem 0.75rem;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      overflow-y: auto;
+      background-color: rgba(8, 8, 10, 0.55);
+      background-image:
+        linear-gradient(180deg, rgba(6, 6, 7, 0.65) 0%, rgba(6, 6, 7, 0.75) 100%),
+        var(--texture-bg);
+      background-size: cover;
+      background-position: left center;
+      background-repeat: no-repeat;
+    }
+
+    .experience-rail-title {
+      margin: 0 0 0.85rem;
+      padding: 0 0.25rem;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .experience-rail-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .experience-rail-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin: 0;
+      padding: 0.75rem 0.5rem;
+      border: none;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        background 0.28s ease,
+        box-shadow 0.28s ease,
+        transform 0.22s ease;
+    }
+
+    .experience-rail-btn:focus {
+      outline: none;
+    }
+
+    .experience-rail-btn:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--rail-accent, #9b7ed9) 80%, white);
+      outline-offset: 2px;
+    }
+
+    .experience-rail-btn:hover,
+    .experience-rail-btn.is-active {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .experience-rail-btn.is-active {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rail-accent, #9b7ed9) 45%, transparent);
+    }
+
+    .experience-rail-btn img {
+      display: block;
+      width: 100%;
+      max-width: 200px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+      transition: filter 0.25s ease, transform 0.25s ease;
+    }
+
+    .experience-rail-btn:hover img,
+    .experience-rail-btn.is-active img {
+      filter:
+        drop-shadow(0 0 10px color-mix(in srgb, var(--rail-accent, #9b7ed9) 50%, transparent))
+        drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+      transform: scale(1.04);
+    }
+
+    .experience-rail-label {
+      font-size: 0.58rem;
+      font-weight: 500;
+      line-height: 1.2;
+      color: rgba(236, 232, 228, 0.72);
+      letter-spacing: 0.03em;
+    }
+
+    .experience-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 1.25rem 1.5rem;
+      min-width: 0;
+    }
+
+    .experience-doll-hero {
+      display: block;
+      width: auto;
+      max-width: min(100%, 480px);
+      max-height: min(72vh, 640px);
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.45));
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Video only exists for fullscreen playback — never shown as an inline player */
+    .experience-video-host {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 4px;
+      opacity: 0.01;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .experience-video-host video {
+      display: block;
+      width: 4px;
+      height: 4px;
+      min-width: 4px;
+      min-height: 4px;
+    }
+
+    #experienceVideo:fullscreen,
+    #experienceVideo:-webkit-full-screen {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      opacity: 1;
+      object-fit: contain;
+      background: #000;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #experienceVideo:fullscreen,
+      #experienceVideo:-webkit-full-screen {
+        transition: none !important;
+      }
+    }
+
+    .experience-clip-error {
+      margin: 1rem 0 0;
+      max-width: 40ch;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      text-align: center;
+      color: rgba(236, 232, 228, 0.85);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .experience-clip-error[hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 620px) {
+      .experience-rail {
+        width: min(258px, 62vw);
+      }
+
+      .experience-rail-btn img {
+        max-width: 168px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .modal-inner {
+        width: calc(100% - 1.25rem);
+        padding: 2.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+        max-height: min(92vh, 100%);
+      }
+
+      .modal-doll-frame,
+      .modal-doll-video {
+        max-width: min(100%, 100%);
+        max-height: min(32vh, 300px, calc(100vh - 270px));
+      }
+
+      .modal-name {
+        font-size: clamp(1.35rem, 6vw, 1.95rem);
+        margin-bottom: 0.5rem;
+      }
+
+      .modal-extra {
+        font-size: clamp(0.92rem, 3.5vw, 1.12rem);
+        padding-top: 0.85rem;
+        line-height: 1.5;
+      }
+
+      .modal-to-experience {
+        margin-top: 0.65rem;
+      }
+
+      .modal-to-experience img {
+        width: clamp(72px, 22vw, 108px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-to-experience,
+      .modal-to-experience img,
+      .experience-rail-btn,
+      .experience-rail-btn img {
+        transition: none;
+      }
+
+      .experience-rail-btn:hover,
+      .experience-rail-btn.is-active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" id="patchStage" tabindex="-1">
+    <p class="patch-section-title" id="patchSectionHeading">Choose a patch</p>
+    <ul class="patch-list" id="patchList"></ul>
+  </main>
+
+  <div class="splash" id="titleScreen" role="dialog" aria-modal="true" aria-labelledby="splashTitle" aria-describedby="splashIntro">
+    <div class="splash-inner">
+      <header>
+        <p class="title-eyebrow" id="splashEyebrow">Bad energy department</p>
+        <h1 id="splashTitle">Voodoo <span>revenge</span> dolls</h1>
+        <p class="splash-about" id="splashAbout">About revenge dolls</p>
+      </header>
+
+      <section class="intro" id="splashIntro">
+        <p>
+          Stand-ins for when you are done being the bigger person. Each patch belongs to one doll; pick the one that matches your situation.
+        </p>
+        <p>
+          You can aim the whole thing at whoever wronged you. The dolls do not need a last name—only your attention.
+        </p>
+      </section>
+
+      <button type="button" class="enter-gate" id="enterPatchesBtn" aria-label="Enter — choose a patch">
+        <img
+          src="https://static.wixstatic.com/media/0caac7_436a511ae38346d39412c12c86ae41e6~mv2.png"
+          alt=""
+          width="240"
+          height="240"
+        />
+        <span>Choose a patch</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal" id="characterModal" aria-hidden="true">
+    <div
+      class="modal-inner"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+      aria-describedby="modalSpecialty"
+    >
+      <button type="button" class="modal-close" id="closeModal" aria-label="Close">×</button>
+      <div class="modal-doll-frame" id="modalDollFrame" tabindex="-1">
+        <video
+          class="modal-doll-video"
+          id="modalDollHoverVideo"
+          playsinline
+          webkit-playsinline
+          loop
+          preload="auto"
+          tabindex="-1"
+        ></video>
+      </div>
+      <h2 class="modal-name" id="modalTitle"></h2>
+      <p class="modal-extra" id="modalSpecialty"></p>
+      <button type="button" class="modal-to-experience" id="openExperienceBtn" aria-label="Open experience — reaction videos">
+        <img
+          src="https://static.wixstatic.com/media/0caac7_436a511ae38346d39412c12c86ae41e6~mv2.png"
+          alt=""
+          width="200"
+          height="200"
+        />
+        <span>Experience</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="experience" id="experienceStage" aria-hidden="true" hidden>
+    <div class="experience-top">
+      <p class="experience-context" id="experienceDollContext"></p>
+      <button type="button" class="experience-back" id="closeExperienceBtn">Back</button>
+    </div>
+    <div class="experience-body">
+      <aside class="experience-rail" aria-label="Reactions">
+        <p class="experience-rail-title">Patches</p>
+        <ul class="experience-rail-list" id="experienceRailList"></ul>
+      </aside>
+      <div class="experience-main">
+        <img class="experience-doll-hero" id="experienceDollHero" src="" alt="" />
+        <div class="experience-video-host" aria-hidden="true">
+          <video
+            id="experienceVideo"
+            playsinline
+            webkit-playsinline
+            preload="auto"
+          ></video>
+        </div>
+        <p class="experience-clip-error" id="experienceClipError" hidden role="alert"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* Screen-reader / video header labels for each reaction slot (no text under rail patches). */
+    var REACTION_LABELS = [
+      "Make them cry",
+      "Lose their cool",
+      "Panic spiral",
+      "Beg & apologize",
+      "Public meltdown",
+      "Karmic spiral"
+    ];
+
+    /* Experience rail: dedicated patch art + per-slot hover accent. */
+    var EXPERIENCE_RAIL_PATCHES = [
+      "https://static.wixstatic.com/media/0caac7_3b737d36776b49f5aca8ae25926b188f~mv2.png",
+      "https://static.wixstatic.com/media/0caac7_a344adbe7b9342f2b5044a75402c7c88~mv2.png",
+      "https://static.wixstatic.com/media/0caac7_98d943a100244d0da6ae655538819c44~mv2.png",
+      "https://static.wixstatic.com/media/0caac7_0ba15eb68d324d2da202c3fc14f4f98a~mv2.png",
+      "https://static.wixstatic.com/media/0caac7_682a23013bc54077ac932d63df70f7e8~mv2.png",
+      "https://static.wixstatic.com/media/0caac7_26f928d7fa554a4cb966263ed8201806~mv2.png"
+    ];
+
+    var EXPERIENCE_RAIL_ACCENTS = [
+      "#f472b6",
+      "#22d3ee",
+      "#eab308",
+      "#c084fc",
+      "#fb7185",
+      "#4ade80"
+    ];
+
+    var dolls = [
+      {
+        accent: "#f472b6",
+        patchImage: "https://static.wixstatic.com/media/0caac7_f48c8cbd77af4c9d96351b4ec1212178~mv2.png",
+        dollImage: "https://static.wixstatic.com/media/0caac7_8094855d0adb4b0d9cd8c6e1f2f63f32~mv2.png",
+        name: "Lacey Left On Read",
+        story:
+          "Lacey was sewn from unsent paragraphs and glowing read receipts. She is the doll for anyone who vanished mid-conversation—plans left hanging, emotions on “delivered.” Summon her when silence was their whole reply; she makes the ghost feel the weight of every word they pretended not to see.",
+        specialty:
+          "Best for: ghosters, slow typers who are never slow when they need something, and people who “didn’t see” your message.",
+        experienceClips: [
+          [
+            "https://video.wixstatic.com/video/0caac7_4eceb70f652144b9aa7a709264dbdfc2/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_defd35abdd5f496d9eb79415945ad6e8/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_f53f61f8b9b5433d98d6599130b475f0/720p/mp4/file.mp4"
+          ],
+          [
+            "https://video.wixstatic.com/video/0caac7_d69de68eec4345ac928cb3eeb62f892e/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_9f7bbff9d4c44aedb3ef12bffe1759ed/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_00ac934bfbd64b39a2d0d1eb9f0b6d1d/720p/mp4/file.mp4"
+          ],
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      {
+        accent: "#ef4444",
+        patchImage: "https://static.wixstatic.com/media/0caac7_e1e928b5f7eb4c7983fc6165bdfc7cb8~mv2.png",
+        dollImage: "https://static.wixstatic.com/media/0caac7_2bbf846f6f4e4f16acd08c33482ea702~mv2.png",
+        name: "Brutus the Betrayer",
+        story:
+          "Brutus smiled from the front row while choosing someone else’s side. He is for friendships that were theater—trust lent cheap and returned as gossip. Pick him when the knife came from the person who swore they’d never switch teams; he keeps score in loyalty they’ll wish they’d honored.",
+        specialty:
+          "Best for: backstabbers, secret alliances, and anyone who said “I would never” right before they did.",
+        experienceClips: ["", "", "", "", "", ""]
+      },
+      {
+        accent: "#eab308",
+        patchImage: "https://static.wixstatic.com/media/0caac7_a9b515553bb8461999d21bacc166a771~mv2.png",
+        dollImage: "https://static.wixstatic.com/media/0caac7_17f9213f70304aa2aba8d94cc093c2ee~mv2.png",
+        name: "Penny Took Everything",
+        story:
+          "Penny emptied pockets with a sympathetic shrug—your savings, your credit, the future you stacked coin by coin. She answers to thieves in plain clothes: splits that stripped the house bare, “borrowed” time that never came back. Her specialty is making “finders keepers” a losing hand.",
+        specialty:
+          "Best for: money ghosts, boundary stompers who help themselves, and everyone who owes you more than an apology.",
+        experienceClips: ["", "", "", "", "", ""]
+      },
+      {
+        accent: "#22d3ee",
+        patchImage: "https://static.wixstatic.com/media/0caac7_0d0d4386e1f841259b4796a39e6fc0c1~mv2.png",
+        dollImage: "https://static.wixstatic.com/media/0caac7_0a40ed109f6c4596b1b1ccd874f08ea0~mv2.png",
+        name: "Chill Bill",
+        story:
+          "Bill is all “no worries” while the room burns. He weaponizes iced-coffee cool—your feelings are “a lot,” your boundaries “dramatic,” his shrug a shield. Choose him when someone flattened you with fake zen; cosmic irony arrives dressed like a parking ticket on their perfect vibe.",
+        specialty:
+          "Best for: faux-calm experts, dismissive partners, and anyone who made your anger “embarrassing.”",
+        experienceClips: ["", "", "", "", "", ""]
+      },
+      {
+        accent: "#a855f7",
+        patchImage: "https://static.wixstatic.com/media/0caac7_90ea02d50f8041e09fe4f253a6149ad4~mv2.png",
+        dollImage: "https://static.wixstatic.com/media/0caac7_2ef0a783fcdd44efb65acd6a257de144~mv2.png",
+        name: "Overthinker Ollie",
+        story:
+          "Ollie turned every maybe into a maze—rewriting your motives, weaponizing hypotheticals, exhausting you with “just asking.” He’s for targets who spun you in circles until you doubted your own name. The doll loops their what-ifs back on them until the only story left is the one they’re afraid to tell.",
+        specialty:
+          "Best for: gaslighting-adjacent debaters, circular texters, and people who turned your sanity into a group project.",
+        experienceClips: ["", "", "", "", "", ""]
+      },
+      {
+        accent: "#34d399",
+        patchImage: "https://static.wixstatic.com/media/0caac7_299cda9f9e0a4c93973bf9309c5cec77~mv2.png",
+        dollImage: "https://static.wixstatic.com/media/0caac7_c74e97934238411e915b48e838653b3a~mv2.png",
+        name: "Veronica Viper",
+        story:
+          "Veronica speaks in silk and stiletto compliments—rumors dressed as worry, competition tucked inside hugs. She handles social serpents who collect allies like trophies. Call her when the smile didn’t match the bite; she lets the mask slip right where the crowd is watching.",
+        specialty:
+          "Best for: mean-girl energy in adult packaging, fake apologies, and charm that leaves a bruise.",
+        experienceClips: ["", "", "", "", "", ""]
+      }
+    ];
+
+    var titleScreen = document.getElementById("titleScreen");
+    var enterPatchesBtn = document.getElementById("enterPatchesBtn");
+    var patchStage = document.getElementById("patchStage");
+    var patchList = document.getElementById("patchList");
+    var modal = document.getElementById("characterModal");
+    var closeModalBtn = document.getElementById("closeModal");
+    var modalDollFrame = document.getElementById("modalDollFrame");
+    var modalDollHoverVideo = document.getElementById("modalDollHoverVideo");
+    var modalTitle = document.getElementById("modalTitle");
+    var modalSpecialty = document.getElementById("modalSpecialty");
+
+    var MODAL_DOLL_HOVER_VIDEO_SRC =
+      "https://video.wixstatic.com/video/0caac7_59227265a0d941f69cd8cddd220750a3/720p/mp4/file.mp4";
+    var openExperienceBtn = document.getElementById("openExperienceBtn");
+    var experienceStage = document.getElementById("experienceStage");
+    var closeExperienceBtn = document.getElementById("closeExperienceBtn");
+    var experienceDollContext = document.getElementById("experienceDollContext");
+    var experienceRailList = document.getElementById("experienceRailList");
+    var experienceDollHero = document.getElementById("experienceDollHero");
+    var experienceVideo = document.getElementById("experienceVideo");
+    var experienceClipError = document.getElementById("experienceClipError");
+
+    var currentModalDollIndex = 0;
+    var experienceClipQueue = [];
+    var experienceClipQueueIndex = 0;
+    var experienceFadeTimeoutId = null;
+    var EXPERIENCE_END_FADE_MS = 650;
+
+    function normalizeClipUrls(entry) {
+      if (entry == null || entry === "") return [];
+      if (typeof entry === "string") {
+        var t = entry.trim();
+        return t ? [t] : [];
+      }
+      if (Array.isArray(entry)) {
+        var out = [];
+        for (var j = 0; j < entry.length; j++) {
+          if (typeof entry[j] === "string" && entry[j].trim()) out.push(entry[j].trim());
+        }
+        return out;
+      }
+      return [];
+    }
+
+    /** One URL: either the only string, or one random pick from an array. */
+    function pickRandomSingleClip(entry) {
+      var urls = normalizeClipUrls(entry);
+      if (!urls.length) return [];
+      var pick = urls[Math.floor(Math.random() * urls.length)];
+      return [pick];
+    }
+
+    function clearExperienceFadeTimeout() {
+      if (experienceFadeTimeoutId != null) {
+        window.clearTimeout(experienceFadeTimeoutId);
+        experienceFadeTimeoutId = null;
+      }
+    }
+
+    function resetExperienceVideoPresentation() {
+      var v = experienceVideo;
+      v.style.transition = "";
+      v.style.opacity = "";
+    }
+
+    function exitVideoFullscreen() {
+      var fs =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement;
+      if (!fs) return;
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+      }
+    }
+
+    function ensureVideoFullscreen() {
+      var v = experienceVideo;
+      var fsEl =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement;
+      if (fsEl === v) {
+        return Promise.resolve();
+      }
+      var req = v.requestFullscreen || v.webkitRequestFullscreen || v.msRequestFullscreen;
+      if (req) {
+        return Promise.resolve(req.call(v)).catch(function () {
+          return Promise.resolve();
+        });
+      }
+      if (typeof v.webkitEnterFullscreen === "function") {
+        try {
+          v.webkitEnterFullscreen();
+        } catch (err) {}
+        return Promise.resolve();
+      }
+      return Promise.resolve();
+    }
+
+    function playExperienceQueueIndex() {
+      if (experienceClipQueueIndex >= experienceClipQueue.length) return;
+      var src = experienceClipQueue[experienceClipQueueIndex];
+      experienceClipError.hidden = true;
+      clearExperienceFadeTimeout();
+      experienceVideo.style.opacity = "1";
+      experienceVideo.style.transition = "";
+      experienceVideo.pause();
+      experienceVideo.src = src;
+      experienceVideo.load();
+
+      function startPlaybackAndFullscreen() {
+        return ensureVideoFullscreen()
+          .then(function () {
+            return experienceVideo.play();
+          })
+          .catch(function () {
+            return experienceVideo
+              .play()
+              .then(function () {
+                return ensureVideoFullscreen();
+              });
+          })
+          .catch(function () {});
+      }
+
+      if (experienceVideo.readyState >= 2) {
+        startPlaybackAndFullscreen();
+      } else {
+        experienceVideo.addEventListener(
+          "loadeddata",
+          function onExpReady() {
+            experienceVideo.removeEventListener("loadeddata", onExpReady);
+            startPlaybackAndFullscreen();
+          },
+          { once: true }
+        );
+      }
+    }
+
+    function onExperienceVideoEnded() {
+      if (!experienceStage.classList.contains("is-open")) return;
+      experienceClipQueue = [];
+      experienceClipQueueIndex = 0;
+      clearExperienceFadeTimeout();
+
+      var v = experienceVideo;
+      var fadeMs = EXPERIENCE_END_FADE_MS;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        fadeMs = 0;
+      }
+
+      function cleanupAfterFade() {
+        exitVideoFullscreen();
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        resetExperienceVideoPresentation();
+        experienceClipError.hidden = true;
+        setActiveRailButton(-1);
+      }
+
+      if (fadeMs <= 0) {
+        cleanupAfterFade();
+        return;
+      }
+
+      v.style.transition = "opacity " + fadeMs / 1000 + "s ease";
+      v.style.opacity = "0";
+      experienceFadeTimeoutId = window.setTimeout(function () {
+        experienceFadeTimeoutId = null;
+        cleanupAfterFade();
+      }, fadeMs);
+    }
+
+    function buildExperienceRail() {
+      experienceRailList.innerHTML = "";
+      for (var i = 0; i < EXPERIENCE_RAIL_PATCHES.length; i++) {
+        (function (clipIndex) {
+          var li = document.createElement("li");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "experience-rail-btn";
+          btn.style.setProperty("--rail-accent", EXPERIENCE_RAIL_ACCENTS[clipIndex] || "#9b7ed9");
+          btn.setAttribute(
+            "aria-label",
+            REACTION_LABELS[clipIndex] + " — play one random clip, fullscreen"
+          );
+          btn.innerHTML =
+            '<img src="' +
+            EXPERIENCE_RAIL_PATCHES[clipIndex] +
+            '" alt="" width="448" height="448" />';
+          btn.addEventListener("click", function () {
+            playExperienceClip(clipIndex);
+          });
+          li.appendChild(btn);
+          experienceRailList.appendChild(li);
+        })(i);
+      }
+    }
+
+    function setActiveRailButton(clipIndex) {
+      var buttons = experienceRailList.querySelectorAll(".experience-rail-btn");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.toggle("is-active", i === clipIndex);
+      }
+    }
+
+    function playExperienceClip(clipIndex) {
+      var doll = dolls[currentModalDollIndex];
+      clearExperienceFadeTimeout();
+      resetExperienceVideoPresentation();
+      var queue = pickRandomSingleClip(doll.experienceClips && doll.experienceClips[clipIndex]);
+      setActiveRailButton(clipIndex);
+
+      if (!queue.length) {
+        experienceClipQueue = [];
+        experienceClipQueueIndex = 0;
+        exitVideoFullscreen();
+        experienceVideo.removeAttribute("src");
+        experienceVideo.load();
+        experienceClipError.textContent =
+          "No video URL yet for «" +
+          REACTION_LABELS[clipIndex] +
+          "». Add URLs in dolls[" +
+          currentModalDollIndex +
+          "].experienceClips[" +
+          clipIndex +
+          "].";
+        experienceClipError.hidden = false;
+        return;
+      }
+
+      experienceClipQueue = queue;
+      experienceClipQueueIndex = 0;
+      playExperienceQueueIndex();
+    }
+
+    function openExperienceRoom() {
+      var doll = dolls[currentModalDollIndex];
+      closeModal();
+      experienceDollContext.textContent = doll.name + " — reaction room";
+      experienceDollHero.src = doll.dollImage;
+      experienceDollHero.alt = doll.name;
+      experienceStage.hidden = false;
+      experienceStage.classList.add("is-open");
+      experienceStage.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      experienceClipQueue = [];
+      experienceClipQueueIndex = 0;
+      clearExperienceFadeTimeout();
+      resetExperienceVideoPresentation();
+      exitVideoFullscreen();
+      experienceClipError.hidden = true;
+      experienceVideo.removeAttribute("src");
+      experienceVideo.load();
+      setActiveRailButton(-1);
+      closeExperienceBtn.focus();
+    }
+
+    function closeExperienceRoom() {
+      clearExperienceFadeTimeout();
+      resetExperienceVideoPresentation();
+      experienceStage.classList.remove("is-open");
+      experienceStage.setAttribute("aria-hidden", "true");
+      experienceStage.hidden = true;
+      experienceClipQueue = [];
+      experienceClipQueueIndex = 0;
+      exitVideoFullscreen();
+      experienceClipError.hidden = true;
+      experienceDollHero.removeAttribute("src");
+      experienceDollHero.alt = "";
+      experienceVideo.pause();
+      experienceVideo.removeAttribute("src");
+      experienceVideo.load();
+      document.body.style.overflow = "";
+      setActiveRailButton(-1);
+    }
+
+    experienceVideo.addEventListener("ended", onExperienceVideoEnded);
+    experienceVideo.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
+    buildExperienceRail();
+
+    dolls.forEach(function (doll, index) {
+      var li = document.createElement("li");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "patch-hit";
+      btn.style.setProperty("--accent", doll.accent);
+      btn.setAttribute("aria-label", "Open " + doll.name);
+      btn.innerHTML =
+        '<span class="patch-img-wrap"><img src="' +
+        doll.patchImage +
+        '" alt="" width="440" height="440" /></span>' +
+        '<span class="patch-label">' +
+        doll.name +
+        "</span>";
+      btn.addEventListener("click", function () {
+        openModal(index);
+      });
+      li.appendChild(btn);
+      patchList.appendChild(li);
+    });
+
+    function stopModalHoverVideo() {
+      modalDollHoverVideo.pause();
+      modalDollHoverVideo.currentTime = 0;
+      modalDollHoverVideo.muted = false;
+    }
+
+    function freezeModalVideoFirstFrame() {
+      var v = modalDollHoverVideo;
+      function seekStart() {
+        v.pause();
+        v.currentTime = 0;
+      }
+      if (v.readyState >= 2) {
+        seekStart();
+      } else {
+        v.addEventListener("loadeddata", seekStart, { once: true });
+      }
+    }
+
+    modalDollHoverVideo.src = MODAL_DOLL_HOVER_VIDEO_SRC;
+    freezeModalVideoFirstFrame();
+
+    modalDollFrame.addEventListener("pointerenter", function () {
+      if (!modal.classList.contains("active")) return;
+      modalDollHoverVideo.muted = false;
+      modalDollHoverVideo.play().catch(function () {
+        modalDollHoverVideo.muted = true;
+        modalDollHoverVideo.play().catch(function () {});
+      });
+    });
+
+    modalDollFrame.addEventListener("pointerleave", function () {
+      stopModalHoverVideo();
+    });
+
+    modalDollHoverVideo.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildModalTitleHtml(name) {
+      var s = String(name);
+      var parts = [];
+      for (var i = 0; i < s.length; i++) {
+        var ch = s[i];
+        if (ch === " ") {
+          parts.push(
+            '<span class="modal-name-char modal-name-char--space" aria-hidden="true"></span>'
+          );
+        } else {
+          parts.push(
+            '<span class="modal-name-char">' + escapeHtml(ch) + "</span>"
+          );
+        }
+      }
+      return (
+        '<span class="sr-only">' +
+        escapeHtml(name) +
+        '</span><span class="modal-name-chars" aria-hidden="true">' +
+        parts.join("") +
+        "</span>"
+      );
+    }
+
+    function openModal(index) {
+      currentModalDollIndex = index;
+      var doll = dolls[index];
+      stopModalHoverVideo();
+      freezeModalVideoFirstFrame();
+      modalDollFrame.setAttribute(
+        "aria-label",
+        doll.name + " — video is still until you hover, then it plays"
+      );
+      modalTitle.innerHTML = buildModalTitleHtml(doll.name);
+      modalSpecialty.textContent = doll.specialty;
+      modal.classList.add("active");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      stopModalHoverVideo();
+      modal.classList.remove("active");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      if (experienceStage.classList.contains("is-open")) {
+        closeExperienceRoom();
+        return;
+      }
+      if (modal.classList.contains("active")) closeModal();
+    });
+
+    openExperienceBtn.addEventListener("click", openExperienceRoom);
+
+    closeExperienceBtn.addEventListener("click", closeExperienceRoom);
+
+    function goToPatches() {
+      titleScreen.classList.add("is-away");
+      titleScreen.setAttribute("aria-hidden", "true");
+      titleScreen.removeAttribute("aria-modal");
+      titleScreen.removeAttribute("role");
+      patchStage.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    enterPatchesBtn.addEventListener("click", goToPatches);
+  </script>
+</body>
+</html>

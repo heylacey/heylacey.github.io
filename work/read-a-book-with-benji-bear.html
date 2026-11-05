@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read a Book with Benji Bear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bear-belly-width: 42%;
+      --bear-belly-height: 38%;
+      --bear-belly-top: 48%;
+      --bear-belly-left: 29%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Quicksand', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Gradient + patterned background */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: 
+        radial-gradient(ellipse 120% 80% at 50% 0%, #ffb6c1 0%, #ffc8dd 25%, #e0b0ff 50%, transparent 70%),
+        radial-gradient(ellipse 80% 60% at 80% 90%, #a8e6cf 0%, #88d8b0 40%, transparent 70%),
+        radial-gradient(ellipse 60% 80% at 20% 70%, #ffd3a5 0%, #fdae6b 50%, transparent 70%),
+        linear-gradient(160deg, #1a0a2e 0%, #2d1b4e 30%, #4a2c6a 60%, #6b4a8a 100%);
+      background-color: #1a0a2e;
+    }
+
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.15;
+      background-image: 
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffd700' fill-opacity='0.2' fill-rule='evenodd'%3E%3Cpath d='M20 20c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 4-4 4-4-1.8-4-4zm0 0c0 2.2-1.8 4-4 4s-4-1.8-4-4 1.8-4 4-4 4 1.8 4 4z'/%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .container > * {
+      pointer-events: auto;
+    }
+
+    header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      text-align: center;
+      padding: clamp(8px, 2vw, 16px);
+      z-index: 10;
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      color: #fff;
+      text-shadow: 0 2px 20px rgba(255, 182, 193, 0.5);
+      letter-spacing: 0.02em;
+    }
+
+    /* Benji full screen */
+    .bear-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .belly-screen,
+    .belly-screen * {
+      pointer-events: auto;
+    }
+
+    .bear-wrapper {
+      position: relative;
+      isolation: isolate;
+      width: 100vmin;
+      height: 100vmin;
+      max-width: 100vw;
+      max-height: 100vh;
+      flex-shrink: 0;
+    }
+
+    /* Video container: back layer — stapled behind the bear */
+    .belly-screen {
+      position: absolute;
+      z-index: 0;
+      top: var(--bear-belly-top);
+      left: var(--bear-belly-left);
+      width: var(--bear-belly-width);
+      height: var(--bear-belly-height);
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.35);
+      background: #000;
+    }
+
+    /* Bear: front layer — sits on top; belly is cut out so video behind shows through */
+    .bear-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      filter: drop-shadow(0 10px 40px rgba(0,0,0,0.35));
+      pointer-events: none;
+      z-index: 1;
+      transform: translateZ(0);
+      /* Cut a hole in the belly so the video layer behind shows through */
+      -webkit-mask-image: radial-gradient(ellipse 42% 38% at 50% 67%, transparent, black);
+      mask-image: radial-gradient(ellipse 42% 38% at 50% 67%, transparent, black);
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      -webkit-mask-position: center;
+      mask-position: center;
+    }
+
+    .belly-screen video {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+    }
+
+    .belly-screen .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2d1b4e 0%, #4a2c6a 100%);
+      color: rgba(255,255,255,0.6);
+      font-size: clamp(0.65rem, 2vw, 0.8rem);
+      text-align: center;
+      padding: 8px;
+    }
+
+    .stories-panel {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      max-height: 50vh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      border-radius: 20px 20px 0 0;
+      padding: clamp(14px, 4vw, 20px);
+      padding-bottom: max(env(safe-area-inset-bottom), 16px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-bottom: none;
+      box-shadow: 0 -8px 40px rgba(0,0,0,0.25);
+    }
+
+    .stories-panel h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.1rem, 3.5vw, 1.35rem);
+      color: #ffd3a5;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .story-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .story-list button {
+      width: 100%;
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+      font-weight: 500;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s, transform 0.15s;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .story-list button:hover {
+      background: rgba(255, 211, 165, 0.35);
+      transform: translateX(4px);
+    }
+
+    .story-list button.active {
+      background: linear-gradient(135deg, #e0b0ff 0%, #c8a0e8 100%);
+      color: #1a0a2e;
+      border-color: rgba(255,255,255,0.4);
+    }
+
+    .story-list button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .controls button {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .controls button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #a8e6cf 0%, #88d8b0 100%);
+      color: #1a0a2e;
+    }
+
+    .btn-pause {
+      background: linear-gradient(135deg, #ffd3a5 0%, #fdae6b 100%);
+      color: #1a0a2e;
+    }
+
+    .story-text-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: clamp(0.9rem, 2.2vw, 1rem);
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .story-text-box::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .story-text-box::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+    }
+
+    @media (min-width: 600px) {
+      .stories-panel {
+        left: auto;
+        right: clamp(12px, 2vw, 24px);
+        bottom: clamp(12px, 2vw, 24px);
+        max-height: 85vh;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+      }
+
+      .story-text-box {
+        max-height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="bg-pattern"></div>
+
+  <div class="container">
+    <header>
+      <h1>📖 Read a Book with Benji Bear</h1>
+    </header>
+
+    <div class="bear-stage">
+      <div class="bear-wrapper">
+        <!-- 1) Video layer: stapled to the back of the bear (behind in z-space) -->
+        <div class="belly-screen" id="bellyScreen">
+          <video id="bellyVideo" loop muted playsinline>
+            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+          </video>
+          <div class="placeholder" id="bellyPlaceholder">Pick a story & press Play — Benji’s belly will show the video!</div>
+        </div>
+        <!-- 2) Bear layer: front of z-space, belly cut out so video behind shows through -->
+        <img
+          class="bear-img"
+          src="https://static.wixstatic.com/media/0caac7_270c1d931418400c855569c456faa8aa~mv2.png"
+          alt="Benji Bear"
+        />
+      </div>
+    </div>
+
+    <div class="stories-panel">
+      <h2>Stories & Poems</h2>
+      <ul class="story-list">
+        <li><button type="button" data-id="moon">🌙 The Little Star’s Wish</button></li>
+        <li><button type="button" data-id="bee">🐝 The Bumblebee’s Garden</button></li>
+        <li><button type="button" data-id="rain">🌈 After the Rain</button></li>
+        <li><button type="button" data-id="bear">🧸 Benji’s Favorite Poem</button></li>
+      </ul>
+
+      <div class="controls">
+        <button class="btn-play" id="btnPlay" type="button">▶ Play</button>
+        <button class="btn-pause" id="btnPause" type="button">⏸ Pause</button>
+      </div>
+
+      <div class="story-text-box" id="storyTextBox">
+        Pick a story above, then press Play. Benji will read it aloud and his belly will show the video!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bellyVideo = document.getElementById('bellyVideo');
+    const bellyPlaceholder = document.getElementById('bellyPlaceholder');
+    const storyTextBox = document.getElementById('storyTextBox');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnPause = document.getElementById('btnPause');
+
+    const stories = {
+      moon: {
+        title: "The Little Star's Wish",
+        text: "High above the clouds lived a little star named Twinkle. Every night she would shine as bright as she could, but she always wondered what it was like on the ground. One night, she made a wish: I want to see the flowers and the trees and the children sleeping in their beds. So she closed her eyes and sent her light down, down, down—and in their dreams, the children saw Twinkle dancing in a field of flowers. And Twinkle was happy.",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+      },
+      bee: {
+        title: "The Bumblebee's Garden",
+        text: "In a sunny garden there lived a bumblebee named Buzz. He loved to fly from flower to flower, collecting pollen and singing a happy buzz song. One day he found a flower that had no color. Don't be sad, said Buzz. I'll bring my friends. So all the bees came and shared their pollen, and soon the flower turned the brightest yellow. The garden had never looked so beautiful.",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+      },
+      rain: {
+        title: "After the Rain",
+        text: "When the rain stopped, the sky put on a rainbow. The puddles became tiny mirrors. Splash, splash went the children's boots. The worms came out to say hello. And the flowers drank the last drops and said thank you to the clouds. After the rain, everything was clean and new and full of sparkles.",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+      },
+      bear: {
+        title: "Benji's Favorite Poem",
+        text: "When the day is long and the sun goes down, I find my book and I don't make a sound. The words are like honey, so sweet and so warm. I read with my heart through the quiet and the storm. So open a book and sit with me here—this is Benji Bear, and I love you, my dear.",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"
+      }
+    };
+
+    let currentStoryId = null;
+    let synth = window.speechSynthesis;
+    let utterance = null;
+
+    function speak(text) {
+      if (synth.speaking) synth.cancel();
+      utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      const voice = speechSynthesis.getVoices().find(v => v.name.includes('Samantha')) || speechSynthesis.getVoices()[0];
+      if (voice) utterance.voice = voice;
+      synth.speak(utterance);
+    }
+
+    function stopSpeaking() {
+      synth.cancel();
+    }
+
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    document.querySelectorAll('.story-list button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const story = stories[id];
+        if (!story) return;
+        document.querySelectorAll('.story-list button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStoryId = id;
+        storyTextBox.textContent = story.text;
+        bellyPlaceholder.style.display = 'none';
+        bellyVideo.style.display = 'block';
+        bellyVideo.src = story.videoUrl;
+        bellyVideo.load();
+        stopSpeaking();
+      });
+    });
+
+    btnPlay.addEventListener('click', () => {
+      if (!currentStoryId) return;
+      const story = stories[currentStoryId];
+      bellyVideo.play().catch(() => {});
+      speak(story.text);
+    });
+
+    btnPause.addEventListener('click', () => {
+      bellyVideo.pause();
+      stopSpeaking();
+    });
+
+    bellyVideo.addEventListener('play', () => { bellyPlaceholder.style.display = 'none'; });
+    bellyVideo.addEventListener('pause', () => {});
+  </script>
+</body>
+</html>

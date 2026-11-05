@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oregon Trail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --trail-brown: #3d2914;
+      --parchment: #e8dcc4;
+      --amber: #c9a227;
+      --deep-wood: #1a1208;
+      --dust: #8b7355;
+    }
+
+    html, body {
+      min-height: 100%;
+      overflow: hidden;
+      background: var(--deep-wood);
+      font-family: 'Special Elite', 'Courier New', monospace;
+      color: var(--parchment);
+    }
+
+    /* ----- Game frame (CRT / cabinet feel) ----- */
+    .game-frame {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.4) 100%),
+        linear-gradient(180deg, var(--deep-wood) 0%, #0d0804 100%);
+    }
+
+    .game-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 3rem);
+      border: 8px solid var(--trail-brown);
+      border-radius: 4px;
+      box-shadow:
+        inset 0 0 60px rgba(0,0,0,0.7),
+        0 0 0 2px var(--dust),
+        0 12px 40px rgba(0,0,0,0.8);
+      overflow: hidden;
+      background: #000;
+    }
+
+    /* ----- All screens (title, transition, segments) ----- */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .screen.is-active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 2;
+    }
+
+    .screen video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* ----- TITLE SCREEN ----- */
+    .title-screen {
+      cursor: pointer;
+    }
+    .title-screen .screen__overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        transparent 50%,
+        rgba(0,0,0,0.85) 100%
+      );
+      pointer-events: none;
+    }
+    .title-screen .screen__content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .title-screen .screen__title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: clamp(0.5rem, 3vw, 0.75rem);
+      color: var(--amber);
+      text-shadow: 0 0 20px rgba(201, 162, 39, 0.5);
+      letter-spacing: 0.2em;
+      margin-bottom: 1.5rem;
+      line-height: 1.8;
+    }
+    .title-screen .screen__prompt {
+      font-size: clamp(0.65rem, 2.5vw, 0.85rem);
+      letter-spacing: 0.25em;
+      color: var(--parchment);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ----- TRANSITION SCREEN ----- */
+    .transition-screen {
+      cursor: pointer;
+    }
+    .transition-screen .transition-video:not(.is-active) {
+      display: none;
+    }
+    .transition-screen .screen__overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+    .transition-screen .screen__content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1rem;
+    }
+    .transition-screen .screen__prompt {
+      font-size: clamp(0.6rem, 2vw, 0.75rem);
+      letter-spacing: 0.2em;
+      color: var(--parchment);
+      opacity: 0.9;
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    /* ----- SEGMENT SCREENS (content videos) ----- */
+    .segment-screen {
+      cursor: pointer;
+    }
+    .segment-screen .screen__content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+    .segment-screen .screen__prompt {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(0.55rem, 1.8vw, 0.7rem);
+      letter-spacing: 0.15em;
+      color: rgba(232, 220, 196, 0.85);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    /* ----- HEADER VIDEO (after title) ----- */
+    .header-video-screen .screen__overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.2);
+      pointer-events: none;
+    }
+    .header-video-screen .screen__prompt {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(0.55rem, 1.8vw, 0.7rem);
+      letter-spacing: 0.15em;
+      color: rgba(232, 220, 196, 0.9);
+      animation: blink 1.2s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    /* ----- HOME SCREEN (survival questions) ----- */
+    .home-screen {
+      background: #0d0804;
+      cursor: default;
+    }
+    .home-screen .home-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://static.wixstatic.com/media/0caac7_ca96ade70f2e4e29a394d69eebe879ce~mv2.png') center/cover no-repeat;
+      opacity: 0.85;
+    }
+    .home-screen .screen__overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13,8,4,0.6) 0%, rgba(13,8,4,0.85) 50%, rgba(13,8,4,0.95) 100%);
+      pointer-events: none;
+    }
+    .home-screen .screen__content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .home-screen .home-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: clamp(0.45rem, 2.5vw, 0.65rem);
+      color: var(--amber);
+      letter-spacing: 0.15em;
+      margin-bottom: 0.75rem;
+      line-height: 1.6;
+    }
+    .home-screen .home-subtitle {
+      font-size: clamp(0.5rem, 1.8vw, 0.6rem);
+      letter-spacing: 0.2em;
+      color: var(--parchment);
+      margin-bottom: 1.25rem;
+      opacity: 0.9;
+    }
+    .home-screen .question-text {
+      font-size: clamp(0.55rem, 2vw, 0.7rem);
+      color: var(--parchment);
+      letter-spacing: 0.1em;
+      line-height: 1.7;
+      max-width: 28em;
+      margin: 0 auto 1rem;
+    }
+    .home-screen .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .home-screen .choice-btn {
+      font-family: 'Special Elite', 'Courier New', monospace;
+      font-size: clamp(0.5rem, 1.6vw, 0.6rem);
+      letter-spacing: 0.1em;
+      color: var(--parchment);
+      background: rgba(61, 41, 20, 0.8);
+      border: 2px solid var(--dust);
+      padding: 0.5rem 1rem;
+      min-width: 200px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .home-screen .choice-btn:hover {
+      background: var(--trail-brown);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .home-screen .choice-btn:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+    .home-screen .result-feedback {
+      font-size: clamp(0.5rem, 1.6vw, 0.6rem);
+      color: var(--amber);
+      margin-top: 1rem;
+      letter-spacing: 0.1em;
+      min-height: 1.5em;
+    }
+    .home-screen .question-progress {
+      margin-top: 1rem;
+      font-size: clamp(0.45rem, 1.4vw, 0.55rem);
+      letter-spacing: 0.15em;
+      color: var(--dust);
+    }
+
+    /* ----- COMPLETION SCREEN ----- */
+    .completion-screen {
+      background: #0d0804;
+      cursor: pointer;
+    }
+    .completion-screen .completion-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://static.wixstatic.com/media/0caac7_ca96ade70f2e4e29a394d69eebe879ce~mv2.png') center/cover no-repeat;
+      opacity: 0.9;
+    }
+    .completion-screen .screen__overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13,8,4,0.5) 0%, rgba(13,8,4,0.85) 100%);
+      pointer-events: none;
+    }
+    .completion-screen .screen__content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .completion-screen .completion-text {
+      font-size: clamp(0.55rem, 2vw, 0.7rem);
+      color: var(--parchment);
+      letter-spacing: 0.1em;
+      line-height: 1.7;
+      max-width: 24em;
+      margin: 0 auto 1.5rem;
+    }
+    .completion-screen .completion-prompt {
+      font-size: clamp(0.5rem, 1.6vw, 0.65rem);
+      letter-spacing: 0.2em;
+      color: var(--amber);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    /* ----- Scanline effect (optional game feel) ----- */
+    .game-viewport::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.06) 2px,
+        rgba(0,0,0,0.06) 4px
+      );
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-frame">
+    <div class="game-viewport">
+      <!-- TITLE SCREEN -->
+      <div class="screen title-screen is-active" data-screen="title" role="button" tabindex="0">
+        <video id="video-title" playsinline muted loop>
+          <source src="https://video.wixstatic.com/video/0caac7_999ecd87fcf141b0bb8544defe7c88b3/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <div class="screen__overlay"></div>
+        <div class="screen__content">
+          <p class="screen__title">The Oregon Trail</p>
+          <p class="screen__prompt">PRESS ENTER OR CLICK TO BEGIN</p>
+        </div>
+      </div>
+
+      <!-- HEADER VIDEO (Oregon Trail intro after title) -->
+      <div class="screen header-video-screen" data-screen="header-video" role="button" tabindex="0">
+        <video id="video-header" playsinline muted>
+          <source src="https://video.wixstatic.com/video/0caac7_20094b0730af42f29cadb242a5ea849a/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <div class="screen__overlay"></div>
+        <div class="screen__content">
+          <p class="screen__prompt">CLICK TO CONTINUE</p>
+        </div>
+      </div>
+
+      <!-- HOME SCREEN (survival questions) -->
+      <div class="screen home-screen" data-screen="home">
+        <div class="home-bg"></div>
+        <div class="screen__overlay"></div>
+        <div class="screen__content">
+          <p class="home-title">Survival on the Trail</p>
+          <p class="home-subtitle" id="home-subtitle">Answer wisely — your journey depends on it.</p>
+          <p class="question-text" id="question-text"></p>
+          <div class="choices" id="choices"></div>
+          <p class="result-feedback" id="result-feedback"></p>
+          <p class="question-progress" id="question-progress"></p>
+        </div>
+      </div>
+
+      <!-- COMPLETION SCREEN (after all questions + videos) -->
+      <div class="screen completion-screen" data-screen="completion" role="button" tabindex="0">
+        <div class="home-bg completion-bg"></div>
+        <div class="screen__overlay"></div>
+        <div class="screen__content">
+          <p class="home-title">Survival guide complete</p>
+          <p class="completion-text" id="completion-text">You've learned the basics of the trail. Click anywhere to return.</p>
+          <p class="screen__prompt completion-prompt">CLICK TO RETURN</p>
+        </div>
+      </div>
+
+      <!-- TRANSITION SCREEN (reused between segments; videos rotate) -->
+      <div class="screen transition-screen" data-screen="transition" role="button" tabindex="0">
+        <video id="video-transition-1" class="transition-video" playsinline muted>
+          <source src="https://video.wixstatic.com/video/0caac7_20094b0730af42f29cadb242a5ea849a/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <video id="video-transition-2" class="transition-video" playsinline muted>
+          <source src="https://video.wixstatic.com/video/0caac7_35a9a7a071b9458083565f2417493839/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <div class="screen__overlay"></div>
+        <div class="screen__content">
+          <p class="screen__prompt">CONTINUE</p>
+        </div>
+      </div>
+
+      <!-- SEGMENT 1 -->
+      <div class="screen segment-screen" data-screen="segment-1" role="button" tabindex="0">
+        <video id="video-segment-1" playsinline muted>
+          <source src="https://video.wixstatic.com/video/0caac7_0c9b221f09b047b4bb6dc0ab22653a1a/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <div class="screen__content">
+          <p class="screen__prompt">CLICK TO CONTINUE</p>
+        </div>
+      </div>
+
+      <!-- SEGMENT 2 -->
+      <div class="screen segment-screen" data-screen="segment-2" role="button" tabindex="0">
+        <video id="video-segment-2" playsinline muted>
+          <source src="https://video.wixstatic.com/video/0caac7_9d52d5f6c05a447db439bfc3c8fb5a69/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <div class="screen__content">
+          <p class="screen__prompt">CLICK TO CONTINUE</p>
+        </div>
+      </div>
+
+      <!-- SEGMENT 3 -->
+      <div class="screen segment-screen" data-screen="segment-3" role="button" tabindex="0">
+        <video id="video-segment-3" playsinline muted>
+          <source src="https://video.wixstatic.com/video/0caac7_df171115fa7147e3b5cb6166222caa82/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <div class="screen__content">
+          <p class="screen__prompt">CLICK TO CONTINUE</p>
+        </div>
+      </div>
+
+      <!-- SEGMENT 4 -->
+      <div class="screen segment-screen" data-screen="segment-4" role="button" tabindex="0">
+        <video id="video-segment-4" playsinline muted>
+          <source src="https://video.wixstatic.com/video/0caac7_1b471d00c4d64476b92e6f4c554f2e21/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <div class="screen__content">
+          <p class="screen__prompt">CLICK TO CONTINUE</p>
+        </div>
+      </div>
+
+      <!-- SEGMENT 5 -->
+      <div class="screen segment-screen" data-screen="segment-5" role="button" tabindex="0">
+        <video id="video-segment-5" playsinline muted>
+          <source src="https://video.wixstatic.com/video/0caac7_c76c99309b514e7cbfd2270a155284fc/720p/mp4/file.mp4" type="video/mp4">
+        </video>
+        <div class="screen__content">
+          <p class="screen__prompt">CLICK TO CONTINUE</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const titleScreen = document.querySelector('.title-screen');
+      const headerVideoScreen = document.querySelector('.header-video-screen');
+      const homeScreen = document.querySelector('.home-screen');
+      const completionScreen = document.querySelector('.completion-screen');
+      const transitionScreen = document.querySelector('.transition-screen');
+      const segmentScreens = document.querySelectorAll('.segment-screen');
+
+      const videoTitle = document.getElementById('video-title');
+      const videoHeader = document.getElementById('video-header');
+      const videoTransition1 = document.getElementById('video-transition-1');
+      const videoTransition2 = document.getElementById('video-transition-2');
+      const videoSegment1 = document.getElementById('video-segment-1');
+      const videoSegment2 = document.getElementById('video-segment-2');
+      const videoSegment3 = document.getElementById('video-segment-3');
+      const videoSegment4 = document.getElementById('video-segment-4');
+      const videoSegment5 = document.getElementById('video-segment-5');
+
+      const segmentVideos = [videoSegment1, videoSegment2, videoSegment3, videoSegment4, videoSegment5];
+      const transitionVideos = [videoTransition1, videoTransition2];
+      const allVideos = [videoTitle, videoHeader, videoTransition1, videoTransition2, videoSegment1, videoSegment2, videoSegment3, videoSegment4, videoSegment5];
+      const allScreens = document.querySelectorAll('.screen');
+      let audioUnlocked = false;
+      let transitionIndex = 0;
+      let currentTransitionVideo = null;
+      let currentQuestionIndex = 0;
+      let answered = false;
+
+      var survivalQuestions = [
+        {
+          question: 'Your wagon is overloaded. What do you leave behind to lighten the load?',
+          choices: [
+            { text: 'Extra food and water', correct: false, feedback: 'Never leave food or water. You\'ll need every bit on the trail.' },
+            { text: 'Furniture and non-essentials', correct: true, feedback: 'Right. Keep food, water, tools, and spare parts. Leave the rest.' },
+            { text: 'Spare wagon parts and tools', correct: false, feedback: 'Tools and parts can save your life when the wagon breaks.' }
+          ],
+          videoIndex: 0
+        },
+        {
+          question: 'You reach a rushing river. How do you cross?',
+          choices: [
+            { text: 'Ford the river — drive the wagon straight across', correct: false, feedback: 'Rivers were deadly. Many pioneers lost wagons and lives fording.' },
+            { text: 'Caulk the wagon and float across', correct: false, feedback: 'Risky. If the wagon tips or fills, you lose everything.' },
+            { text: 'Wait for a ferry or find a calmer crossing', correct: true, feedback: 'Patience saved lives. Ferries and shallow crossings were the safer choice.' }
+          ],
+          videoIndex: 1
+        },
+        {
+          question: 'A member of your party has dysentery. What do you do?',
+          choices: [
+            { text: 'Keep traveling and hope they recover', correct: false, feedback: 'Pushing on made it worse. Rest and clean water were essential.' },
+            { text: 'Rest a day, keep them hydrated, and boil water', correct: true, feedback: 'Correct. Rest and clean water were the only real help on the trail.' },
+            { text: 'Leave them behind so the party can move faster', correct: false, feedback: 'Families stuck together. No one was left behind.' }
+          ],
+          videoIndex: 2
+        },
+        {
+          question: 'You\'re running low on food. How do you ration?',
+          choices: [
+            { text: 'Eat the same amount until it\'s gone', correct: false, feedback: 'Rations had to be cut as the journey went on or everyone starved.' },
+            { text: 'Cut rations gradually and hunt when possible', correct: true, feedback: 'Right. Rationing and hunting kept many parties alive to Oregon.' },
+            { text: 'Skip meals to save food for the end', correct: false, feedback: 'Weak travelers didn\'t make it. Steady, reduced rations worked better.' }
+          ],
+          videoIndex: 3
+        },
+        {
+          question: 'Winter is coming and you\'re still on the trail. What\'s the best move?',
+          choices: [
+            { text: 'Speed up and push through to Oregon', correct: false, feedback: 'Pushing too hard led to breakdowns, exposure, and disaster.' },
+            { text: 'Find a place to winter over and continue in spring', correct: true, feedback: 'Correct. Many parties had to winter over. Survival first.' },
+            { text: 'Abandon the wagon and walk the rest of the way', correct: false, feedback: 'Without the wagon you had no shelter or supplies. Too dangerous.' }
+          ],
+          videoIndex: 4
+        }
+      ];
+
+      function unlockAudio() {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+        allVideos.forEach(function (v) { v.muted = false; });
+      }
+
+      function showScreen(screen) {
+        allScreens.forEach(function (s) { s.classList.remove('is-active'); });
+        screen.classList.add('is-active');
+      }
+
+      function playThen(screen, video, next) {
+        showScreen(screen);
+        video.currentTime = 0;
+        video.muted = !audioUnlocked;
+        video.play().catch(function () {});
+        video.onended = function () {
+          video.onended = null;
+          if (next) next();
+        };
+      }
+
+      function playTransitionThen(next) {
+        transitionVideos.forEach(function (v) { v.classList.remove('is-active'); });
+        var video = transitionVideos[transitionIndex % transitionVideos.length];
+        transitionIndex += 1;
+        currentTransitionVideo = video;
+        video.classList.add('is-active');
+        playThen(transitionScreen, video, next);
+      }
+
+      function showHomeQuestion() {
+        showScreen(homeScreen);
+        var q = survivalQuestions[currentQuestionIndex];
+        var total = survivalQuestions.length;
+        document.getElementById('question-text').textContent = q.question;
+        document.getElementById('result-feedback').textContent = '';
+        document.getElementById('question-progress').textContent = 'Question ' + (currentQuestionIndex + 1) + ' of ' + total;
+        var choicesEl = document.getElementById('choices');
+        choicesEl.innerHTML = '';
+        q.choices.forEach(function (c) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.textContent = c.text;
+          btn.dataset.correct = String(c.correct);
+          btn.dataset.feedback = c.feedback;
+          btn.dataset.videoIndex = String(q.videoIndex);
+          choicesEl.appendChild(btn);
+        });
+        answered = false;
+      }
+
+      function playSegmentThen(segmentIndex, next) {
+        var screen = segmentScreens[segmentIndex];
+        var video = segmentVideos[segmentIndex];
+        playThen(screen, video, next);
+      }
+
+      function onChoiceClick(e) {
+        var btn = e.target;
+        if (!btn || !btn.classList || !btn.classList.contains('choice-btn') || answered) return;
+        answered = true;
+        var feedback = btn.dataset.feedback;
+        var videoIndex = parseInt(btn.dataset.videoIndex, 10);
+        if (isNaN(videoIndex) || videoIndex < 0 || videoIndex >= segmentVideos.length) {
+          videoIndex = currentQuestionIndex;
+        }
+        document.getElementById('result-feedback').textContent = feedback;
+        document.querySelectorAll('#choices .choice-btn').forEach(function (b) { b.disabled = true; });
+        playSegmentThen(videoIndex, function () {
+          currentQuestionIndex += 1;
+          if (currentQuestionIndex < survivalQuestions.length) {
+            showHomeQuestion();
+          } else {
+            showScreen(completionScreen);
+          }
+        });
+      }
+
+      function onTitleClick() {
+        unlockAudio();
+        videoTitle.pause();
+        currentQuestionIndex = 0;
+        playThen(headerVideoScreen, videoHeader, function () {
+          showHomeQuestion();
+        });
+      }
+
+      function onHeaderVideoClick() {
+        if (!headerVideoScreen.classList.contains('is-active')) return;
+        videoHeader.pause();
+        videoHeader.currentTime = videoHeader.duration || 999;
+        if (videoHeader.onended) videoHeader.onended();
+      }
+
+      function returnToTitle() {
+        currentQuestionIndex = 0;
+        videoTitle.currentTime = 0;
+        videoTitle.muted = !audioUnlocked;
+        videoTitle.play().catch(function () {});
+        showScreen(titleScreen);
+        attachTitleStart();
+      }
+
+      function onCompletionClick() {
+        if (!completionScreen.classList.contains('is-active')) return;
+        returnToTitle();
+      }
+
+      function onTransitionClick() {
+        if (!currentTransitionVideo) return;
+        currentTransitionVideo.pause();
+        currentTransitionVideo.currentTime = currentTransitionVideo.duration || 0;
+        if (currentTransitionVideo.onended) currentTransitionVideo.onended();
+      }
+
+      function onSegmentClick(segmentIndex) {
+        var v = segmentVideos[segmentIndex];
+        if (!v) return;
+        v.pause();
+        v.currentTime = v.duration || 0;
+        if (v.onended) v.onended();
+      }
+
+      function attachTitleStart() {
+        titleScreen.addEventListener('click', onTitleClick, { once: true });
+      }
+      attachTitleStart();
+      document.addEventListener('keydown', function (e) {
+        if (e.code !== 'Enter' && e.code !== 'Space') return;
+        if (titleScreen.classList.contains('is-active')) {
+          e.preventDefault();
+          onTitleClick();
+          return;
+        }
+        if (completionScreen.classList.contains('is-active')) {
+          e.preventDefault();
+          onCompletionClick();
+        }
+      });
+
+      headerVideoScreen.addEventListener('click', onHeaderVideoClick);
+      homeScreen.addEventListener('click', onChoiceClick);
+      completionScreen.addEventListener('click', onCompletionClick);
+
+      transitionScreen.addEventListener('click', function () {
+        onTransitionClick();
+      });
+
+      segmentScreens[0].addEventListener('click', function () { onSegmentClick(0); });
+      segmentScreens[1].addEventListener('click', function () { onSegmentClick(1); });
+      segmentScreens[2].addEventListener('click', function () { onSegmentClick(2); });
+      segmentScreens[3].addEventListener('click', function () { onSegmentClick(3); });
+      segmentScreens[4].addEventListener('click', function () { onSegmentClick(4); });
+
+      videoTitle.play().catch(function () {});
+    })();
+  </script>
+</body>
+</html>

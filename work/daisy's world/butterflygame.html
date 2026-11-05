@@ -1,0 +1,3995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Butterfly Flight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Georgia', serif;
+    background: linear-gradient(180deg, #ffd9ec 0%, #fbb6d0 35%, #c8a2dc 75%, #8e6fb5 100%);
+  }
+
+  #sky {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .night-nebula {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+    transition: opacity 1.6s ease;
+  }
+  body.night .night-nebula {
+    opacity: 0.88;
+  }
+
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    filter: blur(4px);
+    box-shadow:
+      40px 10px 0 -5px rgba(255, 255, 255, 0.85),
+      -40px 10px 0 -8px rgba(255, 255, 255, 0.85),
+      20px -10px 0 -10px rgba(255, 255, 255, 0.85);
+    animation: drift linear infinite;
+  }
+
+  @keyframes drift {
+    from { transform: translateX(-200px); }
+    to   { transform: translateX(110vw); }
+  }
+
+  .sparkle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px 2px #fff, 0 0 18px 4px rgba(255, 230, 250, 0.8);
+    animation: twinkle 2.5s ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.6); }
+    50%      { opacity: 1;   transform: scale(1.2); }
+  }
+
+  /* Opening splash — butterflies + CTA */
+  .entrance-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 6000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -5%, rgba(255, 255, 255, 0.55) 0%, transparent 52%),
+      radial-gradient(ellipse 55% 45% at 85% 90%, rgba(220, 180, 255, 0.4) 0%, transparent 48%),
+      radial-gradient(ellipse 45% 35% at 10% 75%, rgba(255, 200, 230, 0.45) 0%, transparent 45%),
+      linear-gradient(168deg, #ffd9ec 0%, #fbb6d0 38%, #c8a2dc 72%, #8e6fb5 100%);
+    transition: opacity 0.65s ease, visibility 0.65s ease;
+  }
+  .entrance-screen.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .entrance-bg-sheen {
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.12) 0%, transparent 55%);
+    animation: entranceSheen 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes entranceSheen {
+    0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.6; }
+    50%      { transform: rotate(12deg) scale(1.08); opacity: 1; }
+  }
+  .entrance-butterflies {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .entrance-morph {
+    position: absolute;
+    pointer-events: none;
+    animation: entranceDrift 17s ease-in-out infinite;
+  }
+  .entrance-morph img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 18px rgba(70, 35, 100, 0.28));
+    animation: entranceFlap 0.19s ease-in-out infinite alternate;
+  }
+  @keyframes entranceDrift {
+    0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+    25%      { transform: translate(28px, -24px) rotate(8deg); }
+    50%      { transform: translate(-18px, 18px) rotate(-5deg); }
+    75%      { transform: translate(22px, 12px) rotate(7deg); }
+  }
+  @keyframes entranceFlap {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0.74); }
+  }
+  .entrance-butterflies .entrance-morph:nth-child(1)  { left: 7%;  top: 14%; width: 72px; height: 72px; animation-duration: 15s; animation-delay: -2s; }
+  .entrance-butterflies .entrance-morph:nth-child(2)  { left: 82%; top: 10%; width: 52px; height: 52px; animation-duration: 19s; animation-delay: -5s; filter: hue-rotate(35deg); }
+  .entrance-butterflies .entrance-morph:nth-child(3)  { left: 18%; top: 72%; width: 58px; height: 58px; animation-duration: 21s; animation-delay: -8s; filter: hue-rotate(120deg); }
+  .entrance-butterflies .entrance-morph:nth-child(4)  { left: 88%; top: 58%; width: 68px; height: 68px; animation-duration: 16s; animation-delay: -1s; filter: hue-rotate(200deg); }
+  .entrance-butterflies .entrance-morph:nth-child(5)  { left: 42%; top: 8%;  width: 44px; height: 44px; animation-duration: 23s; animation-delay: -11s; }
+  .entrance-butterflies .entrance-morph:nth-child(6)  { left: 58%; top: 78%; width: 76px; height: 76px; animation-duration: 18s; animation-delay: -4s; filter: hue-rotate(280deg); }
+  .entrance-butterflies .entrance-morph:nth-child(7)  { left: 3%;  top: 44%; width: 56px; height: 56px; animation-duration: 20s; animation-delay: -7s; }
+  .entrance-butterflies .entrance-morph:nth-child(8)  { left: 92%; top: 32%; width: 48px; height: 48px; animation-duration: 14s; animation-delay: -9s; filter: hue-rotate(60deg); }
+  .entrance-butterflies .entrance-morph:nth-child(9)  { left: 28%; top: 28%; width: 40px; height: 40px; animation-duration: 22s; animation-delay: -3s; }
+  .entrance-butterflies .entrance-morph:nth-child(10) { left: 68%; top: 22%; width: 62px; height: 62px; animation-duration: 17s; animation-delay: -6s; filter: hue-rotate(160deg); }
+  .entrance-butterflies .entrance-morph:nth-child(11) { left: 50%; top: 88%; width: 54px; height: 54px; animation-duration: 24s; animation-delay: -12s; transform-origin: center center; }
+  .entrance-butterflies .entrance-morph:nth-child(12) { left: 12%; top: 88%; width: 46px; height: 46px; animation-duration: 19s; animation-delay: -10s; filter: hue-rotate(320deg); }
+  .entrance-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 32px 28px 40px;
+    max-width: min(420px, 90vw);
+  }
+  .entrance-title {
+    margin: 0 0 10px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(2.4rem, 7vw, 3.4rem);
+    font-weight: 500;
+    font-style: italic;
+    color: #4a2560;
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5), 0 8px 28px rgba(120, 60, 140, 0.25);
+  }
+  .entrance-tagline {
+    margin: 0 0 28px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: rgba(74, 37, 96, 0.82);
+    letter-spacing: 0.06em;
+  }
+  .color-picker-section {
+    margin: 0 0 22px;
+  }
+  .color-picker-label {
+    display: block;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 0.95rem;
+    font-style: italic;
+    color: rgba(74, 37, 96, 0.8);
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+  }
+  .color-swatches {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .color-swatch {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 8px rgba(60, 25, 80, 0.2);
+    padding: 0;
+    background: none;
+    appearance: none;
+  }
+  .color-swatch img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: entranceFlap 0.19s ease-in-out infinite alternate;
+  }
+  .color-swatch:hover {
+    transform: scale(1.12);
+    box-shadow: 0 4px 16px rgba(120, 50, 180, 0.35);
+  }
+  .color-swatch.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px rgba(120, 50, 180, 0.5), 0 4px 18px rgba(120, 50, 180, 0.4);
+    transform: scale(1.15);
+  }
+
+  .entrance-cta {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    padding: 16px 36px;
+    border-radius: 999px;
+    color: #fffdf8;
+    background: linear-gradient(180deg, #7a4a9a 0%, #5a2d72 45%, #3d1d52 100%);
+    box-shadow:
+      0 4px 0 #2a1538,
+      0 8px 28px rgba(60, 25, 80, 0.45);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    animation: entranceCtaGlow 2.6s ease-in-out infinite;
+  }
+  .entrance-cta:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 5px 0 #2a1538,
+      0 14px 36px rgba(90, 40, 120, 0.5);
+  }
+  .entrance-cta:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 #2a1538, 0 4px 16px rgba(60, 25, 80, 0.4);
+  }
+  @keyframes entranceCtaGlow {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.08); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .entrance-bg-sheen,
+    .entrance-morph,
+    .entrance-morph img,
+    .entrance-cta {
+      animation: none !important;
+    }
+    .entrance-morph img {
+      transform: scaleX(0.88);
+    }
+  }
+
+  /* Sun in the sky */
+  .celestial {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    transition: filter 1.5s ease;
+  }
+  .celestial .body {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    transition: background 1.5s ease, box-shadow 1.5s ease;
+    position: relative;
+  }
+  .celestial.sun .body {
+    background: radial-gradient(circle at 40% 38%, #fffacc 0%, #ffe770 40%, #ffae2a 90%);
+    box-shadow:
+      0 0 40px 18px rgba(255, 220, 100, 0.7),
+      0 0 90px 45px rgba(255, 190, 70, 0.45),
+      0 0 160px 80px rgba(255, 170, 50, 0.18);
+    animation: sunPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+  }
+
+  .celestial .ray {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 80px;
+    margin-left: -2px;
+    margin-top: -40px;
+    background: linear-gradient(180deg, transparent 0%, rgba(255, 230, 130, 0.6) 50%, transparent 100%);
+    border-radius: 2px;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+  }
+  .celestial.sun .ray {
+    opacity: 0.9;
+    animation: rayShimmer 4s linear infinite;
+  }
+  .celestial.moon .ray {
+    opacity: 0;
+  }
+  @keyframes rayShimmer {
+    0%, 100% { opacity: 0.9; }
+    50%      { opacity: 0.5; }
+  }
+
+  /* Moon */
+  .celestial.moon .body {
+    background: radial-gradient(circle at 32% 32%, #fbfbff 0%, #d8dced 50%, #9098b8 100%);
+    box-shadow:
+      0 0 30px 12px rgba(220, 230, 255, 0.55),
+      0 0 70px 28px rgba(180, 200, 255, 0.3);
+    animation: none;
+  }
+  .celestial.moon .body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 28% 38%, rgba(110, 120, 150, 0.45) 6px, transparent 7px),
+      radial-gradient(circle at 68% 52%, rgba(110, 120, 150, 0.4)  9px, transparent 10px),
+      radial-gradient(circle at 46% 72%, rgba(110, 120, 150, 0.35) 5px, transparent 6px),
+      radial-gradient(circle at 78% 28%, rgba(110, 120, 150, 0.4)  4px, transparent 5px),
+      radial-gradient(circle at 22% 70%, rgba(110, 120, 150, 0.35) 4px, transparent 5px);
+  }
+
+  /* Day/night sky and scene tint */
+  body {
+    transition: background 1.6s ease;
+  }
+  body.night {
+    background: #06050c;
+  }
+  .cloud { transition: opacity 1.5s ease, filter 1.5s ease; }
+  body.night .cloud {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  #hills .hill { transition: filter 1.5s ease; }
+  body.night #hills .hill { filter: brightness(0.45) saturate(0.55); }
+
+  #ground { transition: filter 1.5s ease; }
+  body.night #ground { filter: brightness(0.5) saturate(0.65); }
+
+  .sparkle { transition: opacity 1.5s ease, box-shadow 1.5s ease; }
+  body.night .sparkle {
+    opacity: 1;
+    box-shadow: 0 0 14px 3px #fff, 0 0 28px 6px rgba(190, 210, 255, 0.95);
+  }
+
+  .flower, .grass, .scenery { transition: filter 1.5s ease; }
+  body.night .flower, body.night .grass {
+    filter: brightness(0.6) saturate(0.85);
+  }
+
+  body.night .scenery {
+    filter:
+      brightness(0.85) saturate(0.9)
+      drop-shadow(0 0 28px rgba(255, 210, 120, 0.55))
+      drop-shadow(0 0 60px rgba(255, 180, 80, 0.3));
+  }
+  .scenery .building-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    border-radius: 6px;
+    background:
+      radial-gradient(ellipse 18% 22% at 28% 52%, rgba(255, 220, 130, 0.45) 0%, transparent 100%),
+      radial-gradient(ellipse 14% 18% at 52% 48%, rgba(255, 230, 160, 0.4) 0%, transparent 100%),
+      radial-gradient(ellipse 16% 20% at 72% 50%, rgba(255, 210, 120, 0.42) 0%, transparent 100%),
+      radial-gradient(ellipse 12% 14% at 38% 38%, rgba(255, 240, 180, 0.3) 0%, transparent 100%),
+      radial-gradient(ellipse 10% 12% at 62% 36%, rgba(255, 235, 170, 0.28) 0%, transparent 100%),
+      radial-gradient(ellipse 60% 40% at 50% 70%, rgba(255, 200, 100, 0.12) 0%, transparent 100%);
+    mix-blend-mode: screen;
+  }
+  body.night .scenery .building-glow {
+    opacity: 1;
+  }
+
+  .scenery .building-warmth {
+    position: absolute;
+    bottom: -10px;
+    left: 10%;
+    width: 80%;
+    height: 40%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    background: radial-gradient(ellipse 100% 80% at 50% 100%, rgba(255, 190, 90, 0.18) 0%, transparent 70%);
+    filter: blur(12px);
+  }
+  body.night .scenery .building-warmth {
+    opacity: 1;
+  }
+
+  #meadow-asteroid-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    overflow: hidden;
+    pointer-events: none;
+    perspective: 1000px;
+    perspective-origin: center center;
+    transform-style: preserve-3d;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+  body.asteroid-show-active #meadow-asteroid-stage {
+    opacity: 1;
+    visibility: visible;
+  }
+  .meadow-asteroid {
+    position: absolute;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 1;
+    animation: meadowAsteroidFly linear forwards;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+  @keyframes meadowAsteroidFly {
+    0% {
+      transform: translateX(-100vw) translateY(8vh) translateZ(500px) scale(20) rotate(0deg);
+      opacity: 1;
+    }
+    90% { opacity: 1; }
+    100% {
+      transform: translateX(100vw) translateY(-95vh) translateZ(-20000px) scale(14) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  .asteroid-cta {
+    position: fixed;
+    top: 54px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 20;
+    padding: 10px 26px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #e8d5f5;
+    background: linear-gradient(135deg, rgba(60, 20, 90, 0.72), rgba(25, 10, 50, 0.82));
+    border: 1px solid rgba(200, 160, 255, 0.25);
+    border-radius: 24px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 18px rgba(120, 60, 180, 0.25), inset 0 1px 0 rgba(255,255,255,0.08);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s ease, box-shadow 0.3s ease;
+    white-space: nowrap;
+  }
+  .asteroid-cta.is-running {
+    background: linear-gradient(135deg, rgba(90, 30, 120, 0.85), rgba(50, 15, 70, 0.95));
+  }
+  .asteroid-cta.visible {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+  .asteroid-cta:hover {
+    box-shadow: 0 4px 28px rgba(160, 100, 220, 0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+    color: #fff;
+  }
+
+  @keyframes asteroidCtaPulse {
+    0%, 100% { box-shadow: 0 2px 18px rgba(120, 60, 180, 0.25), inset 0 1px 0 rgba(255,255,255,0.08); }
+    50%      { box-shadow: 0 2px 28px rgba(160, 100, 240, 0.45), inset 0 1px 0 rgba(255,255,255,0.12); }
+  }
+  .asteroid-cta.visible {
+    animation: asteroidCtaPulse 3s ease-in-out infinite;
+  }
+
+  /* Day/night switch flash */
+  .day-night-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8000;
+    background: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), rgba(255, 255, 255, 0.85) 0%, transparent 60%);
+    opacity: 0;
+    animation: dnFlash 1.2s ease-out forwards;
+  }
+  @keyframes dnFlash {
+    0%   { opacity: 0; }
+    20%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* Distant rolling hills behind the action */
+  #hills {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 70px;
+    height: 140px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  #hills .hill {
+    position: absolute;
+    bottom: -40px;
+    width: 280px;
+    height: 180px;
+    border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+    background: linear-gradient(180deg, rgba(140, 200, 150, 0.7) 0%, rgba(90, 160, 110, 0.7) 100%);
+    filter: blur(0.5px);
+  }
+
+  #ground {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 90px;
+    background: linear-gradient(180deg, #7bc47f 0%, #4a8f4f 100%);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.15) inset;
+    z-index: 1;
+  }
+
+  #ground::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background:
+      radial-gradient(circle at 10% 100%, #7bc47f 8px, transparent 9px),
+      radial-gradient(circle at 25% 100%, #7bc47f 10px, transparent 11px),
+      radial-gradient(circle at 45% 100%, #7bc47f 7px, transparent 8px),
+      radial-gradient(circle at 65% 100%, #7bc47f 11px, transparent 12px),
+      radial-gradient(circle at 85% 100%, #7bc47f 9px, transparent 10px);
+  }
+
+  /* Little grass tufts that sit on the ground and scroll with the world */
+  .grass {
+    position: absolute;
+    bottom: 78px;
+    width: 22px;
+    height: 18px;
+    background:
+      radial-gradient(circle at 30% 100%, #4a8f4f 4px, transparent 5px),
+      radial-gradient(circle at 50% 100%, #3a7a3f 6px, transparent 7px),
+      radial-gradient(circle at 70% 100%, #4a8f4f 4px, transparent 5px);
+    z-index: 2;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .flower {
+    position: absolute;
+    z-index: 2;
+    transform: translateX(-50%);
+    transform-origin: 50% 100%;
+    line-height: 1;
+    user-select: none;
+    cursor: default;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    transition: transform 0.25s ease;
+  }
+
+  /* Stem rising up from the grass to the bloom */
+  .flower::before {
+    content: "";
+    position: absolute;
+    top: 70%;
+    left: 50%;
+    width: 5px;
+    height: var(--stem-h, 70px);
+    background: linear-gradient(180deg, #6cbf72 0%, #3a7a3f 100%);
+    border-radius: 3px;
+    transform: translateX(-50%);
+    z-index: -1;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  /* A little leaf on the stem */
+  .flower::after {
+    content: "";
+    position: absolute;
+    top: calc(70% + var(--stem-h, 70px) * 0.45);
+    left: calc(50% - 2px);
+    width: 16px;
+    height: 9px;
+    background: linear-gradient(135deg, #7ed283 0%, #4a8f4f 100%);
+    border-radius: 100% 0 100% 0;
+    transform: rotate(-20deg);
+    z-index: -1;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+  }
+
+  .flower.sipped {
+    animation: flowerWiggle 0.9s ease-in-out infinite;
+  }
+
+  @keyframes flowerWiggle {
+    0%, 100% { transform: translateX(-50%) rotate(-4deg); }
+    50%      { transform: translateX(-50%) rotate(4deg); }
+  }
+
+  #butterfly {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 110px;
+    height: 110px;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    pointer-events: none;
+    transition: transform 0.05s linear;
+    filter: drop-shadow(0 8px 12px rgba(120, 30, 100, 0.35));
+  }
+
+  /* Wrapper used to apply the floating bob animation independently of flight tilt */
+  #butterfly .bob {
+    width: 100%;
+    height: 100%;
+    animation: bob 2.4s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-14px) rotate(0deg); }
+  }
+
+  /* Wing container: we cut the butterfly image in half visually using two copies,
+     each clipped to one side, then rotate them around the body for a flap. */
+  .wings {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .wing {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background-image: url('https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png');
+    background-repeat: no-repeat;
+    background-size: 200% 100%;
+    animation: flap 0.18s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .wing.left {
+    left: 0;
+    background-position: left center;
+    transform-origin: 100% 50%;
+  }
+
+  .wing.right {
+    right: 0;
+    background-position: right center;
+    transform-origin: 0% 50%;
+  }
+
+  @keyframes flap {
+    0%   { transform: perspective(420px) rotateY(55deg); }
+    100% { transform: perspective(420px) rotateY(-15deg); }
+  }
+
+  .wing.right {
+    animation-name: flapRight;
+  }
+
+  @keyframes flapRight {
+    0%   { transform: perspective(420px) rotateY(-55deg); }
+    100% { transform: perspective(420px) rotateY(15deg); }
+  }
+
+  /* When idle, slow the flap down for a gentle hover */
+  #butterfly.idle .wing {
+    animation-duration: 0.5s;
+  }
+
+  /* When flying fast, quicken the flap */
+  #butterfly.flying .wing {
+    animation-duration: 0.12s;
+  }
+
+  /* When landed, the wings rest gently and the bob stops */
+  #butterfly.landed .wing {
+    animation-duration: 1.2s;
+  }
+  #butterfly.landed .bob {
+    animation-duration: 4s;
+  }
+
+  /* Speech-bubble style popup that follows the butterfly while sipping */
+  .nectar-popup {
+    position: fixed;
+    transform: translate(-50%, -100%);
+    background: #fff;
+    color: #5a2a6e;
+    padding: 8px 14px;
+    border-radius: 16px;
+    border: 2px solid #ff8ec7;
+    box-shadow: 0 6px 14px rgba(120, 30, 100, 0.25);
+    font-size: 14px;
+    font-family: 'Georgia', serif;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+    animation: popupIn 0.25s ease-out forwards;
+  }
+  .nectar-popup.has-wisdom {
+    white-space: normal;
+    max-width: 280px;
+    text-align: center;
+    line-height: 1.45;
+    background: linear-gradient(135deg, #fff9fe, #f3e8ff);
+    border-color: #c9a0dc;
+    box-shadow: 0 6px 20px rgba(160, 80, 200, 0.3), 0 0 14px rgba(200, 160, 255, 0.2);
+  }
+  .nectar-popup .wisdom-text {
+    display: block;
+    margin-top: 4px;
+    font-style: italic;
+    font-size: 12.5px;
+    color: #7a3d8e;
+    opacity: 0;
+    animation: wisdomFadeIn 0.6s 0.3s ease forwards;
+  }
+  @keyframes wisdomFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .nectar-popup::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid #ff8ec7;
+  }
+
+  .nectar-popup .heart {
+    display: inline-block;
+    animation: pulseHeart 0.8s ease-in-out infinite;
+  }
+
+  @keyframes popupIn {
+    from { opacity: 0; transform: translate(-50%, -90%) scale(0.7); }
+    to   { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  }
+
+  @keyframes pulseHeart {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.3); }
+  }
+
+  /* Score / counter pill */
+  #score {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #5a2a6e;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-family: 'Georgia', serif;
+    font-size: 16px;
+    box-shadow: 0 4px 10px rgba(120, 30, 100, 0.18);
+    z-index: 10;
+    user-select: none;
+  }
+
+  /* Scenery props (trees, decorations, etc.) placed in the world */
+  .scenery {
+    position: absolute;
+    transform: translateX(-50%);
+    pointer-events: none;
+    user-select: none;
+    z-index: 2;
+    filter: drop-shadow(0 6px 8px rgba(70, 30, 80, 0.25));
+    transition: transform 0.2s ease;
+  }
+
+  .scenery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+  }
+
+  .scenery:hover {
+    transform: translateX(-50%) scale(1.04);
+  }
+
+  /* Lightning bugs / fireflies — soft glow + tiny wings (no bee image) */
+  .firefly {
+    position: fixed;
+    pointer-events: none;
+    z-index: 4;
+    will-change: transform, top, left;
+    transform-origin: center center;
+  }
+
+  .firefly .ff-glow {
+    position: absolute;
+    inset: -22px -28px -22px -28px;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse 55% 45% at 70% 50%,
+      rgba(255, 255, 200, 0.75) 0%,
+      rgba(180, 255, 120, 0.35) 28%,
+      rgba(120, 220, 255, 0.12) 55%,
+      transparent 72%
+    );
+    animation: ffGlowPulse 1.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ffGlowPulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.92); }
+    50%      { opacity: 1;    transform: scale(1.08); }
+  }
+
+  .firefly .ff-light {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    width: 28%;
+    height: 38%;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #ffffcc 0%, #eeff66 45%, #88dd44 100%);
+    box-shadow:
+      0 0 10px 3px rgba(255, 255, 180, 0.95),
+      0 0 22px 8px rgba(180, 255, 100, 0.65),
+      0 0 40px 14px rgba(120, 255, 200, 0.35);
+    animation: ffTwinkle 0.9s ease-in-out infinite;
+    z-index: 1;
+  }
+
+  @keyframes ffTwinkle {
+    0%, 100% { opacity: 0.85; filter: brightness(1); }
+    50%      { opacity: 1;    filter: brightness(1.25); }
+  }
+
+  .firefly .ff-body {
+    position: absolute;
+    left: 38%;
+    top: 50%;
+    width: 42%;
+    height: 72%;
+    transform: translate(-50%, -50%);
+    border-radius: 45% 45% 50% 50%;
+    background: linear-gradient(165deg, #c8e860 0%, #7cb342 42%, #4a7a28 100%);
+    box-shadow:
+      inset 0 -3px 6px rgba(0, 0, 0, 0.22),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.35);
+    z-index: 2;
+  }
+
+  .firefly .ff-head {
+    position: absolute;
+    left: 12%;
+    top: 50%;
+    width: 22%;
+    height: 48%;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: linear-gradient(180deg, #9ccc65 0%, #558b2f 100%);
+    z-index: 2;
+  }
+
+  .firefly .ff-ant {
+    position: absolute;
+    left: 4%;
+    top: 22%;
+    width: 3px;
+    height: 28%;
+    background: linear-gradient(180deg, #3e2723, #5d4037);
+    border-radius: 2px;
+    transform-origin: bottom center;
+    transform: rotate(-28deg);
+    z-index: 0;
+  }
+
+  .firefly .ff-ant.b {
+    top: 22%;
+    left: 10%;
+    transform: rotate(18deg);
+    height: 26%;
+  }
+
+  .firefly .ff-wing {
+    position: absolute;
+    top: 50%;
+    width: 26%;
+    height: 85%;
+    transform: translateY(-50%);
+    border-radius: 80% 20% 80% 20%;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(200, 235, 255, 0.28) 50%,
+      rgba(180, 220, 255, 0.12) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    animation: ffWingFlap 0.11s ease-in-out infinite alternate;
+    z-index: 3;
+    opacity: 0.88;
+  }
+
+  .firefly .ff-wing.left {
+    left: 32%;
+    transform-origin: right center;
+    transform: translateY(-50%) rotate(-12deg);
+  }
+
+  .firefly .ff-wing.right {
+    right: 18%;
+    transform-origin: left center;
+    transform: translateY(-50%) rotate(12deg);
+    animation-delay: 0.055s;
+  }
+
+  @keyframes ffWingFlap {
+    from { transform: translateY(-50%) rotate(-12deg) scaleX(1); }
+    to   { transform: translateY(-50%) rotate(-12deg) scaleX(0.35); }
+  }
+
+  .firefly .ff-wing.right {
+    animation-name: ffWingFlapR;
+  }
+
+  @keyframes ffWingFlapR {
+    from { transform: translateY(-50%) rotate(12deg) scaleX(1); }
+    to   { transform: translateY(-50%) rotate(12deg) scaleX(0.35); }
+  }
+
+  body.night .firefly .ff-glow {
+    opacity: 1;
+    filter: saturate(1.2);
+  }
+
+  body.night .firefly .ff-light {
+    box-shadow:
+      0 0 14px 5px rgba(255, 255, 200, 1),
+      0 0 32px 12px rgba(150, 255, 150, 0.8),
+      0 0 56px 22px rgba(100, 220, 255, 0.45);
+  }
+
+  /* Growth ring + popup when butterfly doubles in size */
+  .grow-ring {
+    position: fixed;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 200, 240, 0.9);
+    box-shadow:
+      0 0 30px 8px rgba(255, 180, 230, 0.7),
+      inset 0 0 20px rgba(255, 220, 250, 0.6);
+    pointer-events: none;
+    z-index: 6;
+    animation: growRing 0.9s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+    transform: translate(-50%, -50%);
+  }
+  @keyframes growRing {
+    0%   { width: 40px; height: 40px; opacity: 1; }
+    100% { width: 280px; height: 280px; opacity: 0; }
+  }
+
+  .grow-popup {
+    position: fixed;
+    pointer-events: none;
+    z-index: 7;
+    font-family: 'Georgia', serif;
+    font-size: 32px;
+    font-weight: bold;
+    color: #ff5fa8;
+    text-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.4),
+      0 0 16px rgba(255, 200, 240, 0.9),
+      -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff;
+    transform: translate(-50%, 0);
+    animation: growFloat 1.4s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+    white-space: nowrap;
+  }
+  @keyframes growFloat {
+    0%   { transform: translate(-50%, 0) scale(0.4) rotate(-12deg); opacity: 0; }
+    20%  { transform: translate(-50%, -16px) scale(1.4) rotate(-4deg); opacity: 1; }
+    70%  { transform: translate(-50%, -60px) scale(1.1) rotate(3deg); opacity: 1; }
+    100% { transform: translate(-50%, -120px) scale(0.9) rotate(0); opacity: 0; }
+  }
+
+  /* Brief glow on the butterfly while it's growing */
+  #butterfly.growing {
+    animation: growGlow 0.6s ease-out;
+  }
+  @keyframes growGlow {
+    0%   { filter: drop-shadow(0 8px 12px rgba(120, 30, 100, 0.35)) brightness(1); }
+    50%  { filter: drop-shadow(0 0 30px rgba(255, 180, 230, 1)) brightness(1.5) saturate(1.4); }
+    100% { filter: drop-shadow(0 8px 12px rgba(120, 30, 100, 0.35)) brightness(1); }
+  }
+
+  /* Caffeine buzz after coffee game win */
+  #butterfly.caffeine-buzz {
+    filter:
+      drop-shadow(0 0 18px rgba(255, 200, 80, 0.9))
+      drop-shadow(0 0 40px rgba(180, 120, 255, 0.6))
+      brightness(1.25) saturate(1.3);
+    animation: buzzPulse 0.6s ease-in-out infinite alternate, buzzBob 0.15s linear infinite;
+  }
+  @keyframes buzzPulse {
+    0%   {
+      filter:
+        drop-shadow(0 0 14px rgba(255, 200, 80, 0.8))
+        drop-shadow(0 0 32px rgba(180, 120, 255, 0.5))
+        brightness(1.2) saturate(1.2);
+    }
+    100% {
+      filter:
+        drop-shadow(0 0 26px rgba(255, 230, 100, 1))
+        drop-shadow(0 0 52px rgba(200, 140, 255, 0.8))
+        drop-shadow(0 0 8px rgba(255, 255, 255, 0.4))
+        brightness(1.35) saturate(1.4);
+    }
+  }
+  @keyframes buzzBob {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+    50%      { transform: translate(-50%, -50%) translateY(-2px); }
+  }
+  #butterfly.caffeine-buzz .wing {
+    animation-duration: 0.08s !important;
+  }
+  .buzz-label {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #ffe680;
+    text-shadow: 0 0 12px rgba(255, 200, 80, 0.7), 0 2px 4px rgba(0,0,0,0.4);
+    background: linear-gradient(135deg, rgba(80, 40, 20, 0.6), rgba(40, 15, 60, 0.6));
+    border: 1px solid rgba(255, 200, 80, 0.25);
+    border-radius: 20px;
+    padding: 6px 18px;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    white-space: nowrap;
+  }
+  .buzz-label.visible { opacity: 1; }
+
+  /* Stunned butterfly: red glow, frantic wings, dizzy stars overlay */
+  #butterfly.stunned {
+    filter: drop-shadow(0 8px 14px rgba(255, 60, 60, 0.7)) hue-rotate(-25deg) saturate(0.7);
+  }
+  #butterfly.stunned .wing {
+    animation-duration: 0.06s !important;
+  }
+  #butterfly .dizzy {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 22px;
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+  #butterfly.stunned .dizzy {
+    opacity: 1;
+    animation: dizzySpin 0.6s linear infinite;
+  }
+  @keyframes dizzySpin {
+    0%   { transform: translateX(-50%) rotate(0deg); }
+    100% { transform: translateX(-50%) rotate(360deg); }
+  }
+
+  /* Full-screen red flash + brief blur on hit */
+  #flash-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 60, 60, 0.35);
+    pointer-events: none;
+    z-index: 9000;
+    opacity: 0;
+    transition: opacity 0.18s ease-out;
+  }
+  #flash-overlay.active { opacity: 1; }
+
+  body.scene-stun {
+    animation: sceneShake 0.5s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes sceneShake {
+    10%, 90% { transform: translate3d(-2px, 1px, 0); }
+    20%, 80% { transform: translate3d(4px, -1px, 0); }
+    30%, 50%, 70% { transform: translate3d(-7px, 2px, 0); }
+    40%, 60% { transform: translate3d(7px, -2px, 0); }
+  }
+
+  body.scene-blur > #sky,
+  body.scene-blur > #hills,
+  body.scene-blur > #ground,
+  body.scene-blur > .flower,
+  body.scene-blur > .grass,
+  body.scene-blur > .scenery,
+  body.scene-blur > .bg-butterfly,
+  body.scene-blur > .firefly {
+    filter: blur(3px);
+    transition: filter 0.4s ease;
+  }
+
+  /* Decorative background butterflies that float around the scene */
+  .bg-butterfly {
+    position: fixed;
+    pointer-events: none;
+    z-index: 3;
+    will-change: transform;
+    filter: drop-shadow(0 4px 6px rgba(80, 30, 80, 0.25));
+  }
+
+  .bg-butterfly.is-following {
+    filter: drop-shadow(0 3px 8px rgba(120, 60, 160, 0.35));
+  }
+
+  .bg-butterfly img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: bgFlap 0.25s ease-in-out infinite alternate;
+    transform-origin: center;
+  }
+
+  @keyframes bgFlap {
+    0%   { transform: scaleX(1)    scaleY(1); }
+    100% { transform: scaleX(0.55) scaleY(1.05); }
+  }
+
+  /* Trail of sparkles behind the butterfly */
+  .trail {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #ffd1ec 50%, transparent 80%);
+    pointer-events: none;
+    z-index: 4;
+    animation: fadeOut 1.2s ease-out forwards;
+  }
+
+  @keyframes fadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to   { opacity: 0; transform: scale(0.2); }
+  }
+
+  /* Top sky cap so the butterfly can't fly off the screen */
+  #ceiling-marker {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  /* Generic modal overlay */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(40, 10, 50, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    background: linear-gradient(145deg, #fff5e6 0%, #ffe5b8 100%);
+    border: 3px solid #6f4e37;
+    border-radius: 22px;
+    padding: 28px 36px;
+    text-align: center;
+    font-family: 'Georgia', serif;
+    color: #4a2e1f;
+    box-shadow: 0 14px 40px rgba(60, 30, 15, 0.4);
+    max-width: 460px;
+    transform: scale(0.85);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .modal-overlay.show .modal-card {
+    transform: scale(1);
+  }
+  .modal-card h2 {
+    margin: 0 0 12px;
+    font-size: 26px;
+  }
+  .modal-card p {
+    margin: 0 0 18px;
+    font-size: 16px;
+  }
+  .modal-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .modal-btn {
+    appearance: none;
+    border: none;
+    background: linear-gradient(180deg, #6f4e37 0%, #4a2e1f 100%);
+    color: #fff8e7;
+    font-family: 'Georgia', serif;
+    font-size: 16px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(60, 30, 15, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .modal-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(60, 30, 15, 0.4);
+  }
+  .modal-btn.secondary {
+    background: linear-gradient(180deg, #c8a378 0%, #a0805a 100%);
+    color: #4a2e1f;
+  }
+
+  /* Coffee mini-game full-screen overlay - cozy cafe interior */
+  .coffee-game {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    overflow: hidden;
+    display: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 200, 130, 0.35) 0%, transparent 70%),
+      linear-gradient(180deg,
+        #7a5235 0%,
+        #6b4423 25%,
+        #5a3825 55%,
+        #3d2615 90%,
+        #2a1808 100%);
+  }
+  .coffee-game.active { display: block; }
+
+  /* Brick wall pattern overlay on the cafe walls */
+  .coffee-game::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 110px 0;
+    background:
+      repeating-linear-gradient(0deg,
+        transparent 0px, transparent 38px,
+        rgba(0, 0, 0, 0.18) 38px, rgba(0, 0, 0, 0.18) 40px),
+      repeating-linear-gradient(90deg,
+        transparent 0px, transparent 80px,
+        rgba(0, 0, 0, 0.15) 80px, rgba(0, 0, 0, 0.15) 82px);
+    background-position: 0 0, 0 0;
+    opacity: 0.55;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  /* Warm bokeh / spotlights */
+  .coffee-game::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 12% 28%, rgba(255, 230, 160, 0.22) 0%, transparent 7%),
+      radial-gradient(circle at 88% 20%, rgba(255, 220, 140, 0.20) 0%, transparent 8%),
+      radial-gradient(circle at 30% 60%, rgba(255, 200, 120, 0.16) 0%, transparent 10%),
+      radial-gradient(circle at 75% 70%, rgba(255, 220, 150, 0.20) 0%, transparent 8%),
+      radial-gradient(circle at 50% 40%, rgba(255, 240, 200, 0.10) 0%, transparent 22%);
+    pointer-events: none;
+  }
+
+  /* Wooden counter at the bottom — above barista cheer so legs read "behind the bar" */
+  .coffee-counter {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 110px;
+    z-index: 800;
+    background:
+      linear-gradient(180deg, #8b5a2b 0%, #6b4423 30%, #4a2e15 70%, #2e1a08 100%);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5) inset, 0 -2px 0 #a47148 inset;
+  }
+  .coffee-counter::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(90deg,
+        transparent 0px, transparent 36px,
+        rgba(0, 0, 0, 0.12) 38px, transparent 40px),
+      repeating-linear-gradient(90deg,
+        transparent 0px, transparent 110px,
+        rgba(255, 200, 130, 0.05) 112px, transparent 114px);
+  }
+  .coffee-counter::after {
+    content: "";
+    position: absolute;
+    top: -4px; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(180deg, #c08454 0%, #8b5a2b 100%);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  /* String lights along the top */
+  .string-lights {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 90px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .string-wire {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 60px;
+    background:
+      radial-gradient(ellipse 100% 80% at 50% -40%, transparent 80%, rgba(0,0,0,0.5) 81%, transparent 84%);
+  }
+  .bulb {
+    position: absolute;
+    top: 36px;
+    width: 14px;
+    height: 20px;
+    border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+    background: radial-gradient(ellipse at 50% 35%, #fff8d6 0%, #ffe080 40%, #d4a000 100%);
+    box-shadow:
+      0 0 14px 4px rgba(255, 220, 100, 0.75),
+      0 0 32px 10px rgba(255, 200, 80, 0.45);
+    animation: bulbGlow 2.4s ease-in-out infinite;
+  }
+  .bulb::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 5px;
+    background: #5a3a1a;
+    border-radius: 2px 2px 0 0;
+  }
+  @keyframes bulbGlow {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50%      { opacity: 1;    transform: scale(1.08); }
+  }
+
+  /* Wall-mounted Adriana's menu photo — image only, no frame */
+  .cafe-wall-menu {
+    position: absolute;
+    left: 50%;
+    top: 68px;
+    transform: translateX(-50%);
+    width: min(1020px, 96vw);
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.4));
+  }
+  .cafe-wall-menu-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(48vh, 560px);
+    object-fit: contain;
+    object-position: center top;
+    border-radius: 2px;
+  }
+
+  /* Decorative giant coffee cup silhouettes far in the background */
+  .bg-mug {
+    position: absolute;
+    font-size: 120px;
+    color: rgba(255, 220, 170, 0.07);
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Floating steam wisps */
+  .steam {
+    position: absolute;
+    bottom: 110px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 245, 220, 0.55) 0%, rgba(255, 240, 210, 0.2) 50%, transparent 75%);
+    pointer-events: none;
+    z-index: 5;
+    animation: steamRise 4s ease-out forwards;
+    filter: blur(2px);
+  }
+  @keyframes steamRise {
+    0%   { transform: translateY(0) scale(0.4); opacity: 0; }
+    15%  { opacity: 0.7; }
+    100% { transform: translateY(-360px) translateX(var(--drift, 0px)) scale(2.4); opacity: 0; }
+  }
+
+  /* Barista body — under counter in DOM so the wood covers his lower half; slides in from the left */
+  .coffee-cheer-barista {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    z-index: 25;
+    pointer-events: none;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(calc(-100% - 24px));
+  }
+  .coffee-cheer-barista.show {
+    transform: translateX(0);
+  }
+  .coffee-cheer-barista .coffee-cheer-face {
+    width: min(820px, 92vw);
+    height: auto;
+    display: block;
+    transform: translateY(22%);
+    filter: drop-shadow(8px 6px 18px rgba(0, 0, 0, 0.5));
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* Barista cheer — dark type on the scene, no panel; tap quote to dismiss */
+  .coffee-cheer-sr-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .coffee-cheer {
+    position: absolute;
+    top: 76px;
+    right: 78px;
+    bottom: auto;
+    left: auto;
+    z-index: 1100;
+    max-width: min(340px, calc(100vw - 100px));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.18, 0.9, 0.35, 1);
+    transform: translate(10px, -4px);
+  }
+  .coffee-cheer.show {
+    opacity: 1;
+    transform: translate(0, 0);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .coffee-cheer-bubble {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 2px 0 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-size: clamp(1.22rem, 3vw, 1.62rem);
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1.42;
+    letter-spacing: 0.04em;
+    color: #100c14;
+    text-shadow:
+      0 0 0 1px rgba(255, 252, 248, 0.55),
+      0 0 18px rgba(255, 248, 240, 0.45),
+      0 0 42px rgba(255, 235, 220, 0.35),
+      0 3px 14px rgba(0, 0, 0, 0.35);
+  }
+  .coffee-cheer-bubble p {
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .coffee-cheer {
+      transition-duration: 0.2s;
+    }
+  }
+
+  /* Close button (X) - sits above all coffee-game UI including the done popup */
+  .close-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 248, 231, 0.95);
+    color: #4a2e1f;
+    border: 2px solid #4a2e1f;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Georgia', serif;
+    line-height: 1;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .coffee-game.active ~ .close-btn,
+  .close-btn.active {
+    display: flex;
+  }
+  .close-btn:hover {
+    transform: scale(1.1);
+    background: #fff;
+  }
+
+  /* Coffee score badge */
+  .coffee-score {
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    background: rgba(255, 248, 231, 0.95);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-family: 'Georgia', serif;
+    color: #4a2e1f;
+    font-size: 18px;
+    font-weight: bold;
+    z-index: 950;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+    border: 2px solid #6f4e37;
+  }
+
+  /* Falling coffee bean — above wall menu, below counter & cup */
+  .bean {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    pointer-events: none;
+    z-index: 400;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+    will-change: transform, top, left;
+  }
+  @keyframes beanSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .falling-butterfly {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    pointer-events: none;
+    z-index: 400;
+    filter: drop-shadow(0 5px 10px rgba(90, 30, 120, 0.45));
+    will-change: transform, top, left;
+  }
+  @keyframes coffeeBflyFlutter {
+    0%   { transform: scaleX(1) rotate(-8deg); }
+    25%  { transform: scaleX(0.65) rotate(4deg); }
+    50%  { transform: scaleX(1) rotate(8deg); }
+    75%  { transform: scaleX(0.65) rotate(-4deg); }
+    100% { transform: scaleX(1) rotate(-8deg); }
+  }
+
+  /* Catch the beans cup */
+  .cup {
+    position: absolute;
+    width: 160px;
+    bottom: 30px;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+    transition: transform 0.05s linear;
+    z-index: 940;
+  }
+
+  /* Big radial burst when a bean lands in the cup */
+  .catch-burst {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,250,210,1) 0%, rgba(255,210,120,0.7) 35%, rgba(255,150,40,0) 75%);
+    pointer-events: none;
+    z-index: 945;
+    animation: catchBurst 0.55s ease-out forwards;
+    mix-blend-mode: screen;
+  }
+  @keyframes catchBurst {
+    0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+    60%  { transform: translate(-50%, -50%) scale(1.6); opacity: 0.9; }
+    100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+  }
+
+  /* Spinning particles flying outward */
+  .catch-particle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 948;
+    box-shadow: 0 0 10px rgba(255, 200, 80, 0.9);
+    will-change: transform, opacity;
+    animation: particleFly 0.9s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+  }
+  @keyframes particleFly {
+    0%   { transform: translate(-50%, -50%) translate(0, 0) scale(0.4); opacity: 0; }
+    15%  { opacity: 1; }
+    100% {
+      transform: translate(-50%, -50%) translate(var(--dx, 0), var(--dy, 0)) scale(0.6) rotate(var(--rot, 360deg));
+      opacity: 0;
+    }
+  }
+
+  /* Floating "+1" / "Yum!" text */
+  .catch-popup {
+    position: absolute;
+    pointer-events: none;
+    z-index: 955;
+    font-family: 'Georgia', serif;
+    font-size: 30px;
+    font-weight: bold;
+    color: #fff8e0;
+    text-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.6),
+      0 0 18px rgba(255, 200, 80, 0.9);
+    animation: catchFloat 1.1s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+    white-space: nowrap;
+  }
+  @keyframes catchFloat {
+    0%   { transform: translate(-50%, 0) scale(0.4) rotate(-8deg); opacity: 0; }
+    20%  { transform: translate(-50%, -14px) scale(1.25) rotate(-3deg); opacity: 1; }
+    60%  { transform: translate(-50%, -50px) scale(1.05) rotate(2deg); opacity: 1; }
+    100% { transform: translate(-50%, -100px) scale(0.95) rotate(0deg); opacity: 0; }
+  }
+
+  /* Cup glow on catch */
+  .cup.glow {
+    animation: cupGlow 0.55s ease-out;
+  }
+  @keyframes cupGlow {
+    0%   { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)) brightness(1); }
+    35%  { filter: drop-shadow(0 0 28px rgba(255, 220, 100, 1))  brightness(1.45); }
+    100% { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)) brightness(1); }
+  }
+
+  /* Coffee splash droplets */
+  .splash-drop {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(180deg, #6b3a1a 0%, #3d2010 100%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    pointer-events: none;
+    z-index: 943;
+    animation: splashFly 0.55s cubic-bezier(0.4, 0.4, 0.2, 1) forwards;
+  }
+  @keyframes splashFly {
+    0%   { transform: translate(-50%, 0) scale(0.6); opacity: 1; }
+    100% { transform: translate(-50%, 0) translate(var(--dx, 0), var(--dy, 30px)) scale(0.4); opacity: 0; }
+  }
+
+  /* Final full cup display */
+  .coffee-result {
+    position: absolute;
+    inset: 0;
+    z-index: 920;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .coffee-result.active { display: flex; }
+  .coffee-result img {
+    width: 320px;
+    max-width: 60vw;
+    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+    animation: cupAppear 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes cupAppear {
+    from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+    to   { transform: scale(1)   rotate(0deg);   opacity: 1; }
+  }
+
+  /* Background looping video */
+  .coffee-video-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 905;
+    display: none;
+    background: #000;
+  }
+  .coffee-video-wrap.active { display: block; }
+  .coffee-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .coffee-video-inspire-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: min(10vh, 72px) min(6vw, 32px) min(14vh, 120px);
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 38%,
+      rgba(12, 6, 4, 0.18) 72%,
+      rgba(8, 4, 2, 0.42) 100%
+    );
+  }
+  .coffee-video-inspire-line {
+    margin: 0;
+    max-width: min(34ch, 92vw);
+    text-align: center;
+    font-family: "Cormorant Garamond", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: clamp(1.35rem, 3.8vw, 2.05rem);
+    font-weight: 500;
+    font-style: italic;
+    line-height: 1.42;
+    letter-spacing: 0.03em;
+    color: rgba(255, 252, 248, 0.94);
+    text-shadow:
+      0 0 50px rgba(255, 200, 150, 0.35),
+      0 0 80px rgba(80, 40, 20, 0.5),
+      0 2px 24px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(40, 20, 10, 0.4);
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    transition: opacity 1.1s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .coffee-video-inspire-line.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .coffee-video-inspire-line {
+      transition-duration: 0.35s;
+    }
+  }
+</style>
+</head>
+<body>
+  <div id="sky">
+    <video
+      id="night-nebula"
+      class="night-nebula"
+      loop
+      muted
+      playsinline
+      preload="metadata"
+      aria-hidden="true"
+    >
+      <source
+        src="https://video.wixstatic.com/video/0caac7_6f5d97c1424e4b06a0f92ebdabe0ffa2/1080p/mp4/file.mp4"
+        type="video/mp4"
+      />
+    </video>
+  </div>
+  <div id="hills"></div>
+  <div id="celestial" class="celestial sun">
+    <div class="body"></div>
+  </div>
+  <div id="ground"></div>
+
+  <div id="score">Flowers sipped: <span id="score-num">0</span></div>
+
+  <div id="meadow-asteroid-stage" aria-hidden="true"></div>
+
+  <button type="button" id="asteroid-cta" class="asteroid-cta" aria-hidden="true">
+    ✦ Asteroid Show ✦
+  </button>
+
+  <div id="butterfly" class="idle">
+    <span class="dizzy">⭐ ✦ ⭐</span>
+    <div class="bob">
+      <div class="wings">
+        <div class="wing left"></div>
+        <div class="wing right"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="flash-overlay"></div>
+  <div id="buzz-label" class="buzz-label">☕ CAFFEINE BUZZ ⚡</div>
+
+  <!-- Cafe entry popup -->
+  <div id="cafe-popup" class="modal-overlay">
+    <div class="modal-card">
+      <h2>☕ Welcome to Adriana's!</h2>
+      <p>Want to play the Coffee Bean Catch game?</p>
+      <div class="modal-buttons">
+        <button class="modal-btn" id="cafe-yes">Yes, let's play!</button>
+        <button class="modal-btn secondary" id="cafe-no">No thanks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Close button lives outside the coffee-game so it stacks above all overlays -->
+  <button class="close-btn" id="coffee-close" aria-label="Close coffee game">×</button>
+
+  <!-- Coffee mini-game overlay -->
+  <div id="coffee-game" class="coffee-game">
+    <!-- Background ambient cafe decorations -->
+    <div class="bg-mug" style="top: 35%; left: 8%;">☕</div>
+    <div class="bg-mug" style="top: 45%; right: 6%; font-size: 100px;">☕</div>
+    <div class="bg-mug" style="top: 22%; left: 38%; font-size: 80px;">🫘</div>
+    <div class="bg-mug" style="top: 60%; left: 20%; font-size: 90px;">🥐</div>
+    <div class="bg-mug" style="top: 18%; right: 28%; font-size: 70px;">🫖</div>
+
+    <div class="string-lights" id="string-lights"><div class="string-wire"></div></div>
+
+    <div class="cafe-wall-menu">
+      <img
+        class="cafe-wall-menu-img"
+        src="https://static.wixstatic.com/media/0caac7_d691798647b44bc2a94003e6e79ec198~mv2.png"
+        alt="Adriana's Cafe menu"
+      />
+    </div>
+
+    <div id="coffee-cheer-barista" class="coffee-cheer-barista" aria-hidden="true">
+      <img
+        class="coffee-cheer-face"
+        src="https://static.wixstatic.com/media/0caac7_b594f88ae53045df8f7af222956f8753~mv2.png"
+        alt=""
+      />
+    </div>
+
+    <div class="coffee-counter"></div>
+
+    <div class="coffee-score">Beans caught: <span id="bean-count">0</span> / 10</div>
+
+    <div id="coffee-cheer" class="coffee-cheer" aria-hidden="true">
+      <div class="coffee-cheer-bubble">
+        <p id="coffee-cheer-quote"></p>
+        <span class="coffee-cheer-sr-hint">Tap this message to continue playing.</span>
+      </div>
+    </div>
+
+    <img id="cup" class="cup"
+      src="https://static.wixstatic.com/media/0caac7_71bce0666ac6457199fbb9300d3a2d30~mv2.png"
+      alt="Coffee cup" />
+
+    <div id="coffee-result" class="coffee-result">
+      <img id="full-cup"
+        src="https://static.wixstatic.com/media/0caac7_8b75492983894142986d31b4e95f3fab~mv2.png"
+        alt="Full cup of coffee" />
+    </div>
+
+    <div id="coffee-video-wrap" class="coffee-video-wrap">
+      <video id="coffee-video"
+        src="https://video.wixstatic.com/video/0caac7_3aa61477c2194affbeada3b902ca6c8c/720p/mp4/file.mp4"
+        loop muted playsinline></video>
+      <div class="coffee-video-inspire-layer" aria-live="polite">
+        <p class="coffee-video-inspire-line" id="coffee-video-inspire-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- "Enjoy your coffee!" popup -->
+  <div id="done-popup" class="modal-overlay">
+    <div class="modal-card">
+      <h2>☕ Enjoy your coffee!</h2>
+      <p>You caught all 10 beans! Sit back, sip, and relax with a video from Adriana's.</p>
+      <div class="modal-buttons">
+        <button class="modal-btn" id="done-ok">Play the video</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="entrance-screen" class="entrance-screen" role="dialog" aria-modal="true" aria-labelledby="entrance-title">
+    <div class="entrance-bg-sheen" aria-hidden="true"></div>
+    <div class="entrance-butterflies" aria-hidden="true">
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+      <span class="entrance-morph"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="" /></span>
+    </div>
+    <div class="entrance-content">
+      <h1 id="entrance-title" class="entrance-title">Butterfly Flight</h1>
+      <p class="entrance-tagline">A soft meadow awaits you.</p>
+      <div class="color-picker-section">
+        <span class="color-picker-label">Choose your butterfly</span>
+        <div class="color-swatches" id="color-swatches">
+          <button class="color-swatch selected" data-hue="0"   data-name="Violet"   title="Violet"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="Violet" style="filter: hue-rotate(0deg) saturate(1.1);" /></button>
+          <button class="color-swatch" data-hue="40"  data-name="Rose"     title="Rose"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="Rose" style="filter: hue-rotate(40deg) saturate(1.1);" /></button>
+          <button class="color-swatch" data-hue="80"  data-name="Coral"    title="Coral"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="Coral" style="filter: hue-rotate(80deg) saturate(1.1);" /></button>
+          <button class="color-swatch" data-hue="140" data-name="Sky"      title="Sky"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="Sky" style="filter: hue-rotate(140deg) saturate(1.1);" /></button>
+          <button class="color-swatch" data-hue="200" data-name="Aqua"     title="Aqua"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="Aqua" style="filter: hue-rotate(200deg) saturate(1.1);" /></button>
+          <button class="color-swatch" data-hue="260" data-name="Indigo"   title="Indigo"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="Indigo" style="filter: hue-rotate(260deg) saturate(1.1);" /></button>
+          <button class="color-swatch" data-hue="320" data-name="Magenta"  title="Magenta"><img src="https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png" alt="Magenta" style="filter: hue-rotate(320deg) saturate(1.1);" /></button>
+        </div>
+      </div>
+      <button type="button" class="entrance-cta" id="entrance-cta">Enter the meadow</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const sky = document.getElementById('sky');
+  const hills = document.getElementById('hills');
+  const butterfly = document.getElementById('butterfly');
+  const BUTTERFLY_IMG = 'https://static.wixstatic.com/media/0caac7_70082d9a477948f3b5fc7269d21fe4d8~mv2.png';
+
+  const entranceScreen = document.getElementById('entrance-screen');
+  const entranceCta = document.getElementById('entrance-cta');
+  let entranceActive = true;
+
+  let chosenHue = 0;
+  const swatchContainer = document.getElementById('color-swatches');
+  swatchContainer.addEventListener('click', (e) => {
+    const swatch = e.target.closest('.color-swatch');
+    if (!swatch) return;
+    swatchContainer.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+    swatch.classList.add('selected');
+    chosenHue = parseInt(swatch.dataset.hue, 10) || 0;
+    applyButterflyColor(chosenHue);
+  });
+
+  function applyButterflyColor(hue) {
+    const wings = butterfly.querySelectorAll('.wing');
+    const filter = hue === 0
+      ? ''
+      : `hue-rotate(${hue}deg) saturate(1.1)`;
+    wings.forEach(w => { w.style.filter = filter; });
+  }
+
+  function dismissEntrance() {
+    if (!entranceActive) return;
+    entranceActive = false;
+    applyButterflyColor(chosenHue);
+    entranceScreen.classList.add('is-hidden');
+    entranceScreen.setAttribute('aria-hidden', 'true');
+    entranceCta.blur();
+    resumeMeadowAudio();
+  }
+  entranceCta.addEventListener('click', dismissEntrance);
+  try { entranceCta.focus({ preventScroll: true }); } catch (e) {}
+
+  const WORLD_WIDTH = 3000;
+  const WORLD_MIN = 24;
+  const WORLD_MAX = WORLD_WIDTH - 24;
+  const HILL_PARALLAX = 0.25;
+  const BG_BUTTERFLY_PARALLAX = 0.5;
+
+  for (let i = 0; i < 25; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.style.top = Math.random() * 70 + '%';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    s.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+    sky.appendChild(s);
+  }
+
+  const cloudObjs = [];
+  for (let i = 0; i < 8; i++) {
+    const c = document.createElement('div');
+    c.className = 'cloud';
+    c.style.animation = 'none'; 
+    const w = 60 + Math.random() * 100;
+    c.style.width = w + 'px';
+    c.style.height = (w * 0.4) + 'px';
+    c.style.top = (4 + Math.random() * 40) + '%';
+    c.style.opacity = 0.7 + Math.random() * 0.3;
+    sky.appendChild(c);
+    cloudObjs.push({
+      el: c,
+      worldX: Math.random() * WORLD_WIDTH,
+      drift: (Math.random() * 0.4 - 0.2) 
+    });
+  }
+
+  const hillObjs = [];
+  for (let i = 0; i < 8; i++) {
+    const h = document.createElement('div');
+    h.className = 'hill';
+    const w = 220 + Math.random() * 200;
+    const ht = 130 + Math.random() * 70;
+    h.style.width = w + 'px';
+    h.style.height = ht + 'px';
+    h.style.bottom = (-30 - Math.random() * 30) + 'px';
+    h.style.opacity = 0.55 + Math.random() * 0.3;
+    hills.appendChild(h);
+    hillObjs.push({
+      el: h,
+      worldX: (i / 8) * WORLD_WIDTH + Math.random() * 200,
+      width: w
+    });
+  }
+
+  const CAFE_BUILDING_WIDTH = 1720;
+  const CAFE_WORLD_X = WORLD_MAX - CAFE_BUILDING_WIDTH / 2 - 32;
+
+  const flowerEmojis = ['🌸', '🌺', '🌻', '🌷', '🌹', '🌼', '🪻'];
+  const nectarLines = [
+    'Sipping nectar',
+    'Mmm, sweet!',
+    'Yummy nectar',
+    'Sip… sip…',
+    'Tasty bloom!'
+  ];
+
+  function distributeAlongSpan(count, xStart, xEnd) {
+    const xs = [];
+    if (count <= 0 || xEnd <= xStart) return xs;
+    const span = xEnd - xStart;
+    const jitterMax = Math.min(32, span * 0.06);
+    if (count === 1) {
+      xs.push(xStart + span * 0.5);
+      return xs;
+    }
+    for (let i = 0; i < count; i++) {
+      let x = xStart + (i / (count - 1)) * span;
+      if (i > 0 && i < count - 1) {
+        x += (Math.random() - 0.5) * jitterMax;
+      }
+      xs.push(x);
+    }
+    return xs;
+  }
+
+  const FLOWER_CAFE_CLEAR = CAFE_BUILDING_WIDTH / 2 + 36;
+  const cafeClearL = CAFE_WORLD_X - FLOWER_CAFE_CLEAR;
+  const cafeClearR = CAFE_WORLD_X + FLOWER_CAFE_CLEAR;
+  const meadowL = WORLD_MIN;
+  const meadowR = WORLD_MAX;
+  const leftSpan = Math.max(0, cafeClearL - meadowL);
+  const rightSpan = Math.max(0, meadowR - cafeClearR);
+  const flowerCount = 56;
+  const leftCount = leftSpan + rightSpan > 0
+    ? Math.max(2, Math.min(flowerCount - 2, Math.round(flowerCount * leftSpan / (leftSpan + rightSpan))))
+    : flowerCount;
+  const rightCount = flowerCount - leftCount;
+  const flowerWorldXs = [
+    ...distributeAlongSpan(leftCount, meadowL, cafeClearL),
+    ...distributeAlongSpan(rightCount, cafeClearR, meadowR)
+  ];
+
+  const flowers = [];
+  for (let i = 0; i < flowerWorldXs.length; i++) {
+    const f = document.createElement('div');
+    f.className = 'flower';
+    const emoji = flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)];
+    f.textContent = emoji;
+    const worldX = flowerWorldXs[i];
+    const stemHeight = 45 + Math.random() * 85;
+    const size = 36 + Math.random() * 16;
+    const bottomPx = 72 + stemHeight;
+    f.style.bottom = bottomPx + 'px';
+    f.style.fontSize = size + 'px';
+    f.style.setProperty('--stem-h', stemHeight + 'px');
+    document.body.appendChild(f);
+    flowers.push({
+      el: f,
+      emoji,
+      worldX,
+      bottomPx,
+      size,
+      sippedOnce: false,
+      popup: null,
+      screenX: -9999,
+      bloomY: window.innerHeight - bottomPx - size * 0.5
+    });
+  }
+
+  const grassObjs = [];
+  for (let i = 0; i < 52; i++) {
+    const g = document.createElement('div');
+    g.className = 'grass';
+    const sc = 0.7 + Math.random() * 0.8;
+    g.style.transform = `translateX(-50%) scale(${sc})`;
+    document.body.appendChild(g);
+    grassObjs.push({
+      el: g,
+      worldX: (i / 52) * WORLD_WIDTH + (Math.random() * 60 - 30)
+    });
+  }
+
+  const sceneryObjs = [];
+  function addBuildingGlow(container) {
+    const glow = document.createElement('div');
+    glow.className = 'building-glow';
+    container.appendChild(glow);
+    const warmth = document.createElement('div');
+    warmth.className = 'building-warmth';
+    container.appendChild(warmth);
+  }
+
+  {
+    const s = document.createElement('div');
+    s.className = 'scenery';
+    s.style.position = 'absolute';
+    const img = document.createElement('img');
+    img.src = 'https://static.wixstatic.com/media/0caac7_96a23e7caf0b4c75a8f386a8bbeb6c7f~mv2.png';
+    img.alt = 'Adriana\'s Cafe';
+    s.appendChild(img);
+    addBuildingGlow(s);
+    s.style.bottom = '-25px';
+    document.body.appendChild(s);
+    sceneryObjs.push({
+      el: s,
+      worldX: CAFE_WORLD_X,
+      width: CAFE_BUILDING_WIDTH
+    });
+  }
+
+  function isBehindScenery(worldX, padding = 30) {
+    for (const s of sceneryObjs) {
+      const half = s.width / 2 + padding;
+      if (Math.abs(worldX - s.worldX) <= half) return true;
+    }
+    return false;
+  }
+
+  for (let i = grassObjs.length - 1; i >= 0; i--) {
+    if (isBehindScenery(grassObjs[i].worldX, 10)) {
+      grassObjs[i].el.remove();
+      grassObjs.splice(i, 1);
+    }
+  }
+
+  const celestialEl = document.getElementById('celestial');
+  for (let i = 0; i < 12; i++) {
+    const ray = document.createElement('div');
+    ray.className = 'ray';
+    ray.style.transform = `rotate(${i * 30}deg) translateY(-72px)`;
+    celestialEl.appendChild(ray);
+  }
+  const celestial = {
+    el: celestialEl,
+    worldX: WORLD_WIDTH * 0.62,
+    y: 118,
+    parallax: 1,
+    radius: 75
+  };
+  let isNight = false;
+  let dayNightCooldown = 0;
+  const DN_COOLDOWN_MS = 2200;
+
+  const asteroidCta = document.getElementById('asteroid-cta');
+  const meadowAsteroidStage = document.getElementById('meadow-asteroid-stage');
+
+  const ASTEROID_SHOW_MUSIC =
+    'https://static.wixstatic.com/mp3/0caac7_a246f1cfae2e4e11af3969683be2fda4.mp3';
+  const ASTEROID_IMAGE_URLS = [
+    'https://static.wixstatic.com/media/0caac7_caab3a3f1df04e769b6698d84f763c87~mv2.png',
+    'https://static.wixstatic.com/media/0caac7_9a8adf4ff9bf440c82bd5edbac7c310d~mv2.png',
+    'https://static.wixstatic.com/media/0caac7_0bd0d00e6e134b9db5319e6bef56b034~mv2.png',
+    'https://static.wixstatic.com/media/0caac7_2fd1cbc11fd8427fb9ebcc785a543c8a~mv2.png',
+    'https://static.wixstatic.com/media/0caac7_2bb0162a685643b9b2467abc8c3ad930~mv2.png',
+    'https://static.wixstatic.com/media/0caac7_92817c3561b84b4383e027302a2b9eda~mv2.png',
+    'https://static.wixstatic.com/media/0caac7_ceac89a52bae43ba8fb4995e73a1b177~mv2.png',
+    'https://static.wixstatic.com/media/0caac7_7b1497d1f9174406ae2b318153e2394f~mv2.png'
+  ];
+
+  const meadowAsteroidShow = {
+    playing: false,
+    audio: null,
+    source: null,
+    analyser: null,
+    gain: null,
+    data: null,
+    raf: null,
+    lastBeat: 0,
+    maxAsteroids: window.innerWidth < 768 ? 10 : 18
+  };
+
+  function disconnectAsteroidShowAudio() {
+    try {
+      meadowAsteroidShow.source?.disconnect();
+      meadowAsteroidShow.analyser?.disconnect();
+      meadowAsteroidShow.gain?.disconnect();
+    } catch (e) {}
+    meadowAsteroidShow.source = null;
+    meadowAsteroidShow.analyser = null;
+    meadowAsteroidShow.gain = null;
+  }
+
+  function spawnMeadowAsteroid() {
+    if (!meadowAsteroidStage || !meadowAsteroidShow.playing) return;
+    if (meadowAsteroidStage.children.length >= meadowAsteroidShow.maxAsteroids) return;
+
+    const el = document.createElement('div');
+    el.className = 'meadow-asteroid';
+    const url = ASTEROID_IMAGE_URLS[Math.floor(Math.random() * ASTEROID_IMAGE_URLS.length)];
+    el.style.backgroundImage = `url(${url})`;
+    const isMobile = window.innerWidth < 768;
+    const size = isMobile ? 110 : 185;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    const duration = 3 + Math.random() * 2;
+    el.style.animationDuration = duration + 's';
+    const off = isMobile ? 160 : 120;
+    const skyTopMin = window.innerHeight * 0.02;
+    const skyTopMax = window.innerHeight * 0.38;
+    const laneLeft = window.innerWidth * 0.28;
+    const laneWidth = window.innerWidth * 0.72 + off;
+    el.style.left = (laneLeft + Math.random() * laneWidth - off * 0.5) + 'px';
+    el.style.top = (skyTopMin + Math.random() * (skyTopMax - skyTopMin)) + 'px';
+    meadowAsteroidStage.appendChild(el);
+    setTimeout(() => el.remove(), duration * 1000 + 120);
+  }
+
+  function meadowAsteroidShowTick() {
+    if (!meadowAsteroidShow.playing) return;
+    const now = performance.now();
+    let spawned = false;
+
+    if (meadowAsteroidShow.analyser && meadowAsteroidShow.data) {
+      meadowAsteroidShow.analyser.getByteFrequencyData(meadowAsteroidShow.data);
+      let sum = 0;
+      const bins = Math.max(8, Math.floor(meadowAsteroidShow.data.length * 0.08));
+      for (let i = 0; i < bins; i++) sum += meadowAsteroidShow.data[i];
+      const bass = sum / bins;
+      const isMobile = window.innerWidth < 768;
+      const threshold = isMobile ? 135 : 155;
+      if (bass > threshold && now - meadowAsteroidShow.lastBeat > 400) {
+        meadowAsteroidShow.lastBeat = now;
+        spawnMeadowAsteroid();
+        spawned = true;
+        if (!isMobile) setTimeout(spawnMeadowAsteroid, 100);
+      }
+    }
+
+    if (!spawned && now - meadowAsteroidShow.lastBeat > 720) {
+      meadowAsteroidShow.lastBeat = now;
+      spawnMeadowAsteroid();
+    }
+
+    meadowAsteroidShow.raf = requestAnimationFrame(meadowAsteroidShowTick);
+  }
+
+  function stopMeadowAsteroidShow() {
+    if (!meadowAsteroidShow.playing) return;
+    meadowAsteroidShow.playing = false;
+    if (meadowAsteroidShow.raf) {
+      cancelAnimationFrame(meadowAsteroidShow.raf);
+      meadowAsteroidShow.raf = null;
+    }
+    if (meadowAsteroidShow.audio) {
+      meadowAsteroidShow.audio.pause();
+      meadowAsteroidShow.audio.currentTime = 0;
+      meadowAsteroidShow.audio = null;
+    }
+    disconnectAsteroidShowAudio();
+    miniGameActive = false;
+    document.body.classList.remove('asteroid-show-active');
+    if (meadowAsteroidStage) {
+      meadowAsteroidStage.innerHTML = '';
+      meadowAsteroidStage.setAttribute('aria-hidden', 'true');
+    }
+    if (asteroidCta) {
+      asteroidCta.textContent = '✦ Asteroid Show ✦';
+      asteroidCta.classList.remove('is-running');
+    }
+    if (isNight) startMeadowBgm();
+  }
+
+  function startMeadowAsteroidShow() {
+    if (!isNight || meadowAsteroidShow.playing) return;
+    resumeMeadowAudio();
+    pauseMeadowBgm();
+    miniGameActive = true;
+    meadowAsteroidShow.playing = true;
+    meadowAsteroidShow.lastBeat = 0;
+    meadowAsteroidShow.maxAsteroids = window.innerWidth < 768 ? 10 : 18;
+    document.body.classList.add('asteroid-show-active');
+    if (meadowAsteroidStage) meadowAsteroidStage.setAttribute('aria-hidden', 'false');
+    if (asteroidCta) {
+      asteroidCta.textContent = '✦ Stop Asteroid Show ✦';
+      asteroidCta.classList.add('is-running');
+    }
+
+    const audio = new Audio(ASTEROID_SHOW_MUSIC);
+    audio.crossOrigin = 'anonymous';
+    audio.loop = true;
+    meadowAsteroidShow.audio = audio;
+
+    try {
+      const ctx = getMeadowAudioCtx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      meadowAsteroidShow.source = ctx.createMediaElementSource(audio);
+      meadowAsteroidShow.analyser = ctx.createAnalyser();
+      meadowAsteroidShow.analyser.fftSize = 512;
+      meadowAsteroidShow.data = new Uint8Array(meadowAsteroidShow.analyser.frequencyBinCount);
+      meadowAsteroidShow.gain = ctx.createGain();
+      meadowAsteroidShow.gain.gain.value = 0.88;
+      meadowAsteroidShow.source.connect(meadowAsteroidShow.analyser);
+      meadowAsteroidShow.analyser.connect(meadowAsteroidShow.gain);
+      meadowAsteroidShow.gain.connect(ctx.destination);
+    } catch (e) {
+      disconnectAsteroidShowAudio();
+    }
+
+    const onPlay = () => {
+      spawnMeadowAsteroid();
+      meadowAsteroidShowTick();
+    };
+    audio.addEventListener('play', onPlay, { once: true });
+    audio.play().catch(() => {
+      stopMeadowAsteroidShow();
+    });
+  }
+
+  if (asteroidCta) {
+    asteroidCta.addEventListener('click', () => {
+      if (meadowAsteroidShow.playing) stopMeadowAsteroidShow();
+      else startMeadowAsteroidShow();
+    });
+  }
+
+  const nightNebula = document.getElementById('night-nebula');
+
+  function setNightNebula(active) {
+    if (!nightNebula) return;
+    if (active) {
+      const playPromise = nightNebula.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    } else {
+      nightNebula.pause();
+    }
+  }
+
+  function toggleDayNight(playerScreenX, playerY) {
+    isNight = !isNight;
+    if (!isNight) stopMeadowAsteroidShow();
+    playMeadowCelestialShift(isNight);
+    document.body.classList.toggle('night', isNight);
+    celestialEl.classList.toggle('sun', !isNight);
+    celestialEl.classList.toggle('moon', isNight);
+    setNightNebula(isNight);
+
+    asteroidCta.classList.toggle('visible', isNight);
+    asteroidCta.setAttribute('aria-hidden', isNight ? 'false' : 'true');
+
+    const flash = document.createElement('div');
+    flash.className = 'day-night-flash';
+    flash.style.setProperty('--cx', playerScreenX + 'px');
+    flash.style.setProperty('--cy', playerY + 'px');
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 1200);
+  }
+
+
+  function createFireflyEl(w, h) {
+    const wrap = document.createElement('div');
+    wrap.className = 'firefly';
+    wrap.style.width = w + 'px';
+    wrap.style.height = h + 'px';
+    const glow = document.createElement('span');
+    glow.className = 'ff-glow';
+    const light = document.createElement('span');
+    light.className = 'ff-light';
+    const wingL = document.createElement('span');
+    wingL.className = 'ff-wing left';
+    const wingR = document.createElement('span');
+    wingR.className = 'ff-wing right';
+    const body = document.createElement('span');
+    body.className = 'ff-body';
+    const head = document.createElement('span');
+    head.className = 'ff-head';
+    const ant1 = document.createElement('span');
+    ant1.className = 'ff-ant';
+    const ant2 = document.createElement('span');
+    ant2.className = 'ff-ant b';
+    wrap.appendChild(glow);
+    wrap.appendChild(light);
+    wrap.appendChild(wingL);
+    wrap.appendChild(wingR);
+    wrap.appendChild(body);
+    wrap.appendChild(head);
+    wrap.appendChild(ant1);
+    wrap.appendChild(ant2);
+    return wrap;
+  }
+
+  const fireflies = [];
+  const fireflyCount = 8;
+  for (let i = 0; i < fireflyCount; i++) {
+    const w = 40 + Math.random() * 20;
+    const h = 22 + Math.random() * 12;
+    const wrap = createFireflyEl(w, h);
+    document.body.appendChild(wrap);
+    fireflies.push({
+      el: wrap,
+      worldX: ((i + 0.5) / fireflyCount) * WORLD_WIDTH + (Math.random() * 400 - 200),
+      baseY: 100 + Math.random() * (window.innerHeight - 320),
+      ampY: 38 + Math.random() * 75,
+      speedX: 0.4 + Math.random() * 0.85,
+      dir: Math.random() < 0.5 ? -1 : 1,
+      phase: Math.random() * Math.PI * 2,
+      wobble: 0.45 + Math.random() * 0.9,
+      w,
+      h
+    });
+  }
+
+  const bgButterflies = [];
+  const bgHues = [0, 40, 80, 140, 200, 260, 300]; 
+  for (let i = 0; i < 7; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'bg-butterfly';
+    const size = 36 + Math.random() * 36;
+    wrap.style.width = size + 'px';
+    wrap.style.height = size + 'px';
+    const img = document.createElement('img');
+    img.src = BUTTERFLY_IMG;
+    img.alt = '';
+    img.style.filter = `hue-rotate(${bgHues[Math.floor(Math.random() * bgHues.length)]}deg) saturate(1.1)`;
+    img.style.animationDuration = (0.18 + Math.random() * 0.18) + 's';
+    wrap.appendChild(img);
+    document.body.appendChild(wrap);
+    bgButterflies.push({
+      el: wrap,
+      worldX: Math.random() * WORLD_WIDTH,
+      baseY: 80 + Math.random() * (window.innerHeight - 280),
+      ampY: 30 + Math.random() * 70,
+      speedX: 0.4 + Math.random() * 0.9,             
+      dir: Math.random() < 0.5 ? -1 : 1,             
+      phase: Math.random() * Math.PI * 2,
+      wobble: 0.6 + Math.random() * 0.8,
+      size,
+      following: false,
+      followSlot: 0,
+      followCx: 0,
+      followCy: 0
+    });
+  }
+
+  const scoreNum = document.getElementById('score-num');
+  let score = 0;
+
+  const nectarLinesPicker = () => nectarLines[Math.floor(Math.random() * nectarLines.length)];
+
+  const GEMINI_API_KEY = '';
+  const GEMINI_MODEL  = 'gemini-1.5-flash';
+  const GEMINI_URL    = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+
+  const emojiNames = {
+    '🌸': 'Cherry Blossom',
+    '🌺': 'Hibiscus',
+    '🌻': 'Sunflower',
+    '🌷': 'Tulip',
+    '🌹': 'Rose',
+    '🌼': 'Daisy',
+    '🪻': 'Hyacinth'
+  };
+
+  const wisdomCache = {};
+
+  async function fetchBloomWisdom(emoji) {
+    const name = emojiNames[emoji] || 'Wildflower';
+    const cacheKey = emoji;
+    if (wisdomCache[cacheKey] && wisdomCache[cacheKey].length > 0) {
+      return wisdomCache[cacheKey].shift();
+    }
+    try {
+      const prompt =
+        `You are a wise, poetic ${name} flower in a magical meadow. ` +
+        `A gentle butterfly just landed on you. Speak one short sentence of wisdom ` +
+        `(max 18 words) that reflects your personality as a ${name}. ` +
+        `Be poetic, warm, and unique. No quotes around it. Just the sentence.`;
+      const res = await fetch(GEMINI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 1.0,
+            maxOutputTokens: 60,
+            candidateCount: 1
+          }
+        })
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return text ? text.trim().replace(/^["'""]+|["'""]+$/g, '') : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showNectarPopup(flower) {
+    if (flower.popup) return;
+    const p = document.createElement('div');
+    p.className = 'nectar-popup';
+    p.innerHTML = `<span class="heart">💗</span> ${nectarLinesPicker()} <span class="heart">${flower.emoji}</span>`;
+    document.body.appendChild(p);
+    flower.popup = p;
+    playMeadowFlowerLand();
+    if (!flower.sippedOnce) {
+      flower.sippedOnce = true;
+      score += 1;
+      scoreNum.textContent = score;
+    }
+    flower.el.classList.add('sipped');
+
+    fetchBloomWisdom(flower.emoji).then(wisdom => {
+      if (!wisdom || !flower.popup) return;
+      flower.popup.classList.add('has-wisdom');
+      const span = document.createElement('span');
+      span.className = 'wisdom-text';
+      span.textContent = `"${wisdom}"`;
+      flower.popup.appendChild(span);
+    });
+  }
+
+  function hideNectarPopup(flower) {
+    if (!flower.popup) return;
+    const p = flower.popup;
+    p.style.transition = 'opacity 0.25s ease';
+    p.style.opacity = '0';
+    setTimeout(() => p.remove(), 250);
+    flower.popup = null;
+    flower.el.classList.remove('sipped');
+  }
+
+  function positionPopupAt(flower, screenX) {
+    if (!flower.popup) return;
+    flower.popup.style.left = screenX + 'px';
+    flower.popup.style.top  = (flower.bloomY - 120) + 'px';
+  }
+
+  /* ---------- Meadow butterfly — Web Audio (soft, musical) ---------- */
+  let meadowAudioCtx = null;
+  function getMeadowAudioCtx() {
+    if (!meadowAudioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      meadowAudioCtx = new AC();
+    }
+    return meadowAudioCtx;
+  }
+  function resumeMeadowAudio() {
+    const ctx = getMeadowAudioCtx();
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (!miniGameActive && !entranceActive) startMeadowBgm();
+  }
+
+  const MEADOW_BGM_URL =
+    'https://static.wixstatic.com/mp3/0caac7_a246f1cfae2e4e11af3969683be2fda4.mp3';
+  let meadowBgmAudio = null;
+
+  function ensureMeadowBgm() {
+    if (meadowBgmAudio) return meadowBgmAudio;
+    const a = new Audio(MEADOW_BGM_URL);
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = 0.36;
+    meadowBgmAudio = a;
+    return meadowBgmAudio;
+  }
+
+  function startMeadowBgm() {
+    if (miniGameActive) return;
+    try {
+      const a = ensureMeadowBgm();
+      const p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function pauseMeadowBgm() {
+    try {
+      if (meadowBgmAudio) meadowBgmAudio.pause();
+    } catch (e) {}
+  }
+
+  function meadowConnect(bus, ctx) {
+    const master = ctx.createGain();
+    master.gain.value = 0.38;
+    bus.connect(master);
+    if (typeof ctx.createStereoPanner === 'function') {
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = (Math.random() * 2 - 1) * 0.28;
+      master.connect(pan);
+      pan.connect(ctx.destination);
+    } else {
+      master.connect(ctx.destination);
+    }
+  }
+
+  function playMeadowFlowerLand() {
+    try {
+      const ctx = getMeadowAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const t0 = ctx.currentTime + 0.002;
+      const bus = ctx.createGain();
+      bus.gain.value = 1;
+      meadowConnect(bus, ctx);
+
+      const root = 220 + Math.floor(Math.random() * 4) * 55;
+      const ratios = [1, 1.25, 1.5, 2, 2.5];
+      ratios.forEach((r, i) => {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = root * r * (0.995 + Math.random() * 0.01);
+        const g = ctx.createGain();
+        const t = t0 + i * 0.055;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.11 / (1 + i * 0.35), t + 0.028);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.72 + i * 0.05);
+        o.connect(g);
+        g.connect(bus);
+        o.start(t);
+        o.stop(t + 1.05);
+      });
+
+      const sh = ctx.createOscillator();
+      sh.type = 'triangle';
+      sh.frequency.setValueAtTime(1800, t0);
+      sh.frequency.exponentialRampToValueAtTime(5200, t0 + 0.12);
+      const gSh = ctx.createGain();
+      gSh.gain.setValueAtTime(0, t0);
+      gSh.gain.linearRampToValueAtTime(0.04, t0 + 0.04);
+      gSh.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.22);
+      sh.connect(gSh);
+      gSh.connect(bus);
+      sh.start(t0);
+      sh.stop(t0 + 0.25);
+    } catch (e) {}
+  }
+
+  function playMeadowStun() {
+    try {
+      const ctx = getMeadowAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const t0 = ctx.currentTime + 0.002;
+      const bus = ctx.createGain();
+      bus.gain.value = 1;
+      meadowConnect(bus, ctx);
+
+      for (let i = 0; i < 3; i++) {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(880 - i * 210, t0 + i * 0.04);
+        o.frequency.exponentialRampToValueAtTime(180 + i * 40, t0 + 0.28 + i * 0.05);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t0 + i * 0.03);
+        g.gain.linearRampToValueAtTime(0.1, t0 + i * 0.03 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.42);
+        o.connect(g);
+        g.connect(bus);
+        o.start(t0 + i * 0.03);
+        o.stop(t0 + 0.5);
+      }
+
+      const dur = 0.14;
+      const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.8);
+      const n = ctx.createBufferSource();
+      n.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2400, t0);
+      bp.frequency.exponentialRampToValueAtTime(900, t0 + 0.12);
+      bp.Q.value = 2.2;
+      const gN = ctx.createGain();
+      gN.gain.setValueAtTime(0.06, t0);
+      gN.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.13);
+      n.connect(bp);
+      bp.connect(gN);
+      gN.connect(bus);
+      n.start(t0);
+      n.stop(t0 + dur);
+    } catch (e) {}
+  }
+
+  function playMeadowGrow() {
+    try {
+      const ctx = getMeadowAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const t0 = ctx.currentTime + 0.002;
+      const bus = ctx.createGain();
+      bus.gain.value = 1;
+      meadowConnect(bus, ctx);
+
+      const steps = [392, 523.25, 659.25, 783.99, 987.77];
+      steps.forEach((f, i) => {
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = f;
+        const g = ctx.createGain();
+        const t = t0 + i * 0.08;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.09, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.45);
+        o.connect(g);
+        g.connect(bus);
+        o.start(t);
+        o.stop(t + 0.55);
+      });
+
+      const bell = ctx.createOscillator();
+      bell.type = 'sine';
+      bell.frequency.setValueAtTime(1318.51, t0 + 0.35);
+      bell.frequency.exponentialRampToValueAtTime(2093, t0 + 0.55);
+      const gB = ctx.createGain();
+      gB.gain.setValueAtTime(0, t0 + 0.34);
+      gB.gain.linearRampToValueAtTime(0.08, t0 + 0.42);
+      gB.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.95);
+      bell.connect(gB);
+      gB.connect(bus);
+      bell.start(t0 + 0.34);
+      bell.stop(t0 + 1.0);
+    } catch (e) {}
+  }
+
+  function playMeadowWingRustle(speed) {
+    try {
+      const ctx = getMeadowAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const t0 = ctx.currentTime + 0.002;
+      const bus = ctx.createGain();
+      bus.gain.value = 0.55 + Math.min(0.35, speed / 20);
+      meadowConnect(bus, ctx);
+
+      const dur = 0.055 + Math.min(0.04, speed / 120);
+      const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1400 + speed * 45;
+      bp.Q.value = 0.85;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.035, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(bus);
+      src.start(t0);
+      src.stop(t0 + dur);
+    } catch (e) {}
+  }
+
+  function playMeadowBoundaryTap(edge) {
+    try {
+      const ctx = getMeadowAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const t0 = ctx.currentTime + 0.002;
+      const bus = ctx.createGain();
+      bus.gain.value = 1;
+      meadowConnect(bus, ctx);
+
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      const freq = { top: 990, floor: 720, left: 640, right: 800 };
+      o.frequency.value = freq[edge] ?? 720;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.07, t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.09);
+      o.connect(g);
+      g.connect(bus);
+      o.start(t0);
+      o.stop(t0 + 0.1);
+    } catch (e) {}
+  }
+
+  function playMeadowCelestialShift(night) {
+    try {
+      const ctx = getMeadowAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const t0 = ctx.currentTime + 0.002;
+      const bus = ctx.createGain();
+      bus.gain.value = 1;
+      meadowConnect(bus, ctx);
+
+      if (night) {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(196, t0);
+        o.frequency.linearRampToValueAtTime(147, t0 + 0.35);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(0.1, t0 + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.9);
+        o.connect(g);
+        g.connect(bus);
+        o.start(t0);
+        o.stop(t0 + 1.0);
+      } else {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(330, t0);
+        o.frequency.exponentialRampToValueAtTime(523, t0 + 0.25);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(0.09, t0 + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.75);
+        o.connect(g);
+        g.connect(bus);
+        o.start(t0);
+        o.stop(t0 + 0.85);
+      }
+    } catch (e) {}
+  }
+
+  const state = {
+    worldX: WORLD_MIN,
+    y: window.innerHeight / 2,
+    vx: 0,
+    vy: 0,
+    facing: 1,
+    keys: { left: false, right: false, up: false, down: false }
+  };
+
+  const ACCEL = 0.6;
+  const FRICTION = 0.88;
+  const MAX_SPEED = 20;
+  const MARGIN_TOP = 80;
+  const MARGIN_BOTTOM = 110;
+
+  let mouseTarget = null;
+  const MOUSE_ACCEL = 0.45;
+  const MOUSE_DEAD_ZONE = 12;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseTarget = { x: e.clientX, y: e.clientY };
+    resumeMeadowAudio();
+  });
+  document.addEventListener('mouseleave', () => { mouseTarget = null; });
+
+  function onKey(e, down) {
+    if (miniGameActive) return;
+    if (down) resumeMeadowAudio();
+    const k = e.key.toLowerCase();
+    if (entranceActive) {
+      if (down && (k === 'enter' || k === ' ' || k === 'escape')) {
+        e.preventDefault();
+        dismissEntrance();
+      }
+      return;
+    }
+    if (k === 'arrowleft' || k === 'a') {
+      state.keys.left = down; e.preventDefault();
+    } else if (k === 'arrowright' || k === 'd') {
+      state.keys.right = down; e.preventDefault();
+    } else if (k === 'arrowup' || k === 'w') {
+      state.keys.up = down; e.preventDefault();
+    } else if (k === 'arrowdown' || k === 's') {
+      state.keys.down = down; e.preventDefault();
+    }
+  }
+
+  window.addEventListener('keydown', e => onKey(e, true));
+  window.addEventListener('keyup',   e => onKey(e, false));
+
+  const CAFE_TRIGGER_HALF = CAFE_BUILDING_WIDTH / 2 + 55;
+  let inCafeArea = false;
+  let cafePopupDismissed = false;
+  let miniGameActive = false;
+  const cafePopup = document.getElementById('cafe-popup');
+  function showCafePopup() { cafePopup.classList.add('show'); }
+  function hideCafePopup() { cafePopup.classList.remove('show'); }
+
+  function checkCafeArea() {
+    if (miniGameActive || entranceActive) return;
+    const isInside = Math.abs(state.worldX - CAFE_WORLD_X) < CAFE_TRIGGER_HALF;
+    if (isInside && !inCafeArea && !cafePopupDismissed) {
+      showCafePopup();
+    }
+    if (!isInside && inCafeArea) {
+      hideCafePopup();
+      cafePopupDismissed = false;
+    }
+    inCafeArea = isInside;
+  }
+
+  document.getElementById('cafe-yes').onclick = () => {
+    hideCafePopup();
+    cafePopupDismissed = true;
+    startCoffeeGame();
+  };
+  document.getElementById('cafe-no').onclick = () => {
+    hideCafePopup();
+    cafePopupDismissed = true;
+  };
+
+  let lastTrail = 0;
+  const trails = [];
+  function maybeSpawnTrail(now, speed) {
+    if (speed < 2) return;
+    if (now - lastTrail < 60) return;
+    lastTrail = now;
+    const t = document.createElement('div');
+    t.className = 'trail';
+    document.body.appendChild(t);
+    const trail = {
+      el: t,
+      worldX: state.worldX - state.facing * (35 + Math.random() * 15),
+      y: state.y + (Math.random() * 24 - 12)
+    };
+    trails.push(trail);
+    setTimeout(() => {
+      t.remove();
+      const idx = trails.indexOf(trail);
+      if (idx >= 0) trails.splice(idx, 1);
+    }, 1200);
+  }
+
+  function worldToScreen(worldX, parallax = 1) {
+    const vw = window.innerWidth;
+    if (parallax === 1) return (worldX / WORLD_MAX) * vw;
+    const shifted = state.worldX + (worldX - state.worldX) * parallax;
+    return (shifted / WORLD_MAX) * vw;
+  }
+
+  function worldSpanToScreen(span) {
+    return (span / WORLD_MAX) * window.innerWidth;
+  }
+
+  function getPlayerScreenX() {
+    return worldToScreen(state.worldX, 1);
+  }
+
+  function celestialScreenX() {
+    const raw = worldToScreen(celestial.worldX, celestial.parallax);
+    const pad = Math.max(60, window.innerWidth * 0.06);
+    return Math.max(pad, Math.min(window.innerWidth - pad, raw));
+  }
+
+  function bounceAlongWorld(obj, margin = 50) {
+    if (obj.worldX < margin) {
+      obj.worldX = margin;
+      obj.dir = 1;
+    } else if (obj.worldX > WORLD_MAX - margin) {
+      obj.worldX = WORLD_MAX - margin;
+      obj.dir = -1;
+    }
+  }
+
+  let landed = null;
+  let landedSince = 0;          
+  let butterflyScale = 1;
+  const MAX_SCALE = 4;
+  const GROW_DELAY_MS = 5000;
+  const LAND_RADIUS = 60;
+
+  function triggerGrow(playerScreenX) {
+    butterflyScale = Math.min(MAX_SCALE, butterflyScale * 2);
+    playMeadowGrow();
+
+    butterfly.classList.remove('growing');
+    void butterfly.offsetWidth;
+    butterfly.classList.add('growing');
+    setTimeout(() => butterfly.classList.remove('growing'), 600);
+
+    const ring = document.createElement('div');
+    ring.className = 'grow-ring';
+    ring.style.left = playerScreenX + 'px';
+    ring.style.top  = state.y + 'px';
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 950);
+
+    const popup = document.createElement('div');
+    popup.className = 'grow-popup';
+    popup.textContent = butterflyScale >= MAX_SCALE ? 'MEGA! 🦋' : '2× SIZE! ✨';
+    popup.style.left = playerScreenX + 'px';
+    popup.style.top  = (state.y - 80) + 'px';
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 1450);
+  }
+
+  const flashOverlay = document.getElementById('flash-overlay');
+  const buzzLabel = document.getElementById('buzz-label');
+  let caffeineBuzz = false;
+  let caffeineBuzzTimeout = null;
+  const CAFFEINE_BUZZ_DURATION = 18000;
+  const CAFFEINE_SPEED_MULT = 1.6;
+
+  function activateCaffeineBuzz() {
+    if (caffeineBuzzTimeout) clearTimeout(caffeineBuzzTimeout);
+    caffeineBuzz = true;
+    butterfly.classList.add('caffeine-buzz');
+    buzzLabel.classList.add('visible');
+    caffeineBuzzTimeout = setTimeout(deactivateCaffeineBuzz, CAFFEINE_BUZZ_DURATION);
+  }
+
+  function deactivateCaffeineBuzz() {
+    caffeineBuzz = false;
+    butterfly.classList.remove('caffeine-buzz');
+    buzzLabel.classList.remove('visible');
+    if (caffeineBuzzTimeout) { clearTimeout(caffeineBuzzTimeout); caffeineBuzzTimeout = null; }
+  }
+
+  /** Past flight path in world space so trail spreads on screen (player stays horizontally centered). */
+  const playerFlightTrail = [];
+  const TRAIL_MAX_POINTS = 480;
+  const BG_JOIN_RADIUS = 56;
+  const BG_FOLLOW_LAG_BASE = 26;
+  const BG_FOLLOW_LAG_PER = 18;
+  const BG_FOLLOW_MIN_DIST = 52;
+  const BG_FOLLOW_MIN_DIST_PER = 20;
+  let bgFollowNextSlot = 0;
+  let stunUntil = 0;
+  let bugHitCooldown = 0;
+  let lastWingRustle = 0;
+  const STUN_MS = 1500;
+  const HIT_COOLDOWN_MS = 1800;
+  const FIREFLY_HIT_RADIUS = 40;
+
+  function triggerStun(now) {
+    stunUntil = now + STUN_MS;
+    bugHitCooldown = now + HIT_COOLDOWN_MS;
+    playMeadowStun();
+
+    if (landed) { hideNectarPopup(landed); landed = null; }
+
+    state.vx += (Math.random() - 0.5) * 8;
+    state.vy += (Math.random() - 0.5) * 8;
+
+    if (score > 0) {
+      score = Math.max(0, score - 1);
+      scoreNum.textContent = score;
+      const recentlySipped = flowers.filter(f => f.sippedOnce);
+      if (recentlySipped.length) {
+        const f = recentlySipped[Math.floor(Math.random() * recentlySipped.length)];
+        f.sippedOnce = false;
+      }
+    }
+
+    butterfly.classList.add('stunned');
+    flashOverlay.classList.add('active');
+    document.body.classList.add('scene-stun', 'scene-blur');
+    setTimeout(() => flashOverlay.classList.remove('active'), 200);
+    setTimeout(() => document.body.classList.remove('scene-stun'), 500);
+    setTimeout(() => document.body.classList.remove('scene-blur'), 800);
+    setTimeout(() => butterfly.classList.remove('stunned'), STUN_MS);
+  }
+
+  function tick(now) {
+    if (miniGameActive || entranceActive) {
+      state.keys.left = state.keys.right = state.keys.up = state.keys.down = false;
+    }
+    const anyKey = state.keys.left || state.keys.right || state.keys.up || state.keys.down;
+
+    if (state.keys.left)  state.vx -= ACCEL;
+    if (state.keys.right) state.vx += ACCEL;
+    if (state.keys.up)    state.vy -= ACCEL;
+    if (state.keys.down)  state.vy += ACCEL;
+
+    if (mouseTarget && !anyKey && !miniGameActive && !entranceActive) {
+      const mx = mouseTarget.x - getPlayerScreenX();
+      const my = mouseTarget.y - state.y;
+      const md = Math.hypot(mx, my);
+      if (md > MOUSE_DEAD_ZONE) {
+        const strength = Math.min(1, (md - MOUSE_DEAD_ZONE) / 120);
+        state.vx += (mx / md) * MOUSE_ACCEL * strength;
+        state.vy += (my / md) * MOUSE_ACCEL * strength;
+      }
+    }
+
+    const mouseActive = mouseTarget && !anyKey && !miniGameActive && !entranceActive;
+    if (!state.keys.left && !state.keys.right && !mouseActive) state.vx *= FRICTION;
+    if (!state.keys.up   && !state.keys.down  && !mouseActive) state.vy *= FRICTION;
+    if (mouseActive) {
+      state.vx *= 0.92;
+      state.vy *= 0.92;
+    }
+
+    const speedCap = caffeineBuzz ? MAX_SPEED * CAFFEINE_SPEED_MULT : MAX_SPEED;
+    state.vx = Math.max(-speedCap, Math.min(speedCap, state.vx));
+    state.vy = Math.max(-speedCap, Math.min(speedCap, state.vy));
+
+    state.worldX += state.vx;
+    state.y += state.vy;
+    const vxBeforeClamp = state.vx;
+    const vyBeforeClamp = state.vy;
+
+    if (state.worldX < WORLD_MIN) {
+      if (vxBeforeClamp < -0.85) playMeadowBoundaryTap('left');
+      state.worldX = WORLD_MIN;
+      state.vx = 0;
+    }
+    if (state.worldX > WORLD_MAX) {
+      if (vxBeforeClamp > 0.85) playMeadowBoundaryTap('right');
+      state.worldX = WORLD_MAX;
+      state.vx = 0;
+    }
+
+    const maxY = window.innerHeight - MARGIN_BOTTOM;
+    if (state.y < MARGIN_TOP) {
+      if (vyBeforeClamp < -0.85) playMeadowBoundaryTap('top');
+      state.y = MARGIN_TOP;
+      state.vy = 0;
+    }
+    if (state.y > maxY) {
+      if (vyBeforeClamp > 0.85) playMeadowBoundaryTap('floor');
+      state.y = maxY;
+      state.vy = 0;
+    }
+
+    if (state.vx >  0.5) state.facing =  1;
+    if (state.vx < -0.5) state.facing = -1;
+
+    const speed = Math.hypot(state.vx, state.vy);
+    const playerScreenX = getPlayerScreenX();
+
+    if (
+      !miniGameActive &&
+      !entranceActive &&
+      !landed &&
+      speed > 3.2 &&
+      now - lastWingRustle > 200
+    ) {
+      lastWingRustle = now;
+      playMeadowWingRustle(speed);
+    }
+
+    if (!miniGameActive && !entranceActive) {
+      playerFlightTrail.push({ worldX: state.worldX, y: state.y });
+      if (playerFlightTrail.length > TRAIL_MAX_POINTS) playerFlightTrail.shift();
+    }
+
+    for (const h of hillObjs) {
+      const sx = worldToScreen(h.worldX, HILL_PARALLAX);
+      const hw = worldSpanToScreen(h.width * 0.55);
+      h.el.style.width = hw + 'px';
+      h.el.style.left = (sx - hw / 2) + 'px';
+    }
+
+    for (const c of cloudObjs) {
+      c.worldX += c.drift;
+      if (c.worldX < 40) { c.worldX = 40; c.drift = Math.abs(c.drift); }
+      if (c.worldX > WORLD_MAX - 40) { c.worldX = WORLD_MAX - 40; c.drift = -Math.abs(c.drift); }
+      const sx = worldToScreen(c.worldX, 0.35);
+      c.el.style.left = sx + 'px';
+    }
+
+    {
+      const sx = celestialScreenX();
+      celestial.el.style.left = sx + 'px';
+      celestial.el.style.top  = celestial.y + 'px';
+
+      if (now > dayNightCooldown && !miniGameActive && !entranceActive) {
+        const dx = sx - playerScreenX;
+        const dy = celestial.y - state.y;
+        if (Math.hypot(dx, dy) < celestial.radius) {
+          dayNightCooldown = now + DN_COOLDOWN_MS;
+          toggleDayNight(playerScreenX, state.y);
+        }
+      }
+    }
+
+    for (const g of grassObjs) {
+      const sx = worldToScreen(g.worldX, 1);
+      g.el.style.left = sx + 'px';
+    }
+
+    for (const s of sceneryObjs) {
+      const sx = worldToScreen(s.worldX, 1);
+      const sw = worldSpanToScreen(s.width);
+      s.el.style.width = sw + 'px';
+      s.el.style.left = sx + 'px';
+    }
+
+    let nearest = null;
+    let nearestDist = Infinity;
+    let nearestSx = 0;
+    for (const f of flowers) {
+      const sx = worldToScreen(f.worldX, 1);
+      f.screenX = sx;
+      f.el.style.left = sx + 'px';
+      f.bloomY = window.innerHeight - f.bottomPx - f.size * 0.5;
+      const dx = sx - playerScreenX;
+      const dy = f.bloomY - state.y;
+      const d = Math.hypot(dx, dy);
+      if (d < nearestDist) { nearestDist = d; nearest = f; nearestSx = sx; }
+    }
+
+    for (const b of bgButterflies) {
+      const half = b.size * 0.5;
+      if (!b.following) {
+        b.worldX += b.dir * b.speedX;
+        bounceAlongWorld(b);
+        const sx = worldToScreen(b.worldX, BG_BUTTERFLY_PARALLAX);
+        const yWobble = Math.sin(now * 0.0015 * b.wobble + b.phase) * b.ampY;
+        const sy = b.baseY + yWobble;
+        b.el.style.left = (sx - half) + 'px';
+        b.el.style.top  = sy + 'px';
+        b.el.style.transform = `scaleX(${b.dir})`;
+        b.el.style.zIndex = '';
+        b.el.classList.remove('is-following');
+
+        if (!miniGameActive && !entranceActive) {
+          const cx = sx;
+          const cy = sy + half;
+          if (Math.hypot(cx - playerScreenX, cy - state.y) < BG_JOIN_RADIUS) {
+            b.following = true;
+            b.followSlot = bgFollowNextSlot++;
+            b.followCx = cx;
+            b.followCy = cy;
+            b.el.classList.add('is-following');
+            b.el.style.zIndex = '4';
+          }
+        }
+      } else {
+        const lag = BG_FOLLOW_LAG_BASE + b.followSlot * BG_FOLLOW_LAG_PER;
+        const len = playerFlightTrail.length;
+        let tx = playerScreenX;
+        let ty = state.y;
+        if (len > 0) {
+          const raw = len - 1 - lag;
+          const idx = Math.max(0, Math.min(len - 1, raw));
+          const past = playerFlightTrail[idx];
+          tx = worldToScreen(past.worldX, 1);
+          ty = past.y;
+          const olderGap = 14 + b.followSlot * 4;
+          const idxOlder = Math.max(0, idx - olderGap);
+          if (idxOlder < idx) {
+            const p2 = playerFlightTrail[idxOlder];
+            const ox = worldToScreen(p2.worldX, 1);
+            const oy = p2.y;
+            let bx = tx - ox;
+            let by = ty - oy;
+            const bl = Math.hypot(bx, by);
+            if (bl > 0.4) {
+              bx /= bl;
+              by /= bl;
+              const extra = 22 + b.followSlot * 10;
+              tx += bx * extra;
+              ty += by * extra;
+            }
+          }
+        }
+        const fan = b.followSlot * 0.55 + b.phase * 0.35;
+        const fanR = 16 + b.followSlot * 8;
+        tx += Math.cos(fan) * fanR;
+        ty += Math.sin(fan) * fanR * 0.55;
+
+        const px = playerScreenX;
+        const py = state.y;
+        let dx = tx - px;
+        let dy = ty - py;
+        let d = Math.hypot(dx, dy);
+        const minD = BG_FOLLOW_MIN_DIST + b.followSlot * BG_FOLLOW_MIN_DIST_PER;
+        if (d > 0.001 && d < minD) {
+          tx = px + (dx / d) * minD;
+          ty = py + (dy / d) * minD;
+        } else if (d <= 0.001) {
+          tx = px;
+          ty = py + minD;
+        }
+
+        const smooth = Math.min(0.16, 0.065 + b.followSlot * 0.011);
+        b.followCx += (tx - b.followCx) * smooth;
+        b.followCy += (ty - b.followCy) * smooth;
+
+        const aheadLag = Math.max(0, lag - 10);
+        const aheadIdx = len > 0
+          ? Math.max(0, Math.min(len - 1, len - 1 - aheadLag))
+          : 0;
+        let dir = b.dir;
+        if (len > 0) {
+          const ap = playerFlightTrail[aheadIdx];
+          const ax = worldToScreen(ap.worldX, 1);
+          const ay = ap.y;
+          dir = (ax - b.followCx) >= 0 ? 1 : -1;
+        }
+
+        b.el.style.left = (b.followCx - half) + 'px';
+        b.el.style.top  = (b.followCy - half) + 'px';
+        b.el.style.transform = `scaleX(${dir})`;
+      }
+    }
+
+    const stunned = now < stunUntil;
+    for (const ff of fireflies) {
+      ff.worldX += ff.dir * ff.speedX;
+      bounceAlongWorld(ff);
+      const sx = worldToScreen(ff.worldX, 1);
+      const yWobble = Math.sin(now * 0.002 * ff.wobble + ff.phase) * ff.ampY;
+      const sy = ff.baseY + yWobble;
+      ff.el.style.left = (sx - ff.w / 2) + 'px';
+      ff.el.style.top  = (sy - ff.h / 2) + 'px';
+      ff.el.style.transform = `scaleX(${ff.dir})`;
+
+      if (now > bugHitCooldown && !landed && !miniGameActive && !entranceActive) {
+        const dx = sx - playerScreenX;
+        const dy = sy - state.y;
+        if (Math.hypot(dx, dy) < FIREFLY_HIT_RADIUS) {
+          triggerStun(now);
+        }
+      }
+    }
+
+    if (stunned) {
+      state.vx += (Math.random() - 0.5) * 0.8;
+      state.vy += (Math.random() - 0.5) * 0.8;
+    }
+
+    for (const t of trails) {
+      const sx = worldToScreen(t.worldX, 1);
+      t.el.style.left = (sx - 5) + 'px';
+      t.el.style.top  = (t.y - 5) + 'px';
+    }
+
+    if (anyKey || stunned) {
+      if (landed) { hideNectarPopup(landed); landed = null; landedSince = 0; }
+    } else if (nearest && nearestDist < LAND_RADIUS && speed < 2.5) {
+      state.worldX += ((nearest.screenX - playerScreenX) / window.innerWidth) * WORLD_MAX;
+      state.vx = 0;
+      state.vy = 0;
+      state.y = nearest.bloomY - 30 - (butterflyScale - 1) * 30;
+      if (landed && landed !== nearest) {
+        hideNectarPopup(landed);
+        landedSince = 0;
+      }
+      const justLanded = (landed !== nearest);
+      landed = nearest;
+      if (justLanded) landedSince = now;
+      showNectarPopup(landed);
+      positionPopupAt(landed, playerScreenX);
+
+      if (landedSince && now - landedSince >= GROW_DELAY_MS && butterflyScale < MAX_SCALE) {
+        triggerGrow(playerScreenX);
+        landedSince = now; 
+      }
+    } else if (landed) {
+      hideNectarPopup(landed);
+      landed = null;
+      landedSince = 0;
+    }
+
+    if (landed) positionPopupAt(landed, playerScreenX);
+
+    const tilt = landed ? 0 : Math.max(-22, Math.min(22, state.vx * 2.2));
+    butterfly.style.left = playerScreenX + 'px';
+    butterfly.style.top  = state.y + 'px';
+    butterfly.style.transform =
+      `translate(-50%, -50%) scale(${butterflyScale}) scaleX(${state.facing}) rotate(${state.facing * tilt}deg)`;
+
+    butterfly.classList.toggle('landed', !!landed);
+    butterfly.classList.toggle('flying', !landed && speed > 1.5);
+    butterfly.classList.toggle('idle',   !landed && speed <= 1.5);
+
+    if (!landed) maybeSpawnTrail(now, speed);
+
+    checkCafeArea();
+    requestAnimationFrame(tick);
+  }
+
+  butterfly.style.left = getPlayerScreenX() + 'px';
+  butterfly.style.top  = state.y + 'px';
+  requestAnimationFrame(tick);
+
+  window.addEventListener('resize', () => {
+    state.y = Math.min(Math.max(state.y, MARGIN_TOP), window.innerHeight - MARGIN_BOTTOM);
+    for (const f of flowers) {
+      f.bloomY = window.innerHeight - f.bottomPx - f.size * 0.5;
+    }
+    for (const b of bgButterflies) {
+      b.baseY = Math.min(b.baseY, window.innerHeight - 200);
+    }
+    if (meadowAsteroidShow.playing) {
+      meadowAsteroidShow.maxAsteroids = window.innerWidth < 768 ? 10 : 18;
+    }
+  });
+
+  /* ---------- Coffee Bean Catch mini-game ---------- */
+
+  const BEAN_URL = 'https://static.wixstatic.com/media/0caac7_fa6b518c74464913b22c3ada1eec5c87~mv2.png';
+  const COFFEE_BFLY_URL = 'https://static.wixstatic.com/media/0caac7_c2689620f0124aa29405e1719039692b~mv2.png';
+  const TARGET_BEANS = 10;
+
+  const coffeeGameEl = document.getElementById('coffee-game');
+  const coffeeResultEl = document.getElementById('coffee-result');
+  const coffeeVideoWrap = document.getElementById('coffee-video-wrap');
+  const coffeeVideoEl = document.getElementById('coffee-video');
+  const coffeeVideoInspireText = document.getElementById('coffee-video-inspire-text');
+
+  const VIDEO_INSPIRATION = [
+    'Let the tide carry what no longer serves you.',
+    'You are allowed to rest here. The horizon can wait.',
+    'Every wave returns; so will your steadier days.',
+    'Breathe in the gold light—belonging needs no permission.',
+    'Soft endings make room for gentle beginnings.',
+    'The ocean does not hurry its cleansing. Neither should you.',
+    'Held by water and sky, you are already enough.',
+    'Sip the moment: it will not pour itself this way twice.',
+    'Stir in hope, sip slowly, and remember: you belong in this beautiful story.',
+    'Small wins add up—just like beans in a cup. You are doing great.',
+    'Whatever you are facing, you can handle it—warm hands, steady spirit.',
+    'A cozy heart is a superpower. Thank you for sharing your light today.'
+  ];
+
+  let coffeeVideoInspireInterval = null;
+  let coffeeVideoInspireFadeTimeout = null;
+  let coffeeVideoInspireKickTimeout = null;
+
+  function stopVideoInspire() {
+    if (coffeeVideoInspireInterval) {
+      clearInterval(coffeeVideoInspireInterval);
+      coffeeVideoInspireInterval = null;
+    }
+    if (coffeeVideoInspireFadeTimeout) {
+      clearTimeout(coffeeVideoInspireFadeTimeout);
+      coffeeVideoInspireFadeTimeout = null;
+    }
+    if (coffeeVideoInspireKickTimeout) {
+      clearTimeout(coffeeVideoInspireKickTimeout);
+      coffeeVideoInspireKickTimeout = null;
+    }
+    if (coffeeVideoInspireText) {
+      coffeeVideoInspireText.classList.remove('is-visible');
+      coffeeVideoInspireText.textContent = '';
+    }
+  }
+
+  function showRandomVideoInspire() {
+    if (!coffeeVideoInspireText || !coffeeVideoWrap.classList.contains('active')) return;
+    coffeeVideoInspireText.classList.remove('is-visible');
+    coffeeVideoInspireFadeTimeout = setTimeout(() => {
+      coffeeVideoInspireFadeTimeout = null;
+      if (!coffeeVideoWrap.classList.contains('active')) return;
+      coffeeVideoInspireText.textContent =
+        VIDEO_INSPIRATION[Math.floor(Math.random() * VIDEO_INSPIRATION.length)];
+      void coffeeVideoInspireText.offsetWidth;
+      coffeeVideoInspireText.classList.add('is-visible');
+    }, 950);
+  }
+
+  function startVideoInspire() {
+    stopVideoInspire();
+    coffeeVideoInspireInterval = setInterval(showRandomVideoInspire, 12000);
+    coffeeVideoInspireKickTimeout = setTimeout(() => {
+      coffeeVideoInspireKickTimeout = null;
+      showRandomVideoInspire();
+    }, 500);
+  }
+  const cupEl = document.getElementById('cup');
+  const beanCountEl = document.getElementById('bean-count');
+  const donePopup = document.getElementById('done-popup');
+  const closeBtn = document.getElementById('coffee-close');
+  const stringLights = document.getElementById('string-lights');
+
+  (function buildStringLights() {
+    const bulbCount = 14;
+    for (let i = 0; i < bulbCount; i++) {
+      const bulb = document.createElement('div');
+      bulb.className = 'bulb';
+      const pct = (i + 0.5) / bulbCount * 100;
+      bulb.style.left = pct + '%';
+      const sag = Math.sin((i + 0.5) / bulbCount * Math.PI) * 22;
+      bulb.style.top = (36 + sag) + 'px';
+      bulb.style.animationDelay = (Math.random() * 2) + 's';
+      stringLights.appendChild(bulb);
+    }
+  })();
+
+  const coffee = {
+    active: false,
+    cupX: 0,
+    cupW: 160,
+    cupH: 170,
+    beans: [],
+    caught: 0,
+    keys: { left: false, right: false },
+    lastSpawn: 0,
+    lastSteam: 0,
+    finished: false,
+    cheerShown: false
+  };
+
+  const coffeeCheerEl = document.getElementById('coffee-cheer');
+  const coffeeCheerBarista = document.getElementById('coffee-cheer-barista');
+  const coffeeCheerQuoteEl = document.getElementById('coffee-cheer-quote');
+
+  const CHEER_QUOTES = [
+    'Small wins add up—just like beans in a cup. You are doing great.',
+    'Brew your day with patience and warmth. You have more strength than you know.',
+    'Every catch is a little spark of joy. Keep going—you are shining.',
+    'Like a good roast: take your time, trust the process, savor the moment.',
+    'You are allowed to refill your own cup. Kindness to yourself counts.',
+    'Some days are espresso, some are decaf—both are enough. You are enough.',
+    'Stir in hope, sip slowly, and remember: you belong in this beautiful story.',
+    'The best blends are balanced—rest, play, and dream. You deserve all three.',
+    'A cozy heart is a superpower. Thank you for sharing your light today.',
+    'One bean, one breath, one brave step. Adriana\'s is cheering you on.',
+    'Whatever you are facing, you can handle it—warm hands, steady spirit.',
+    'Life is sweeter with friends, laughter, and a little caffeine. You\'ve got this.'
+  ];
+
+  function hideCoffeeCheerPanel() {
+    coffeeCheerEl.classList.remove('show');
+    coffeeCheerBarista.classList.remove('show');
+    coffeeCheerEl.setAttribute('aria-hidden', 'true');
+    coffeeCheerBarista.setAttribute('aria-hidden', 'true');
+  }
+
+  function showCoffeeCheerPanel() {
+    coffeeCheerQuoteEl.textContent = CHEER_QUOTES[Math.floor(Math.random() * CHEER_QUOTES.length)];
+    coffeeCheerEl.setAttribute('aria-hidden', 'false');
+    coffeeCheerBarista.setAttribute('aria-hidden', 'false');
+    void coffeeCheerBarista.offsetWidth;
+    void coffeeCheerEl.offsetWidth;
+    coffeeCheerBarista.classList.add('show');
+    coffeeCheerEl.classList.add('show');
+  }
+
+  coffeeCheerEl.addEventListener('pointerdown', e => {
+    if (!coffeeCheerEl.classList.contains('show')) return;
+    e.stopPropagation();
+    hideCoffeeCheerPanel();
+  });
+
+  function startCoffeeGame() {
+    stopMeadowAsteroidShow();
+    pauseMeadowBgm();
+    miniGameActive = true;
+    coffee.active = true;
+    coffee.finished = false;
+    coffee.caught = 0;
+    coffee.beans.forEach(b => b.el.remove());
+    coffee.beans = [];
+    coffee.cupX = window.innerWidth / 2;
+    coffee.lastSpawn = performance.now();
+    beanCountEl.textContent = '0';
+    cupEl.style.display = '';
+    cupEl.style.left = (coffee.cupX - coffee.cupW / 2) + 'px';
+    coffeeResultEl.classList.remove('active');
+    coffeeVideoWrap.classList.remove('active');
+    stopVideoInspire();
+    donePopup.classList.remove('show');
+    coffeeGameEl.classList.add('active');
+    closeBtn.classList.add('active');
+    coffee.cheerShown = false;
+    hideCoffeeCheerPanel();
+    resumeCoffeeAudio();
+    requestAnimationFrame(coffeeTick);
+  }
+
+  function endCoffeeGame() {
+    const won = coffee.finished;
+    coffee.active = false;
+    miniGameActive = false;
+    startMeadowBgm();
+    if (won) activateCaffeineBuzz();
+    coffeeGameEl.classList.remove('active');
+    coffeeResultEl.classList.remove('active');
+    coffeeVideoWrap.classList.remove('active');
+    stopVideoInspire();
+    donePopup.classList.remove('show');
+    closeBtn.classList.remove('active');
+    coffee.beans.forEach(b => b.el.remove());
+    coffee.beans = [];
+    coffee.cheerShown = false;
+    hideCoffeeCheerPanel();
+    cupEl.style.display = '';
+    try {
+      coffeeVideoEl.pause();
+      coffeeVideoEl.currentTime = 0;
+      coffeeVideoEl.muted = true;
+    } catch (e) {}
+  }
+
+  closeBtn.onclick = endCoffeeGame;
+
+  coffeeGameEl.addEventListener('pointerdown', () => resumeCoffeeAudio(), { passive: true });
+
+  document.getElementById('done-ok').onclick = () => {
+    donePopup.classList.remove('show');
+    coffeeVideoWrap.classList.add('active');
+    coffeeVideoEl.muted = false;
+    coffeeVideoEl.volume = 1;
+    const playPromise = coffeeVideoEl.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(() => {
+        coffeeVideoEl.muted = true;
+        coffeeVideoEl.play().catch(() => {});
+      });
+    }
+    startVideoInspire();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (!coffee.active) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') { coffee.keys.left  = true; e.preventDefault(); }
+    if (k === 'arrowright'|| k === 'd') { coffee.keys.right = true; e.preventDefault(); }
+    if (k === 'escape') endCoffeeGame();
+  });
+  window.addEventListener('keyup', e => {
+    if (!coffee.active) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') coffee.keys.left  = false;
+    if (k === 'arrowright'|| k === 'd') coffee.keys.right = false;
+  });
+
+  function spawnBean(now) {
+    const el = document.createElement('img');
+    el.className = 'bean';
+    el.src = BEAN_URL;
+    const size = (38 + Math.random() * 18) * 2;
+    el.style.width  = size + 'px';
+    el.style.height = size + 'px';
+    el.style.animation = `beanSpin ${1.2 + Math.random() * 1.5}s linear infinite`;
+    const margin = 40;
+    const x = margin + Math.random() * Math.max(0, window.innerWidth - margin * 2 - size);
+    el.style.left = x + 'px';
+    el.style.top  = (-Math.max(90, size * 0.85)) + 'px';
+    coffeeGameEl.appendChild(el);
+    coffee.beans.push({
+      el, size,
+      x, y: -Math.max(90, size * 0.85),
+      vy: 3.0 + Math.random() * 2.5
+    });
+  }
+
+  function spawnCoffeeButterfly(now) {
+    const el = document.createElement('img');
+    el.className = 'falling-butterfly';
+    el.src = COFFEE_BFLY_URL;
+    const size = 46 + Math.random() * 24;
+    el.style.width  = size + 'px';
+    el.style.height = size + 'px';
+    el.style.animation = `coffeeBflyFlutter ${0.35 + Math.random() * 0.25}s ease-in-out infinite`;
+    const margin = 40;
+    const x = margin + Math.random() * Math.max(0, window.innerWidth - margin * 2 - size);
+    el.style.left = x + 'px';
+    el.style.top  = (-Math.max(90, size)) + 'px';
+    coffeeGameEl.appendChild(el);
+    const drift = (Math.random() - 0.5) * 1.4;
+    coffee.beans.push({
+      el, size,
+      x, y: -Math.max(90, size),
+      vy: 2.2 + Math.random() * 1.8,
+      vx: drift,
+      isBfly: true
+    });
+  }
+
+  const catchMessages = ['+1 ☕', 'Yum!', 'Mmm!', 'Sip!', 'Brew!', 'Tasty!', 'Hot!', 'Caffeine!'];
+  const particleColors = ['#fff8d6', '#ffd97b', '#ff9c3c', '#6b3a1a', '#fff', '#ffb84d'];
+
+  let coffeeAudioCtx = null;
+  function getCoffeeAudioCtx() {
+    if (!coffeeAudioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      coffeeAudioCtx = new AC();
+    }
+    return coffeeAudioCtx;
+  }
+  function resumeCoffeeAudio() {
+    const ctx = getCoffeeAudioCtx();
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  }
+
+  /**
+   * Layered "bean hits brew" sound: ceramic thunk, liquid splash, tiny steam hiss, bright ding.
+   * level = beans caught so far (1–10); pitch brightens slightly as you combo up.
+   */
+  function playCoffeeCatchSound(level) {
+    try {
+      const ctx = getCoffeeAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+      const t0 = ctx.currentTime + 0.001;
+      const combo = Math.min(10, Math.max(1, level));
+      const bright = 1 + (combo - 1) * 0.035;
+
+      const bus = ctx.createGain();
+      bus.gain.value = 0.28;
+      if (typeof ctx.createStereoPanner === 'function') {
+        const pan = ctx.createStereoPanner();
+        pan.pan.value = (Math.random() * 2 - 1) * 0.35;
+        bus.connect(pan);
+        pan.connect(ctx.destination);
+      } else {
+        bus.connect(ctx.destination);
+      }
+
+    const thump = ctx.createOscillator();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(165 * bright, t0);
+    thump.frequency.exponentialRampToValueAtTime(48, t0 + 0.14);
+    const gTh = ctx.createGain();
+    gTh.gain.setValueAtTime(0, t0);
+    gTh.gain.linearRampToValueAtTime(0.95, t0 + 0.012);
+    gTh.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+    thump.connect(gTh);
+    gTh.connect(bus);
+    thump.start(t0);
+    thump.stop(t0 + 0.24);
+
+    const thump2 = ctx.createOscillator();
+    thump2.type = 'triangle';
+    thump2.frequency.setValueAtTime(90, t0);
+    thump2.frequency.exponentialRampToValueAtTime(40, t0 + 0.1);
+    const gTh2 = ctx.createGain();
+    gTh2.gain.setValueAtTime(0, t0);
+    gTh2.gain.linearRampToValueAtTime(0.35, t0 + 0.008);
+    gTh2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+    thump2.connect(gTh2);
+    gTh2.connect(bus);
+    thump2.start(t0);
+    thump2.stop(t0 + 0.18);
+
+    const dur = 0.1;
+    const noiseBuf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+    const ch = noiseBuf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2.2);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(900 * bright, t0);
+    bp.frequency.exponentialRampToValueAtTime(2200, t0 + 0.06);
+    bp.Q.value = 1.8;
+    const gN = ctx.createGain();
+    gN.gain.setValueAtTime(0.22, t0);
+    gN.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+    noise.connect(bp);
+    bp.connect(gN);
+    gN.connect(bus);
+    noise.start(t0);
+    noise.stop(t0 + dur);
+
+    const hissBuf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.07), ctx.sampleRate);
+    const hCh = hissBuf.getChannelData(0);
+    for (let i = 0; i < hCh.length; i++) hCh[i] = (Math.random() * 2 - 1) * (1 - i / hCh.length);
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = hissBuf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 2800;
+    const gH = ctx.createGain();
+    gH.gain.setValueAtTime(0.08, t0 + 0.02);
+    gH.gain.exponentialRampToValueAtTime(0.001, t0 + 0.075);
+    hiss.connect(hp);
+    hp.connect(gH);
+    gH.connect(bus);
+    hiss.start(t0 + 0.015);
+    hiss.stop(t0 + 0.09);
+
+    const ding = ctx.createOscillator();
+    ding.type = 'sine';
+    ding.frequency.setValueAtTime(660 * bright, t0 + 0.028);
+    ding.frequency.exponentialRampToValueAtTime(990 * bright, t0 + 0.1);
+    const gD = ctx.createGain();
+    gD.gain.setValueAtTime(0, t0 + 0.02);
+    gD.gain.linearRampToValueAtTime(0.12, t0 + 0.035);
+    gD.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+    ding.connect(gD);
+    gD.connect(bus);
+    ding.start(t0 + 0.02);
+    ding.stop(t0 + 0.38);
+
+    const ding2 = ctx.createOscillator();
+    ding2.type = 'triangle';
+    ding2.frequency.setValueAtTime(1320 * bright, t0 + 0.04);
+    ding2.frequency.exponentialRampToValueAtTime(880 * bright, t0 + 0.12);
+    const gD2 = ctx.createGain();
+    gD2.gain.setValueAtTime(0, t0 + 0.035);
+    gD2.gain.linearRampToValueAtTime(0.06, t0 + 0.05);
+    gD2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+    ding2.connect(gD2);
+    gD2.connect(bus);
+    ding2.start(t0 + 0.035);
+    ding2.stop(t0 + 0.25);
+    } catch (e) { /* ignore audio errors */ }
+  }
+
+  function spawnCatchSpark(x, y) {
+    const burst = document.createElement('div');
+    burst.className = 'catch-burst';
+    burst.style.left = x + 'px';
+    burst.style.top  = y + 'px';
+    coffeeGameEl.appendChild(burst);
+    setTimeout(() => burst.remove(), 600);
+
+    const particleCount = 12;
+    for (let i = 0; i < particleCount; i++) {
+      const p = document.createElement('div');
+      p.className = 'catch-particle';
+      const angle = (i / particleCount) * Math.PI * 2 + Math.random() * 0.4;
+      const distance = 70 + Math.random() * 60;
+      const dx = Math.cos(angle) * distance;
+      const dy = Math.sin(angle) * distance - 30; 
+      const color = particleColors[Math.floor(Math.random() * particleColors.length)];
+      p.style.background = `radial-gradient(circle, #fff 0%, ${color} 60%, transparent 100%)`;
+      p.style.left = x + 'px';
+      p.style.top  = y + 'px';
+      p.style.setProperty('--dx', dx + 'px');
+      p.style.setProperty('--dy', dy + 'px');
+      p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      coffeeGameEl.appendChild(p);
+      setTimeout(() => p.remove(), 950);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const drop = document.createElement('div');
+      drop.className = 'splash-drop';
+      const dx = (Math.random() * 80 - 40);
+      const dy = -(20 + Math.random() * 40);
+      drop.style.left = x + 'px';
+      drop.style.top  = y + 'px';
+      drop.style.setProperty('--dx', dx + 'px');
+      drop.style.setProperty('--dy', dy + 'px');
+      coffeeGameEl.appendChild(drop);
+      setTimeout(() => drop.remove(), 600);
+    }
+
+    const popup = document.createElement('div');
+    popup.className = 'catch-popup';
+    popup.textContent = catchMessages[Math.floor(Math.random() * catchMessages.length)];
+    popup.style.left = x + 'px';
+    popup.style.top  = (y - 40) + 'px';
+    coffeeGameEl.appendChild(popup);
+    setTimeout(() => popup.remove(), 1200);
+
+    cupEl.classList.remove('glow');
+    void cupEl.offsetWidth;
+    cupEl.classList.add('glow');
+    setTimeout(() => cupEl.classList.remove('glow'), 600);
+  }
+
+  function spawnSteam() {
+    if (!coffee.active) return;
+    const s = document.createElement('div');
+    s.className = 'steam';
+    const cupRect = cupEl.getBoundingClientRect();
+    const cx = cupRect.left + cupRect.width / 2 + (Math.random() * 30 - 15);
+    const cy = cupRect.top + 6;
+    s.style.left = (cx - 25) + 'px';
+    s.style.top  = cy + 'px';
+    s.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+    coffeeGameEl.appendChild(s);
+    setTimeout(() => s.remove(), 4000);
+  }
+
+  function coffeeTick(now) {
+    if (!coffee.active) return;
+
+    if (!coffee.finished) {
+      const SPEED = 9;
+      if (coffee.keys.left)  coffee.cupX -= SPEED;
+      if (coffee.keys.right) coffee.cupX += SPEED;
+      coffee.cupX = Math.max(coffee.cupW / 2, Math.min(window.innerWidth - coffee.cupW / 2, coffee.cupX));
+      cupEl.style.left = (coffee.cupX - coffee.cupW / 2) + 'px';
+
+      const spawnInterval = Math.max(450, 900 - coffee.caught * 35);
+      if (now - coffee.lastSpawn > spawnInterval) {
+        coffee.lastSpawn = now;
+        spawnBean(now);
+        if (Math.random() < 0.35) spawnCoffeeButterfly(now);
+      }
+      if (now - coffee.lastSteam > 700) {
+        coffee.lastSteam = now;
+        spawnSteam();
+      }
+
+      const cupRect = cupEl.getBoundingClientRect();
+      const cupCatchY = cupRect.top + cupRect.height * 0.18;
+      const cupCatchH = cupRect.height * 0.55;
+      const cupCenterX = cupRect.left + cupRect.width / 2;
+      const cupCatchHalfW = cupRect.width * 0.4;
+
+      for (let i = coffee.beans.length - 1; i >= 0; i--) {
+        const b = coffee.beans[i];
+        b.y += b.vy;
+        if (b.vx) {
+          b.x += b.vx;
+          b.el.style.left = b.x + 'px';
+        }
+        b.el.style.top = b.y + 'px';
+
+        const beanCenterX = b.x + b.size / 2;
+        const beanCenterY = b.y + b.size / 2;
+
+        if (
+          beanCenterY > cupCatchY &&
+          beanCenterY < cupCatchY + cupCatchH &&
+          Math.abs(beanCenterX - cupCenterX) < cupCatchHalfW
+        ) {
+          spawnCatchSpark(beanCenterX, cupCatchY);
+          b.el.remove();
+          coffee.beans.splice(i, 1);
+          coffee.caught += 1;
+          beanCountEl.textContent = coffee.caught;
+          playCoffeeCatchSound(coffee.caught);
+          if (coffee.caught === 5 && !coffee.cheerShown) {
+            coffee.cheerShown = true;
+            showCoffeeCheerPanel();
+          }
+          if (coffee.caught >= TARGET_BEANS) {
+            triggerCoffeeWin();
+            break;
+          }
+          continue;
+        }
+
+        if (b.y > window.innerHeight + Math.max(80, b.size)) {
+          b.el.remove();
+          coffee.beans.splice(i, 1);
+        }
+      }
+    }
+
+    requestAnimationFrame(coffeeTick);
+  }
+
+  function triggerCoffeeWin() {
+    coffee.finished = true;
+    hideCoffeeCheerPanel();
+    coffee.beans.forEach(b => b.el.remove());
+    coffee.beans = [];
+    cupEl.style.display = 'none';
+    coffeeResultEl.classList.add('active');
+    setTimeout(() => {
+      donePopup.classList.add('show');
+    }, 900);
+  }
+})();
+</script>
+</body>
+</html>

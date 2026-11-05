@@ -1,0 +1,3323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lacey Daisy — meadow stroll</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a2f1a;
+      --cream: #f8fff4;
+      --accent: #3d7a3d;
+      --accent-dark: #2d5c2d;
+      --sky-deep: #355f94;
+      --sky-mid: #6fa3d4;
+      --sky-haze: #c5dff0;
+      --sun-gold: #ffe9a8;
+      --meadow: #4a9d5f;
+      --meadow-dark: #2d6b3d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: #1a2744;
+      color: var(--ink);
+      touch-action: none;
+    }
+
+    /* Page behind the game: twilight gradient + soft sparkles */
+    .page-atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 95% 65% at 10% 15%, rgba(255, 214, 248, 0.5) 0%, transparent 58%),
+        radial-gradient(ellipse 75% 55% at 92% 22%, rgba(170, 228, 255, 0.42) 0%, transparent 52%),
+        radial-gradient(ellipse 70% 50% at 72% 88%, rgba(255, 248, 200, 0.18) 0%, transparent 50%),
+        radial-gradient(ellipse 90% 50% at 50% 108%, rgba(180, 245, 215, 0.28) 0%, transparent 58%),
+        radial-gradient(ellipse 55% 45% at 38% 48%, rgba(255, 255, 255, 0.07) 0%, transparent 62%),
+        linear-gradient(
+          168deg,
+          #141c2e 0%,
+          #1f2d4d 12%,
+          #2d4570 28%,
+          #4a6fa3 46%,
+          #7aa8d4 64%,
+          #a8cce8 78%,
+          #c9daf2 88%,
+          #d8c8ec 96%,
+          #e8dcf5 100%
+        );
+    }
+
+    .page-atmosphere::before,
+    .page-atmosphere::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    .page-atmosphere::before {
+      opacity: 0.72;
+      animation: atmosphereSparkle 5.5s ease-in-out infinite alternate;
+      background-image:
+        radial-gradient(2px 2px at 7% 12%, rgba(255, 255, 255, 0.95) 45%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 18% 38%, rgba(255, 255, 255, 0.88) 45%, transparent 52%),
+        radial-gradient(2px 2px at 28% 18%, rgba(255, 250, 235, 0.9) 45%, transparent 52%),
+        radial-gradient(1.2px 1.2px at 42% 52%, rgba(255, 255, 255, 0.75) 45%, transparent 52%),
+        radial-gradient(2.2px 2.2px at 55% 28%, rgba(255, 255, 255, 0.92) 45%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 68% 14%, rgba(230, 248, 255, 0.85) 45%, transparent 52%),
+        radial-gradient(1.8px 1.8px at 82% 36%, rgba(255, 255, 255, 0.8) 45%, transparent 52%),
+        radial-gradient(1.3px 1.3px at 93% 58%, rgba(255, 255, 255, 0.78) 45%, transparent 52%),
+        radial-gradient(2px 2px at 12% 68%, rgba(255, 245, 255, 0.88) 45%, transparent 52%),
+        radial-gradient(1.4px 1.4px at 33% 78%, rgba(255, 255, 255, 0.72) 45%, transparent 52%),
+        radial-gradient(2.1px 2.1px at 48% 88%, rgba(255, 255, 255, 0.85) 45%, transparent 52%),
+        radial-gradient(1.6px 1.6px at 62% 72%, rgba(220, 240, 255, 0.8) 45%, transparent 52%),
+        radial-gradient(1.9px 1.9px at 76% 62%, rgba(255, 255, 255, 0.76) 45%, transparent 52%),
+        radial-gradient(1.2px 1.2px at 88% 78%, rgba(255, 255, 255, 0.7) 45%, transparent 52%),
+        radial-gradient(2.3px 2.3px at 22% 92%, rgba(255, 252, 240, 0.82) 45%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 5% 48%, rgba(255, 255, 255, 0.68) 45%, transparent 52%),
+        radial-gradient(1.7px 1.7px at 95% 12%, rgba(255, 255, 255, 0.74) 45%, transparent 52%);
+    }
+
+    .page-atmosphere::after {
+      opacity: 0.48;
+      animation: atmosphereSparkle 7s ease-in-out infinite alternate-reverse;
+      animation-delay: -2.5s;
+      background-image:
+        radial-gradient(1.4px 1.4px at 15% 22%, rgba(255, 255, 255, 0.65) 45%, transparent 52%),
+        radial-gradient(2px 2px at 38% 8%, rgba(255, 255, 255, 0.55) 45%, transparent 52%),
+        radial-gradient(1.3px 1.3px at 52% 42%, rgba(255, 255, 255, 0.62) 45%, transparent 52%),
+        radial-gradient(1.8px 1.8px at 71% 52%, rgba(255, 255, 255, 0.58) 45%, transparent 52%),
+        radial-gradient(1.2px 1.2px at 85% 44%, rgba(255, 255, 255, 0.5) 45%, transparent 52%),
+        radial-gradient(1.6px 1.6px at 8% 82%, rgba(255, 255, 255, 0.6) 45%, transparent 52%),
+        radial-gradient(2.1px 2.1px at 44% 62%, rgba(255, 255, 255, 0.52) 45%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 58% 18%, rgba(255, 255, 255, 0.48) 45%, transparent 52%),
+        radial-gradient(1.1px 1.1px at 91% 92%, rgba(255, 255, 255, 0.55) 45%, transparent 52%),
+        radial-gradient(1.9px 1.9px at 25% 58%, rgba(255, 255, 255, 0.5) 45%, transparent 52%);
+    }
+
+    @keyframes atmosphereSparkle {
+      from { opacity: 0.38; }
+      to { opacity: 0.88; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .page-atmosphere::before,
+      .page-atmosphere::after {
+        animation: none;
+        opacity: 0.58;
+      }
+    }
+
+    #wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: min(100vw - 20px, 1360px);
+      height: auto;
+      max-height: min(100dvh - 28px, 920px);
+      border-radius: 12px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+      background: #7ec850;
+    }
+
+    /* ----- Entrance: meadow scene ----- */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 0;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--sky-deep);
+    }
+
+    #overlay.hidden {
+      display: none;
+    }
+
+    .entrance-scene {
+      position: relative;
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: clamp(16px, 4vw, 48px) clamp(16px, 3vw, 32px) clamp(24px, 5vh, 56px);
+    }
+
+    .entrance-sky {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        #2d5288 0%,
+        var(--sky-deep) 12%,
+        #4f82bd 38%,
+        var(--sky-mid) 58%,
+        var(--sky-haze) 82%,
+        #d4ecd8 94%,
+        #b8e0c4 100%
+      );
+      pointer-events: none;
+    }
+
+    .entrance-sky::before {
+      content: "";
+      position: absolute;
+      top: 8%;
+      right: 12%;
+      width: min(72vw, 520px);
+      height: min(72vw, 520px);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 252, 235, 0.55) 0%,
+        rgba(255, 236, 200, 0.18) 35%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      animation: entranceSunPulse 8s ease-in-out infinite;
+    }
+
+    .entrance-sky::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 42%;
+      background: radial-gradient(
+        ellipse 120% 80% at 78% 18%,
+        rgba(255, 248, 220, 0.35) 0%,
+        rgba(255, 255, 255, 0) 55%
+      );
+      pointer-events: none;
+    }
+
+    @keyframes entranceSunPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.88; transform: scale(1.04); }
+    }
+
+    /* Fluffy marshmallow / cumulus clouds — layered puffs */
+    .marshmallow-cloud {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .marshmallow-puff {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse 85% 80% at 35% 32%,
+        #ffffff 0%,
+        #fafcff 18%,
+        #eef3fb 52%,
+        #dce6f2 78%,
+        rgba(200, 218, 238, 0.35) 100%
+      );
+      box-shadow:
+        inset 12px 16px 32px rgba(255, 255, 255, 0.95),
+        inset -8px -12px 24px rgba(140, 165, 200, 0.2),
+        0 12px 36px rgba(70, 110, 150, 0.12),
+        0 4px 12px rgba(255, 255, 255, 0.4);
+    }
+
+    .marshmallow-cloud.mmc1 {
+      width: 280px;
+      height: 130px;
+      top: 12%;
+      left: 4%;
+      opacity: 0.94;
+      animation: entranceDrift 26s ease-in-out infinite alternate;
+    }
+
+    .mmc1 .marshmallow-puff:nth-child(1) { width: 78px; height: 74px; left: 0; bottom: 12px; }
+    .mmc1 .marshmallow-puff:nth-child(2) { width: 102px; height: 96px; left: 52px; bottom: 0; }
+    .mmc1 .marshmallow-puff:nth-child(3) { width: 88px; height: 84px; left: 128px; bottom: 18px; }
+    .mmc1 .marshmallow-puff:nth-child(4) { width: 70px; height: 66px; left: 198px; bottom: 8px; }
+    .mmc1 .marshmallow-puff:nth-child(5) { width: 56px; height: 52px; left: 92px; bottom: 58px; }
+    .mmc1 .marshmallow-puff:nth-child(6) { width: 64px; height: 60px; left: 168px; bottom: 72px; }
+
+    .marshmallow-cloud.mmc2 {
+      width: 220px;
+      height: 100px;
+      top: 18%;
+      right: 6%;
+      left: auto;
+      opacity: 0.88;
+      animation: entranceDrift 34s ease-in-out infinite alternate-reverse;
+    }
+
+    .mmc2 .marshmallow-puff:nth-child(1) { width: 64px; height: 60px; left: 0; bottom: 10px; }
+    .mmc2 .marshmallow-puff:nth-child(2) { width: 86px; height: 80px; left: 44px; bottom: 0; }
+    .mmc2 .marshmallow-puff:nth-child(3) { width: 72px; height: 68px; left: 118px; bottom: 14px; }
+    .mmc2 .marshmallow-puff:nth-child(4) { width: 52px; height: 48px; left: 78px; bottom: 52px; }
+    .mmc2 .marshmallow-puff:nth-child(5) { width: 48px; height: 46px; left: 158px; bottom: 44px; }
+
+    .marshmallow-cloud.mmc3 {
+      width: 320px;
+      height: 110px;
+      top: 7%;
+      left: 32%;
+      opacity: 0.72;
+      animation: entranceDrift 40s ease-in-out infinite alternate;
+    }
+
+    .mmc3 .marshmallow-puff:nth-child(1) { width: 70px; height: 66px; left: 0; bottom: 8px; }
+    .mmc3 .marshmallow-puff:nth-child(2) { width: 92px; height: 86px; left: 48px; bottom: 0; }
+    .mmc3 .marshmallow-puff:nth-child(3) { width: 80px; height: 76px; left: 124px; bottom: 12px; }
+    .mmc3 .marshmallow-puff:nth-child(4) { width: 68px; height: 64px; left: 200px; bottom: 6px; }
+    .mmc3 .marshmallow-puff:nth-child(5) { width: 58px; height: 54px; left: 258px; bottom: 20px; }
+    .mmc3 .marshmallow-puff:nth-child(6) { width: 54px; height: 50px; left: 100px; bottom: 58px; }
+    .mmc3 .marshmallow-puff:nth-child(7) { width: 62px; height: 58px; left: 176px; bottom: 64px; }
+
+    @keyframes entranceDrift {
+      from { transform: translateX(-5%); }
+      to { transform: translateX(5%); }
+    }
+
+    .entrance-hills {
+      position: absolute;
+      bottom: 0;
+      left: -5%;
+      right: -5%;
+      height: 38%;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 100% 60% at 50% 100%, rgba(61, 120, 72, 0.45) 0%, transparent 65%),
+        linear-gradient(
+          180deg,
+          transparent 0%,
+          rgba(45, 95, 58, 0.35) 40%,
+          rgba(35, 78, 48, 0.55) 100%
+        );
+      clip-path: polygon(0 55%, 12% 42%, 28% 48%, 44% 38%, 58% 44%, 72% 36%, 88% 46%, 100% 40%, 100% 100%, 0 100%);
+    }
+
+    .entrance-hills::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 55%;
+      background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(30, 70, 42, 0.5)
+      );
+      clip-path: polygon(0 30%, 18% 18%, 38% 28%, 55% 12%, 75% 22%, 100% 8%, 100% 100%, 0 100%);
+    }
+
+    .entrance-grass-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: min(22vh, 180px);
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(74, 157, 95, 0.25) 0%,
+        var(--meadow) 35%,
+        var(--meadow-dark) 100%
+      );
+      box-shadow: inset 0 12px 32px rgba(255, 255, 255, 0.12);
+    }
+
+    .entrance-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1040px;
+      margin-top: auto;
+    }
+
+    .entrance-header {
+      text-align: center;
+      margin-bottom: clamp(20px, 4vw, 36px);
+      padding: 0 8px;
+    }
+
+    .entrance-kicker {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82);
+      text-shadow: 0 1px 12px rgba(0, 40, 80, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .entrance-title {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(2.35rem, 7vw, 3.75rem);
+      line-height: 1.05;
+      color: #fff;
+      text-shadow:
+        0 2px 0 rgba(45, 92, 45, 0.25),
+        0 8px 40px rgba(0, 40, 90, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .entrance-title .name-lacey {
+      font-style: italic;
+      font-weight: 500;
+      color: #fffef8;
+    }
+
+    .entrance-title .name-daisy {
+      background: linear-gradient(135deg, #fff9e6 0%, #ffe566 45%, #ffd54f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(0, 60, 40, 0.35));
+    }
+
+    .entrance-tagline {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(0.95rem, 2.4vw, 1.15rem);
+      font-style: italic;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 28em;
+      margin: 0 auto;
+      line-height: 1.45;
+      text-shadow: 0 1px 16px rgba(0, 50, 80, 0.4);
+    }
+
+    .entrance-tagline em {
+      font-style: normal;
+      font-weight: 600;
+      color: #fffacd;
+    }
+
+    .entrance-content-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 3vw, 24px);
+    }
+
+    .entrance-figure {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 200px;
+      margin: 0;
+      padding: 0;
+    }
+
+    @media (min-width: 720px) {
+      .entrance-figure {
+        min-height: 280px;
+      }
+    }
+
+    .entrance-hero-wrap {
+      position: relative;
+      width: min(100%, 760px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .entrance-ground-glow {
+      position: absolute;
+      bottom: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 85%;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse 100% 100% at 50% 50%,
+        rgba(40, 100, 55, 0.55) 0%,
+        rgba(60, 140, 80, 0.2) 50%,
+        transparent 75%
+      );
+      filter: blur(4px);
+      z-index: 0;
+    }
+
+    .entrance-hero {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 720px);
+      height: auto;
+      max-height: min(48vh, 440px);
+      object-fit: contain;
+      object-position: bottom center;
+      image-rendering: auto;
+      filter: drop-shadow(0 18px 32px rgba(0, 40, 30, 0.5));
+      animation: entranceHeroFloat 5s ease-in-out infinite;
+    }
+
+    @keyframes entranceHeroFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .entrance-cta {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      padding: 0 8px 8px;
+    }
+
+    .help-modal-card .entrance-lead {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #3a5340;
+      margin-bottom: 18px;
+    }
+
+    .help-modal-card .entrance-lead strong {
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .play-btn {
+      width: 100%;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(165deg, #4caf50 0%, var(--accent) 40%, #2e6b32 100%);
+      box-shadow:
+        0 4px 0 #245a28,
+        0 12px 32px rgba(35, 100, 45, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow:
+        0 6px 0 #245a28,
+        0 18px 40px rgba(35, 100, 45, 0.5);
+    }
+
+    .play-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 #245a28,
+        0 8px 24px rgba(35, 100, 45, 0.4);
+    }
+
+    .load-note {
+      font-size: 0.72rem;
+      color: #5a7a62;
+      margin-top: 14px;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    /* ----- Key button + how-to-play modal ----- */
+    .help-key-btn {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top, 0px));
+      right: max(10px, env(safe-area-inset-right, 0px));
+      z-index: 28;
+      width: auto;
+      height: auto;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      line-height: 0;
+      filter: drop-shadow(0 4px 10px rgba(0, 30, 50, 0.4));
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .help-key-btn:hover {
+      transform: scale(1.07);
+      filter: drop-shadow(0 6px 14px rgba(0, 30, 50, 0.5));
+    }
+
+    .help-key-btn:active {
+      transform: scale(0.96);
+    }
+
+    .help-key-btn .help-key-img {
+      display: block;
+      width: min(64px, 14vw);
+      height: auto;
+      max-height: 56px;
+      object-fit: contain;
+    }
+
+    .help-key-btn:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+      border-radius: 10px;
+    }
+
+    #helpModal {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 40, 20, 0.5);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    #helpModal.open {
+      display: flex;
+    }
+
+    .help-modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: min(90vh, 640px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.97) 0%,
+        rgba(248, 255, 250, 0.95) 100%
+      );
+      border-radius: 24px;
+      padding: clamp(20px, 4vw, 28px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow:
+        0 4px 0 rgba(61, 122, 61, 0.1),
+        0 28px 64px rgba(20, 60, 40, 0.28);
+    }
+
+    .help-modal-card h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .help-modal-sub {
+      font-size: 0.8rem;
+      color: #5a7a62;
+      margin-bottom: 16px;
+    }
+
+    .help-modal-dismiss {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .help-modal-dismiss:hover {
+      background: var(--accent-dark);
+    }
+
+
+    /* ----- Lacey Daisy bio (ice cream “Get the scoop”) ----- */
+    #laceyBioModal {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(45, 22, 38, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    #laceyBioModal.open {
+      display: flex;
+    }
+
+    .lacey-bio-modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: min(88vh, 620px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(
+        155deg,
+        rgba(255, 252, 254, 0.98) 0%,
+        rgba(255, 245, 250, 0.96) 45%,
+        rgba(248, 255, 252, 0.94) 100%
+      );
+      border-radius: 24px;
+      padding: clamp(20px, 4vw, 28px);
+      border: 1px solid rgba(214, 140, 180, 0.35);
+      box-shadow:
+        0 3px 0 rgba(180, 100, 140, 0.12),
+        0 26px 60px rgba(40, 20, 35, 0.28);
+    }
+
+    .lacey-bio-modal-card h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.42rem;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .lacey-bio-modal-card .lacey-bio-kicker {
+      font-size: 0.8rem;
+      color: #8b5a72;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .lacey-bio-modal-card .lacey-bio-body {
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: #2f3d2f;
+    }
+
+    .lacey-bio-modal-card .lacey-bio-body p + p {
+      margin-top: 12px;
+    }
+
+    #laceyBioModalDismiss {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    #laceyBioModalDismiss:hover {
+      background: var(--accent-dark);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .entrance-sky::before,
+      .marshmallow-cloud,
+      .entrance-hero {
+        animation: none !important;
+      }
+    }
+
+    #scoreHud {
+      position: fixed;
+      top: 12px;
+      right: 72px;
+      z-index: 6;
+      pointer-events: none;
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(30, 90, 40, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: none;
+    }
+
+    #scoreHud.visible {
+      display: block;
+    }
+
+    /* ----- Venue labels (trolley / treehouse) ----- */
+    #venueSignBubble {
+      position: fixed;
+      z-index: 15;
+      pointer-events: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 252, 0.98) 0%, rgba(248, 255, 248, 0.96) 100%);
+      border: 1px solid rgba(61, 122, 61, 0.4);
+      box-shadow:
+        0 2px 0 rgba(45, 92, 45, 0.12),
+        0 10px 28px rgba(20, 50, 30, 0.25);
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(0.82rem, 2.2vw, 0.98rem);
+      font-weight: 600;
+      color: var(--accent-dark);
+      letter-spacing: 0.04em;
+      text-transform: none;
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(-4px) scale(0.94);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    #venueSignBubble.visible {
+      opacity: 1;
+      transform: translate(-50%, -100%) translateY(-10px) scale(1);
+    }
+
+    #venueSignBubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 7px solid rgba(61, 122, 61, 0.35);
+    }
+
+    /* ----- Ice cream cart: “living” CTA when you walk up ----- */
+    #iceCreamScoopBtn {
+      position: fixed;
+      z-index: 16;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -100%) translateY(4px) scale(0.94);
+      transition: opacity 0.24s ease, transform 0.24s ease, visibility 0s linear 0.24s;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 2px solid rgba(214, 120, 168, 0.55);
+      cursor: pointer;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(0.84rem, 2.2vw, 1.02rem);
+      font-weight: 700;
+      font-style: italic;
+      color: #6b2d52;
+      letter-spacing: 0.03em;
+      background: linear-gradient(165deg, #fff9fc 0%, #ffe0ef 45%, #ffd6e8 100%);
+      box-shadow:
+        0 2px 0 rgba(180, 90, 130, 0.35),
+        0 10px 26px rgba(80, 30, 55, 0.22);
+    }
+
+    #iceCreamScoopBtn::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%);
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 8px solid rgba(214, 120, 168, 0.45);
+    }
+
+    #iceCreamScoopBtn.visible {
+      pointer-events: auto;
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -100%) translateY(-8px) scale(1);
+      transition: opacity 0.24s ease, transform 0.24s ease, visibility 0s;
+      animation: iceCreamScoopPulse 2.4s ease-in-out infinite;
+    }
+
+    #iceCreamScoopBtn:hover {
+      filter: brightness(1.05);
+    }
+
+    #iceCreamScoopBtn:focus-visible {
+      outline: 3px solid rgba(255, 255, 255, 0.95);
+      outline-offset: 3px;
+    }
+
+    .patch-lightbox {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none; transition: opacity 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    .patch-lightbox.open { opacity: 1; pointer-events: auto; }
+    .patch-lightbox-backdrop { position: absolute; inset: 0; cursor: pointer; }
+    .patch-lightbox-frame {
+      position: relative; width: min(95vw, 1400px); height: min(90vh, 900px);
+      max-width: 95vw; max-height: 90vh; background: #0e0f13;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 32px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.06);
+      z-index: 1; transform: scale(0.96); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    .patch-lightbox.open .patch-lightbox-frame { transform: scale(1); }
+    .patch-lightbox-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+    .patch-lightbox-cover { position: absolute; inset: 0; background: #0e0f13; z-index: 1; pointer-events: none; transition: opacity 0.3s ease; }
+    .patch-lightbox-cover.hidden { opacity: 0; }
+    @media (pointer: coarse), (max-width: 768px) {
+      .patch-lightbox-frame {
+        margin: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        width: calc(100vw - 24px); max-width: calc(100vw - 24px);
+        height: calc(100dvh - 16px); min-height: 75dvh; max-height: calc(100dvh - 16px);
+      }
+    }
+
+    /* ─── Patch Collection Tracker ─── */
+    .collection-tab {
+      position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+      z-index: 150; writing-mode: vertical-rl; text-orientation: mixed;
+      padding: 14px 7px; font-family: 'DM Sans', sans-serif; font-size: 0.65rem;
+      font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(255,255,255,0.5); background: rgba(20,28,46,0.85);
+      border-radius: 8px 0 0 8px; border: 1px solid rgba(255,255,255,0.08);
+      border-right: none; cursor: pointer; backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px); transition: color 0.2s, background 0.2s;
+    }
+    .collection-tab:hover { color: #fff; background: rgba(30,45,77,0.95); }
+    .collection-tab .tab-count { display: block; text-align: center;
+      margin-top: 8px; font-size: 0.8rem; color: #5ee6a0; font-weight: 700;
+      writing-mode: horizontal-tb; }
+
+    .collection-drawer {
+      position: fixed; right: -340px; top: 0; bottom: 0; width: 320px;
+      z-index: 180; background: linear-gradient(180deg, #0e1220, #141c2e);
+      border-left: 1px solid rgba(255,255,255,0.06); overflow-y: auto;
+      overflow-x: hidden; transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: -12px 0 40px rgba(0,0,0,0.5);
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent;
+    }
+    .collection-drawer.open { right: 0; }
+    .collection-drawer-header {
+      position: sticky; top: 0; z-index: 2; padding: 20px 18px 14px;
+      background: linear-gradient(180deg, #0e1220 60%, transparent);
+    }
+    .collection-drawer-title {
+      font-family: 'Fraunces', Georgia, serif; font-size: 1.05rem;
+      font-weight: 700; color: #fff; margin-bottom: 2px;
+    }
+    .collection-drawer-sub {
+      font-size: 0.7rem; color: rgba(255,255,255,0.35);
+    }
+    .collection-drawer-close {
+      position: absolute; top: 16px; right: 16px; background: none;
+      border: none; color: rgba(255,255,255,0.4); font-size: 1.3rem;
+      cursor: pointer; padding: 4px; line-height: 1; transition: color 0.2s;
+    }
+    .collection-drawer-close:hover { color: #fff; }
+    .collection-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding: 8px 18px 24px;
+    }
+    .collection-slot {
+      position: relative; aspect-ratio: 1; border-radius: 10px;
+      overflow: hidden; border: 2px solid rgba(255,255,255,0.05);
+      background: rgba(255,255,255,0.02); transition: border-color 0.3s, transform 0.3s;
+    }
+    .collection-slot img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: grayscale(1) brightness(0.15); transition: filter 0.6s ease;
+    }
+    .collection-slot.collected img {
+      filter: grayscale(0) brightness(1);
+    }
+    .collection-slot.collected {
+      border-color: rgba(94,230,160,0.35);
+    }
+    .collection-slot .slot-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 3px 4px; font-size: 0.5rem; font-weight: 600;
+      color: rgba(255,255,255,0.3); text-align: center;
+      background: linear-gradient(transparent, rgba(0,0,0,0.7));
+      letter-spacing: 0.02em; transition: color 0.3s;
+    }
+    .collection-slot.collected .slot-label { color: rgba(255,255,255,0.8); }
+    .collection-slot.just-collected {
+      animation: slotPop 0.6s ease;
+      border-color: #5ee6a0;
+      box-shadow: 0 0 20px rgba(94,230,160,0.3);
+    }
+    @keyframes slotPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes iceCreamScoopPulse {
+      0%,
+      100% {
+        transform: translate(-50%, -100%) translateY(-8px) scale(1);
+        box-shadow:
+          0 2px 0 rgba(180, 90, 130, 0.35),
+          0 10px 26px rgba(80, 30, 55, 0.22);
+      }
+      50% {
+        transform: translate(-50%, -100%) translateY(-14px) scale(1.04);
+        box-shadow:
+          0 3px 0 rgba(200, 110, 150, 0.45),
+          0 14px 34px rgba(90, 40, 65, 0.28);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-atmosphere" aria-hidden="true"></div>
+  <button type="button" class="help-key-btn" id="helpKeyBtn" aria-label="How to play" title="How to play">
+    <img
+      class="help-key-img"
+      src="https://static.wixstatic.com/media/0caac7_35a9892ae3f04f03923440c335906fd2~mv2.png"
+      alt=""
+      width="128"
+      height="128"
+      decoding="async"
+    />
+  </button>
+
+  <div id="overlay" aria-hidden="false">
+    <div class="entrance-scene">
+      <div class="entrance-sky" aria-hidden="true"></div>
+      <div class="marshmallow-cloud mmc1" aria-hidden="true">
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+      </div>
+      <div class="marshmallow-cloud mmc2" aria-hidden="true">
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+      </div>
+      <div class="marshmallow-cloud mmc3" aria-hidden="true">
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+        <span class="marshmallow-puff"></span>
+      </div>
+      <div class="entrance-hills" aria-hidden="true"></div>
+      <div class="entrance-grass-strip" aria-hidden="true"></div>
+
+      <div class="entrance-content">
+        <header class="entrance-header">
+          <p class="entrance-kicker">A meadow walking game</p>
+          <h1 class="entrance-title" id="gameTitle">
+            <span class="name-lacey">Lacey</span> <span class="name-daisy">Daisy</span>
+          </h1>
+          <p class="entrance-tagline">
+            She’s <em>Lacey</em> on her feet and <em>daisy</em>-sweet in the tall grass — same stroll, two kinds of soft.
+          </p>
+        </header>
+
+        <div class="entrance-content-inner">
+          <figure class="entrance-figure">
+            <div class="entrance-hero-wrap">
+              <div class="entrance-ground-glow" aria-hidden="true"></div>
+              <img
+                class="entrance-hero"
+                id="titleArt"
+                src="https://static.wixstatic.com/media/0caac7_2a80b80073a940fc87ad3c77b4988a00~mv2.png"
+                alt="Lacey Daisy"
+                width="800"
+                height="600"
+              />
+            </div>
+          </figure>
+
+          <div class="entrance-cta">
+            <button type="button" class="play-btn" id="playBtn">Step into the meadow</button>
+            <p class="load-note" id="loadStatus">Loading art…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="wrap">
+    <canvas id="game" width="1280" height="720" aria-label="Lacey Daisy meadow game"></canvas>
+  </div>
+
+  <div id="scoreHud" aria-live="polite"><span id="scoreVal">0</span> pts</div>
+
+  <div id="venueSignBubble" aria-hidden="true" role="status">
+    <span id="venueSignLabel"></span>
+  </div>
+
+  <button
+    type="button"
+    id="iceCreamScoopBtn"
+    aria-hidden="true"
+    aria-label="Get the scoop — about Lacey Daisy"
+  >
+    Get the scoop!
+  </button>
+
+  <div id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" aria-hidden="true">
+    <div class="help-modal-card">
+      <h2 id="helpModalTitle">How to play</h2>
+      <p class="help-modal-sub">Tap the key whenever you want — this is my little cheat sheet for you.</p>
+      <p class="entrance-lead">
+        You can go <strong>left</strong> or <strong>right</strong> and take the meadow at your own pace. Collect points as you play — rack up enough and <strong>music</strong> will find you. There are <strong>hidden Easter eggs</strong> tucked in if you’re curious (one’s by the cart on the far left). Mostly I hope you <strong>get a little lost</strong> in this simulated world and enjoy the stroll.
+      </p>
+      <button type="button" class="help-modal-dismiss" id="helpModalDismiss">Got it</button>
+    </div>
+  </div>
+
+  <div class="collection-tab" id="collectionTab">Collection <span class="tab-count" id="collectionCount">0/32</span></div>
+  <div class="collection-drawer" id="collectionDrawer">
+    <div class="collection-drawer-header">
+      <div class="collection-drawer-title">Your Collection</div>
+      <div class="collection-drawer-sub" id="collectionSub">0 of 32 patches explored</div>
+      <button class="collection-drawer-close" id="collectionClose">&times;</button>
+    </div>
+    <div class="collection-grid" id="collectionGrid"></div>
+  </div>
+
+  <div id="patchLightbox" class="patch-lightbox" aria-hidden="true">
+    <div class="patch-lightbox-backdrop" id="patchLightboxBackdrop"></div>
+    <div class="patch-lightbox-frame">
+      <div class="patch-lightbox-cover" id="patchLightboxCover"></div>
+      <iframe id="patchLightboxIframe" title="Project" allow="fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <div
+    id="laceyBioModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="laceyBioModalTitle"
+    aria-hidden="true"
+  >
+    <div class="lacey-bio-modal-card">
+      <h2 id="laceyBioModalTitle">Lacey Daisy</h2>
+      <p class="lacey-bio-kicker">A little about who I am — thanks for asking at the cart.</p>
+      <div class="lacey-bio-body">
+        <p>
+          <strong>Lacey Daisy</strong> is the name I go by here: <em>Lacey</em> on my feet when the world wants me
+          practical, and <em>daisy</em>-sweet when I’m allowed to be soft. I built this meadow so you could take a
+          walk without a scoreboard in your head — just grass, sky, and whatever pace feels kind.
+        </p>
+        <p>
+          As a person I’m curious, a little stubborn in a good way, and easily moved by small kindnesses. I like
+          stories that don’t rush the ending, music that shows up when you’ve earned it, and projects where the
+          details prove someone cared.
+        </p>
+        <p>
+          If you’re reading this at the ice cream cart, I’m glad you wandered over. Stay as long as you like; the
+          meadow’s meant to be shared.
+        </p>
+      </div>
+      <button type="button" id="laceyBioModalDismiss">Back to the meadow</button>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  const ASSETS = {
+    walk: "https://static.wixstatic.com/media/0caac7_ed273b9679be490489e3e3b97a9ebcf4~mv2.png",
+    walk2: "https://static.wixstatic.com/media/0caac7_4a050b1c22284ac585a7887bab535021~mv2.png",
+    jump: "https://static.wixstatic.com/media/0caac7_e9fbf09aaee442e1a7662fbb96007e61~mv2.png",
+    squat: "https://static.wixstatic.com/media/0caac7_eb2c7426b9ea4d6a97db97bb2436b12e~mv2.png",
+    bird1: "https://static.wixstatic.com/media/0caac7_9d2dc3193fcb46ba9d703cbf0e3b83a6~mv2.png",
+    bird2: "https://static.wixstatic.com/media/0caac7_4ab09bc172dc454bb3df1d8f9b139533~mv2.png",
+    rabbit1: "https://static.wixstatic.com/media/0caac7_ae971c7df68b4874adce3f76484d3534~mv2.png",
+    rabbit2: "https://static.wixstatic.com/media/0caac7_7ea10464e76b4e1e9719599053d3695b~mv2.png",
+    iceCreamTrolley: "https://static.wixstatic.com/media/0caac7_eb5a2cb33c414581a142ea57ee0d0406~mv2.png",
+    easterEgg: "https://static.wixstatic.com/media/0caac7_82deece07b504cbd971102849128ae10~mv2.png",
+    treehouseRecordStore: "https://static.wixstatic.com/media/0caac7_ca7387e9c06541febf4efd42731fdc34~mv2.png",
+    wwStand: "https://static.wixstatic.com/media/0caac7_89cc460bd88f48a7a78e329b7dad6f69~mv2.png",
+    wwSquat: "https://static.wixstatic.com/media/0caac7_327ea87908f84302881158c5eb229427~mv2.png",
+    wwJump: "https://static.wixstatic.com/media/0caac7_d9edc5e1dab94f82b82d4e6366318070~mv2.png",
+    wwWalk: "https://static.wixstatic.com/media/0caac7_41e37f0d51f44de99763c711d7a7d8c0~mv2.png",
+    wwWalk2: "https://static.wixstatic.com/media/0caac7_f0d3af45cd2f4f7ea6dd1389affc72f6~mv2.png",
+  };
+
+  const PATCH_ENTRIES = [
+    { title:'Five Sisters', imgUrl:'https://static.wixstatic.com/media/6c593b_0bbdb26158c546c8ae97868857e82395~mv2.png', linkUrl:'https://winthropbythesea.com/fivesisters' },
+    { title:'peemail', imgUrl:'https://static.wixstatic.com/media/6c593b_044f544458bb4ae6971be63a82792037~mv2.png', linkUrl:'https://winthropbythesea.com/peemail' },
+    { title:'Birdcalls', imgUrl:'https://static.wixstatic.com/media/6c593b_47f7a215ad164eaaa5f091054c7555d0~mv2.png', linkUrl:'https://winthropbythesea.com/birdcalls' },
+    { title:'Fishing', imgUrl:'https://static.wixstatic.com/media/6c593b_ea0b0e2ba1f0434aa18119729085250b~mv2.png', linkUrl:'https://winthropbythesea.com/fishing' },
+    { title:'Eat', imgUrl:'https://static.wixstatic.com/media/6c593b_95e9cba19a494a34abe1815f70afa13b~mv2.png', linkUrl:'https://winthropbythesea.com/eat' },
+    { title:'Asteroid Show', imgUrl:'https://static.wixstatic.com/media/0caac7_220e8e6ef69745d8819efa7e2a6afeff~mv2.png', linkUrl:'https://winthropbythesea.com/asteroid-show', coinUrl:'https://static.wixstatic.com/media/c626e3_3084fcb3b7f64b0e80dd13df86fa5438~mv2.png' },
+    { title:'Galax-O-Matic', imgUrl:'https://static.wixstatic.com/media/0caac7_4533b120f366491e802c1bf90751325e~mv2.png', linkUrl:'https://winthropbythesea.com/galax-o-matic', coinUrl:'https://static.wixstatic.com/media/c626e3_063df1d90f454ccd8a7e20707b6d185b~mv2.png' },
+    { title:'Blue Pill', imgUrl:'https://static.wixstatic.com/media/0caac7_36ac5ee4c6d24966bee6a11381e4bff9~mv2.png', linkUrl:'https://winthropbythesea.com/blue-pill', coinUrl:'https://static.wixstatic.com/media/6c593b_4cb12add94bc44c4a28ded8ee317a033~mv2.png' },
+    { title:'Yaaargh', imgUrl:'https://static.wixstatic.com/media/0caac7_aacd32d3331c4443a28b72ea30ec2fe3~mv2.png', linkUrl:'https://winthropbythesea.com/yaaargh', coinUrl:'https://static.wixstatic.com/media/c626e3_2c8ec57ca14f458c8dfcf109e6f880dd~mv2.png' },
+    { title:'Tornad-O-Matic', imgUrl:'https://static.wixstatic.com/media/0caac7_6194f562676b44c98714c71de9c29050~mv2.png', linkUrl:'https://winthropbythesea.com/tornad-o-matic', coinUrl:'https://static.wixstatic.com/media/6c593b_a26dfb03e16d4199ae70524457c63352~mv2.png' },
+    { title:'Aqua Feels', imgUrl:'https://static.wixstatic.com/media/6c593b_6d0efe3ade9b438592ed5c6b99c822d1~mv2.png', linkUrl:'https://winthropbythesea.com/aqua-feels', coinUrl:'https://static.wixstatic.com/media/c626e3_ba5c936366c140a49e02fb4370067921~mv2.png' },
+    { title:'Bogswamp', imgUrl:'https://static.wixstatic.com/media/0caac7_d48a0c233b554a22af7a07eda0ba6707~mv2.png', linkUrl:'https://winthropbythesea.com/bogswampmarshbayouglade', coinUrl:'https://static.wixstatic.com/media/c626e3_6f9a5fb23b154196933d11866d4cf0b7~mv2.png' },
+    { title:'IDCILI', imgUrl:'https://static.wixstatic.com/media/6c593b_f76e1313167d468590726aa11c829f77~mv2.png', linkUrl:'https://winthropbythesea.com/idcili' },
+    { title:"You Can't Type", imgUrl:'https://static.wixstatic.com/media/6c593b_357f315c7b9b4b0ca9ae42cf692cd4cc~mv2.png', linkUrl:'https://winthropbythesea.com/transcribosaurus' },
+    { title:'TFRTA Blog', imgUrl:'https://static.wixstatic.com/media/6c593b_4e6aa8969db749509dd5ffd0793a6525~mv2.png', linkUrl:'https://tfrta.com/blog' },
+    { title:'Fire Starter', imgUrl:'https://static.wixstatic.com/media/0caac7_d3d8b483d9b346ef99fc1e5adb594324~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/c626e3_4ea4e0a449834ec5bce60d79e4213336~mv2.png' },
+    { title:'Narwhal', imgUrl:'https://static.wixstatic.com/media/0caac7_2c93995455114977a4a7c197b3ed1c8a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/c626e3_c76bcd06b0f649f58fc6f27ef24e4c38~mv2.png' },
+    { title:'Trails', imgUrl:'https://static.wixstatic.com/media/0caac7_89006c814de9450a96687e606d0806ed~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/c626e3_d72d95c519af44088c07efb14d82f4cb~mv2.png' },
+    { title:'Venus Fly Trap', imgUrl:'https://static.wixstatic.com/media/0caac7_ab9793a0cd7b42f3ada5dd7432a126fb~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Single Light Town', imgUrl:'https://static.wixstatic.com/media/0caac7_c6be828306a442ff8cfe10f5cca83faf~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Post Apocalyptic', imgUrl:'https://static.wixstatic.com/media/0caac7_03084d41eb6b41489d27384e9711d753~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Psychedelic Scapes', imgUrl:'https://static.wixstatic.com/media/0caac7_e1405120a7b341e3aa38541ecd3d619a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Mall Scenes', imgUrl:'https://static.wixstatic.com/media/0caac7_c6fddccc83fc4e24ae44514358e753bf~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Mad Scientist', imgUrl:'https://static.wixstatic.com/media/0caac7_bf09348694bd44c484313f345861055a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Kitchen of Futures Past', imgUrl:'https://static.wixstatic.com/media/0caac7_b9211f3609fa4396865f30114363c8f7~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Liminal Spaces', imgUrl:'https://static.wixstatic.com/media/0caac7_734df008286e4fe8bd99ea8b5b6e3a0a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Horror', imgUrl:'https://static.wixstatic.com/media/0caac7_916fdc0b69ce4992b42503169dbc8db7~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Fireworks', imgUrl:'https://static.wixstatic.com/media/0caac7_baa3082c9dea4c6a8bd57d94a6c4ed40~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Aquarium', imgUrl:'https://static.wixstatic.com/media/0caac7_f51ee404a2744416820612b223cc9f93~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Alien Botanicals', imgUrl:'https://static.wixstatic.com/media/0caac7_774a82d57acd43898d15bf04f488f64f~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/c626e3_b539976aabc5444b89e2a6c9e871a94b~mv2.png' },
+    { title:'Candy Land', imgUrl:'https://static.wixstatic.com/media/0caac7_825d380d1def46bd80ae4fec13d6442f~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Cuckoo Clock', imgUrl:'https://static.wixstatic.com/media/0caac7_ed6754dcc495423989773527d80b802a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+  ];
+
+  const patchImgs = {};
+  let patchImgsLoaded = 0;
+  PATCH_ENTRIES.forEach(function (p, i) {
+    var im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = function () { patchImgs[i] = im; patchImgsLoaded++; };
+    im.onerror = function () { patchImgsLoaded++; };
+    im.src = p.imgUrl;
+  });
+
+  const CARDINAL_BONUS = 50;
+  const RABBIT_BONUS = 75;
+  const PATCH_COLLECT_POINTS = 100;
+
+  const LOAD_KEYS = [
+    "walk",
+    "walk2",
+    "jump",
+    "squat",
+    "bird1",
+    "bird2",
+    "rabbit1",
+    "rabbit2",
+    "iceCreamTrolley",
+    "easterEgg",
+    "treehouseRecordStore",
+    "wwStand",
+    "wwSquat",
+    "wwJump",
+    "wwWalk",
+    "wwWalk2",
+  ];
+
+  const ASSET_COUNT = LOAD_KEYS.length;
+  const WALK_STRIDE_PX = 48;
+  const RUN_HOLD_MS = 220;
+  const RUN_SPEED = 400;
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay");
+  const playBtn = document.getElementById("playBtn");
+  const loadStatus = document.getElementById("loadStatus");
+  const scoreHud = document.getElementById("scoreHud");
+  const scoreVal = document.getElementById("scoreVal");
+  const helpModal = document.getElementById("helpModal");
+  const helpModalDismiss = document.getElementById("helpModalDismiss");
+  const helpKeyBtn = document.getElementById("helpKeyBtn");
+  const laceyBioModal = document.getElementById("laceyBioModal");
+  const laceyBioModalDismiss = document.getElementById("laceyBioModalDismiss");
+  const venueSignBubble = document.getElementById("venueSignBubble");
+  const venueSignLabel = document.getElementById("venueSignLabel");
+  const iceCreamScoopBtn = document.getElementById("iceCreamScoopBtn");
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const GROUND_Y = H * 0.78;
+  const GRAVITY = 2400;
+  const JUMP_V = -720;
+  const DOUBLE_JUMP_V = -658;
+  const WALK_SPEED = 220;
+  const SUN_RADIUS = 41;
+  const SUN_HIT_PAD = 26;
+  const SQUAT_MULT = 0.45;
+
+  let paused = false;
+  let started = false;
+  let isNight = false;
+  let nightBlend = 0;
+  let sunTouchCooldown = 0;
+
+  const sunPos = { x: W * 0.78, y: H * 0.14 };
+  let sunDragUnlocked = true;
+  let sunDragging = false;
+
+  /** Draggable sky clouds (same unlock as sun — double jump) */
+  const SKY_CLOUD_DEFS = [
+    { cx: 120, cy: 52, sc: 1, parallax: 0.04, phase: 0 },
+    { cx: 420, cy: 78, sc: 0.75, parallax: 0.06, phase: 2.1 },
+    { cx: 680, cy: 45, sc: 0.9, parallax: 0.035, phase: 4.7 },
+    { cx: 280, cy: 110, sc: 0.55, parallax: 0.025, phase: 1.3 },
+  ];
+  const cloudOffsets = SKY_CLOUD_DEFS.map(function () {
+    return { x: 0, y: 0 };
+  });
+  let cloudDragging = -1;
+  const CLOUD_DRAG_PAD_X = 100;
+  const CLOUD_DRAG_PAD_Y = 58;
+
+  function canvasInternalXY(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * W;
+    const y = ((clientY - rect.top) / rect.height) * H;
+    return { x, y };
+  }
+
+  function hitSun(ix, iy) {
+    const dx = ix - sunPos.x;
+    const dy = iy - sunPos.y;
+    const r = SUN_RADIUS + SUN_HIT_PAD;
+    return dx * dx + dy * dy <= r * r;
+  }
+
+  var stars = [];
+  for (var si = 0; si < 80; si++) {
+    stars.push({ x: Math.random() * W, y: Math.random() * (GROUND_Y * 0.85), r: 0.5 + Math.random() * 1.8, twinkle: Math.random() * Math.PI * 2 });
+  }
+
+  function tryToggleDayNight() {
+    if (sunTouchCooldown > 0) return;
+    var pb = getPlayerAirHitBox();
+    if (!pb) {
+      var spr = getPlayerSprite();
+      if (!spr || !spr.complete) return;
+      var tH = (player.squat && player.onGround) ? 100 : 130;
+      var sc = tH / spr.height;
+      var dw = spr.width * sc;
+      pb = { left: player.x - dw * 0.5 - 4, right: player.x + dw * 0.5 + 4, top: player.y - tH - 4, bottom: player.y + 4 };
+    }
+    var r = SUN_RADIUS;
+    var sunBox = { left: sunPos.x - r, right: sunPos.x + r, top: sunPos.y - r, bottom: sunPos.y + r };
+    if (rectsOverlap(pb, sunBox)) {
+      isNight = !isNight;
+      sunTouchCooldown = 60;
+    }
+  }
+
+  const DAISY_PICK_PAD_X = 18;
+  const DAISY_PICK_PAD_Y = 28;
+
+  const WORLD_LOOP_W = 12000;
+  const ICE_CREAM_WORLD_X = 200;
+  const ICE_CREAM_REVEAL_WRAP = 480;
+  const ICE_CREAM_DRAW_H = 118;
+  const EASTER_EGG_WORLD_X = ICE_CREAM_WORLD_X + 96;
+  const EASTER_EGG_DRAW_H = 44;
+  const EASTER_EGG_REWARD_URL = "../easterbunny2.html";
+
+  /** Push prop sprites down — Wix PNGs often have empty space under the painted wheels/base */
+  const ICE_CREAM_GROUND_PAD = 28;
+  /** Show scoop CTA when player is this close on the loop (same spirit as treehouse label). */
+  const ICE_CREAM_SCOOP_NEAR = 340;
+  const EASTER_EGG_GROUND_PAD = 26;
+  const TREEHOUSE_GROUND_PAD = 22;
+
+  /** Mid-loop — treehouse record store */
+  const TREEHOUSE_WORLD_X = 2100;
+  const TREEHOUSE_DRAW_H = 220;
+  const VENUE_POPUP_NEAR_TREE = 340;
+
+  function wrapWorldX(x) {
+    const L = WORLD_LOOP_W;
+    return ((x % L) + L) % L;
+  }
+
+  /** Shortest signed X delta on the loop (matches draw position vs player.worldX) */
+  function loopDelta(wx, camX) {
+    const L = WORLD_LOOP_W;
+    let d = wx - camX;
+    d = d - Math.round(d / L) * L;
+    return d;
+  }
+
+  function cloudScreenCenter(i, camW, t) {
+    const d = SKY_CLOUD_DEFS[i];
+    const ox = ((camW * d.parallax + d.phase * 100) % (W + 280)) - 140;
+    const sway = Math.sin(t * 0.12 + d.phase * 1.7) * 1.2;
+    const off = cloudOffsets[i];
+    return {
+      x: d.cx + ox * 0.15 + sway + off.x,
+      y: d.cy + off.y,
+      sc: d.sc,
+    };
+  }
+
+  function hitCloud(ix, iy, camW, t) {
+    if (!sunDragUnlocked) return -1;
+    for (let i = SKY_CLOUD_DEFS.length - 1; i >= 0; i--) {
+      const c = cloudScreenCenter(i, camW, t);
+      const rx = CLOUD_DRAG_PAD_X * c.sc;
+      const ry = CLOUD_DRAG_PAD_Y * c.sc;
+      const dx = (ix - c.x) / rx;
+      const dy = (iy - c.y) / ry;
+      if (dx * dx + dy * dy <= 1) return i;
+    }
+    return -1;
+  }
+
+  let score = 0;
+  const patches = [];
+  const dirPressTime = { left: null, right: null };
+
+  let helpModalOpen = false;
+  let patchLightboxOpen = false;
+  let laceyBioModalOpen = false;
+  let easterEggPicked = false;
+
+  const patchLightbox = document.getElementById('patchLightbox');
+  const patchLightboxIframe = document.getElementById('patchLightboxIframe');
+  const patchLightboxCover = document.getElementById('patchLightboxCover');
+  const patchLightboxBackdrop = document.getElementById('patchLightboxBackdrop');
+
+  function openPatchLightbox(url) {
+    if (!patchLightbox || !patchLightboxIframe) return;
+    patchLightboxOpen = true;
+    if (patchLightboxCover) patchLightboxCover.classList.remove('hidden');
+    patchLightboxIframe.src = url;
+    patchLightbox.classList.add('open');
+    patchLightbox.setAttribute('aria-hidden', 'false');
+    patchLightboxIframe.addEventListener('load', function () {
+      if (patchLightboxCover) patchLightboxCover.classList.add('hidden');
+    }, { once: true });
+  }
+  function closePatchLightbox() {
+    patchLightboxOpen = false;
+    if (!patchLightbox || !patchLightboxIframe) return;
+    patchLightbox.classList.remove('open');
+    patchLightbox.setAttribute('aria-hidden', 'true');
+    patchLightboxIframe.src = 'about:blank';
+    if (patchLightboxCover) patchLightboxCover.classList.remove('hidden');
+  }
+  if (patchLightboxBackdrop) patchLightboxBackdrop.addEventListener('click', closePatchLightbox);
+  window.addEventListener('message', function (e) {
+    if (!patchLightboxIframe || !patchLightbox || !patchLightbox.classList.contains('open')) return;
+    if (e.data && e.data.type === 'wbts-request-fullscreen') {
+      (patchLightboxIframe.requestFullscreen || patchLightboxIframe.webkitRequestFullscreen)?.call(patchLightboxIframe).catch(function(){});
+    }
+  });
+
+  // ─── Patch Collection Tracker ───
+  var COLLECTION_KEY = 'wbth-collection';
+  var collectionTab = document.getElementById('collectionTab');
+  var collectionDrawer = document.getElementById('collectionDrawer');
+  var collectionClose = document.getElementById('collectionClose');
+  var collectionGrid = document.getElementById('collectionGrid');
+  var collectionCount = document.getElementById('collectionCount');
+  var collectionSub = document.getElementById('collectionSub');
+  var collectedSet = new Set(JSON.parse(localStorage.getItem(COLLECTION_KEY) || '[]'));
+  var collectionSlots = [];
+
+  function buildCollectionGrid() {
+    if (!collectionGrid) return;
+    collectionGrid.innerHTML = '';
+    collectionSlots = [];
+    PATCH_ENTRIES.forEach(function(entry, idx) {
+      var slot = document.createElement('div');
+      slot.className = 'collection-slot' + (collectedSet.has(idx) ? ' collected' : '');
+      slot.setAttribute('data-idx', idx);
+      var img = document.createElement('img');
+      img.src = entry.imgUrl;
+      img.alt = entry.title;
+      img.loading = 'lazy';
+      var label = document.createElement('span');
+      label.className = 'slot-label';
+      label.textContent = collectedSet.has(idx) ? entry.title : '???';
+      slot.appendChild(img);
+      slot.appendChild(label);
+      collectionGrid.appendChild(slot);
+      collectionSlots.push(slot);
+    });
+    updateCollectionCount();
+  }
+
+  function updateCollectionCount() {
+    var n = collectedSet.size;
+    var total = PATCH_ENTRIES.length;
+    if (collectionCount) collectionCount.textContent = n + '/' + total;
+    if (collectionSub) collectionSub.textContent = n + ' of ' + total + ' patches explored';
+  }
+
+  function markPatchCollected(entryIdx) {
+    if (collectedSet.has(entryIdx)) return;
+    collectedSet.add(entryIdx);
+    localStorage.setItem(COLLECTION_KEY, JSON.stringify(Array.from(collectedSet)));
+    var slot = collectionSlots[entryIdx];
+    if (slot) {
+      slot.classList.add('collected', 'just-collected');
+      var label = slot.querySelector('.slot-label');
+      if (label) label.textContent = PATCH_ENTRIES[entryIdx].title;
+      setTimeout(function() { slot.classList.remove('just-collected'); }, 1200);
+      collectionDrawer.classList.add('open');
+      setTimeout(function() {
+        slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+    updateCollectionCount();
+  }
+
+  if (collectionTab) collectionTab.addEventListener('click', function() {
+    collectionDrawer.classList.toggle('open');
+  });
+  if (collectionClose) collectionClose.addEventListener('click', function() {
+    collectionDrawer.classList.remove('open');
+  });
+
+  buildCollectionGrid();
+
+  const BIRD_DRAW_H = 52;
+  const cardinal = {
+    active: false,
+    worldX: 0,
+    baseY: 0,
+    vx: 0,
+    bobPhase: 0,
+    nextSpawnAt: Infinity,
+  };
+
+  const cardinalCheer = {
+    particles: [],
+    textUntil: 0,
+    burstAt: -1e9,
+    headText: "Nice catch!",
+    footText: "Red messenger tagged",
+  };
+
+  const rabbitCheer = {
+    particles: [],
+    textUntil: 0,
+    burstAt: -1e9,
+  };
+
+  const landPuffParticles = [];
+
+  const RABBIT_DRAW_H = 48;
+  const rabbit = {
+    active: false,
+    worldX: 0,
+    vx: 0,
+    nextSpawnAt: Infinity,
+  };
+
+  const keys = Object.create(null);
+
+  const imgs = {};
+  let loadDone = 0;
+
+  function loadImage(key, url) {
+    return new Promise(function (resolve) {
+      const im = new Image();
+      im.onload = function () {
+        imgs[key] = im;
+        loadDone++;
+        if (loadStatus) {
+          loadStatus.textContent =
+            loadDone === ASSET_COUNT && imgs.walk
+              ? "Ready — tap Play"
+              : "Loading art… (" + loadDone + "/" + ASSET_COUNT + ")";
+        }
+        resolve(im);
+      };
+      im.onerror = function () {
+        loadDone++;
+        if (loadStatus) {
+          if (loadDone === ASSET_COUNT && !imgs.walk) {
+            loadStatus.textContent = "Could not load character art. Check your connection.";
+          } else if (loadDone === ASSET_COUNT && imgs.walk) {
+            loadStatus.textContent = "Ready — tap Play";
+          } else {
+            loadStatus.textContent = "Loading art… (" + loadDone + "/" + ASSET_COUNT + ")";
+          }
+        }
+        resolve(null);
+      };
+      im.src = url;
+    });
+  }
+
+  const player = {
+    x: W * 0.35,
+    y: GROUND_Y,
+    vx: 0,
+    vy: 0,
+    facing: 1,
+    onGround: true,
+    squat: false,
+    worldX: 0,
+    jumpRequest: false,
+    airJumpAvailable: false,
+    walkCycle: 0,
+  };
+
+  function resizeCanvas() {
+    const maxW = Math.min(window.innerWidth - 20, 1360);
+    const maxH = Math.min(window.innerHeight - 28, 920);
+    const ar = W / H;
+    let cw = maxW;
+    let ch = cw / ar;
+    if (ch > maxH) {
+      ch = maxH;
+      cw = ch * ar;
+    }
+    canvas.style.width = cw + "px";
+    canvas.style.height = ch + "px";
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function closeHelpModal() {
+    helpModalOpen = false;
+    if (helpModal) {
+      helpModal.classList.remove("open");
+      helpModal.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function closeLaceyBioModal() {
+    laceyBioModalOpen = false;
+    if (laceyBioModal) {
+      laceyBioModal.classList.remove("open");
+      laceyBioModal.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function openLaceyBioModal() {
+    closeHelpModal();
+    closePatchLightbox();
+    sunDragging = false;
+    cloudDragging = -1;
+    canvas.style.cursor = "";
+    laceyBioModalOpen = true;
+    if (laceyBioModal) {
+      laceyBioModal.classList.add("open");
+      laceyBioModal.setAttribute("aria-hidden", "false");
+    }
+    if (laceyBioModalDismiss) laceyBioModalDismiss.focus();
+  }
+
+
+  function openHelpModal() {
+    closePatchLightbox();
+    closeLaceyBioModal();
+    sunDragging = false;
+    cloudDragging = -1;
+    canvas.style.cursor = "";
+    helpModalOpen = true;
+    if (helpModal) {
+      helpModal.classList.add("open");
+      helpModal.setAttribute("aria-hidden", "false");
+    }
+    if (helpModalDismiss) helpModalDismiss.focus();
+  }
+
+  if (helpKeyBtn) {
+    helpKeyBtn.addEventListener("click", function () {
+      if (helpModalOpen) closeHelpModal();
+      else openHelpModal();
+    });
+  }
+  if (helpModalDismiss) {
+    helpModalDismiss.addEventListener("click", closeHelpModal);
+  }
+  if (helpModal) {
+    helpModal.addEventListener("click", function (e) {
+      if (e.target === helpModal) closeHelpModal();
+    });
+  }
+  if (laceyBioModalDismiss) {
+    laceyBioModalDismiss.addEventListener("click", closeLaceyBioModal);
+  }
+  if (laceyBioModal) {
+    laceyBioModal.addEventListener("click", function (e) {
+      if (e.target === laceyBioModal) closeLaceyBioModal();
+    });
+  }
+
+  function keyDown(e) {
+    const k = e.code;
+    if (helpModalOpen) {
+      if (k === "Escape" || k === "Enter") {
+        closeHelpModal();
+        e.preventDefault();
+      }
+      return;
+    }
+    if (patchLightboxOpen) {
+      if (k === "Escape") {
+        closePatchLightbox();
+        e.preventDefault();
+      }
+      return;
+    }
+    if (patchLightboxOpen) {
+      if (k === "Escape") {
+        closePatchLightbox();
+        e.preventDefault();
+      }
+      return;
+    }
+    if (laceyBioModalOpen) {
+      if (k === "Escape" || k === "Enter") {
+        closeLaceyBioModal();
+        e.preventDefault();
+      }
+      return;
+    }
+    if (k === "Escape" || k === "KeyP") {
+      if (started) {
+        paused = !paused;
+      }
+      e.preventDefault();
+      return;
+    }
+    if (
+      started &&
+      !paused &&
+      !e.repeat &&
+      (k === "Space" || k === "KeyW" || k === "ArrowUp")
+    ) {
+      player.jumpRequest = true;
+    }
+    if (!e.repeat) {
+      if (k === "ArrowLeft" || k === "KeyA") dirPressTime.left = performance.now();
+      if (k === "ArrowRight" || k === "KeyD") dirPressTime.right = performance.now();
+    }
+    keys[k] = true;
+    if (
+      k === "ArrowLeft" ||
+      k === "ArrowRight" ||
+      k === "ArrowUp" ||
+      k === "ArrowDown" ||
+      k === "Space"
+    ) {
+      e.preventDefault();
+    }
+  }
+
+  function keyUp(e) {
+    const k = e.code;
+    if (k === "ArrowLeft" || k === "KeyA") dirPressTime.left = null;
+    if (k === "ArrowRight" || k === "KeyD") dirPressTime.right = null;
+    keys[k] = false;
+  }
+
+  window.addEventListener("keydown", keyDown);
+  window.addEventListener("keyup", keyUp);
+
+  function onSunPointerDown(e) {
+    if (!started || helpModalOpen || patchLightboxOpen || laceyBioModalOpen || !sunDragUnlocked)
+      return;
+    const p = canvasInternalXY(e.clientX, e.clientY);
+    const camW = wrapWorldX(player.worldX);
+    const ci = hitCloud(p.x, p.y, camW, envTime);
+    if (ci >= 0) {
+      cloudDragging = ci;
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch (err) {}
+      canvas.style.cursor = "grabbing";
+      e.preventDefault();
+      return;
+    }
+    if (!hitSun(p.x, p.y)) return;
+    sunDragging = true;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    canvas.style.cursor = "grabbing";
+    e.preventDefault();
+  }
+
+  function onSunPointerMove(e) {
+    if (cloudDragging >= 0) {
+      const rect = canvas.getBoundingClientRect();
+      const ddx = (e.movementX / rect.width) * W;
+      const ddy = (e.movementY / rect.height) * H;
+      const o = cloudOffsets[cloudDragging];
+      o.x += ddx;
+      o.y += ddy;
+      o.x = Math.max(-360, Math.min(360, o.x));
+      o.y = Math.max(-120, Math.min(120, o.y));
+      e.preventDefault();
+      return;
+    }
+    if (!sunDragging) {
+      if (started && !paused && !helpModalOpen && !patchLightboxOpen && !laceyBioModalOpen) {
+        const p = canvasInternalXY(e.clientX, e.clientY);
+        const camW = wrapWorldX(player.worldX);
+        let c = "";
+        if (sunDragUnlocked) {
+          const ci = hitCloud(p.x, p.y, camW, envTime);
+          if (ci >= 0 || hitSun(p.x, p.y)) c = "grab";
+        }
+        if (!c && pointInIceCreamTrolley(p.x, p.y, camW)) c = "pointer";
+        canvas.style.cursor = c;
+      }
+      return;
+    }
+    const p = canvasInternalXY(e.clientX, e.clientY);
+    sunPos.x = Math.max(SUN_RADIUS + 12, Math.min(W - SUN_RADIUS - 12, p.x));
+    sunPos.y = Math.max(SUN_RADIUS + 12, Math.min(GROUND_Y - 48, p.y));
+    e.preventDefault();
+  }
+
+  function onSunPointerUp(e) {
+    if (cloudDragging >= 0) {
+      cloudDragging = -1;
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+      canvas.style.cursor = "";
+      e.preventDefault();
+      return;
+    }
+    if (!sunDragging) return;
+    sunDragging = false;
+    try {
+      canvas.releasePointerCapture(e.pointerId);
+    } catch (err) {}
+    canvas.style.cursor = "";
+    e.preventDefault();
+  }
+
+  canvas.addEventListener("pointerdown", onSunPointerDown);
+  canvas.addEventListener("pointermove", onSunPointerMove);
+  canvas.addEventListener("pointerup", onSunPointerUp);
+  canvas.addEventListener("pointercancel", onSunPointerUp);
+
+  if (iceCreamScoopBtn) {
+    iceCreamScoopBtn.tabIndex = -1;
+    iceCreamScoopBtn.addEventListener("click", function () {
+      openLaceyBioModal();
+    });
+  }
+
+  function hash1(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+
+  const PATCH_DRAW_H = 64;
+  const PATCH_FIELD_X_MIN = 500;
+  const PATCH_FIELD_X_MAX = WORLD_LOOP_W - 200;
+
+  function initPatches() {
+    patches.length = 0;
+    var count = PATCH_ENTRIES.length;
+    var spacing = (PATCH_FIELD_X_MAX - PATCH_FIELD_X_MIN) / count;
+    for (var i = 0; i < count; i++) {
+      var jitter = (hash1(i * 3.7 + 1.2) - 0.5) * spacing * 0.3;
+      var wx = PATCH_FIELD_X_MIN + i * spacing + jitter;
+      var floatH = 180 + hash1(i * 7.3) * 40;
+      patches.push({
+        worldX: wx,
+        floatH: floatH,
+        bobPhase: hash1(i * 11.1) * Math.PI * 2,
+        entryIdx: i,
+        active: true,
+      });
+    }
+  }
+
+  initPatches();
+
+  function startCardinalCelebration(cx, cy, opt) {
+    const now = performance.now();
+    cardinalCheer.burstAt = now;
+    cardinalCheer.textUntil = now + 2400;
+    cardinalCheer.headText = (opt && opt.head) || "Nice catch!";
+    cardinalCheer.footText = (opt && opt.foot) || "Red messenger tagged";
+    cardinalCheer.particles.length = 0;
+    const palette = [
+      "#ffeb3b",
+      "#ff5252",
+      "#fff9c4",
+      "#ffd740",
+      "#ffffff",
+      "#ff8a80",
+      "#ffcdd2",
+    ];
+    for (let i = 0; i < 78; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const sp = 140 + Math.random() * 400;
+      cardinalCheer.particles.push({
+        x: cx + (Math.random() - 0.5) * 24,
+        y: cy + (Math.random() - 0.5) * 24,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 100,
+        g: 520 + Math.random() * 520,
+        life: 0.85 + Math.random() * 1.05,
+        age: 0,
+        c: palette[(Math.random() * palette.length) | 0],
+        sz: 2.2 + Math.random() * 5.5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 12,
+        star: Math.random() < 0.3,
+      });
+    }
+  }
+
+  function updateCheerParticles(parts, dt) {
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.g * dt;
+      p.vx *= Math.pow(0.12, dt);
+      p.rot += p.vr * dt;
+      if (p.age > p.life) parts.splice(i, 1);
+    }
+  }
+
+  function spawnLandPuffs(feetX) {
+    const n = 11 + ((Math.random() * 7) | 0);
+    for (let i = 0; i < n; i++) {
+      landPuffParticles.push({
+        x: feetX + (Math.random() - 0.5) * 32,
+        y: GROUND_Y - 2 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 140,
+        vy: -95 - Math.random() * 110,
+        age: 0,
+        life: 0.36 + Math.random() * 0.28,
+        r0: 3.5 + Math.random() * 6,
+      });
+    }
+  }
+
+  function updateLandPuffParticles(dt) {
+    for (let i = landPuffParticles.length - 1; i >= 0; i--) {
+      const p = landPuffParticles[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 220 * dt;
+      p.vx *= Math.pow(0.9, dt * 60);
+      if (p.age > p.life) landPuffParticles.splice(i, 1);
+    }
+  }
+
+  function drawLandPuffParticles() {
+    for (let i = 0; i < landPuffParticles.length; i++) {
+      const p = landPuffParticles[i];
+      const t = 1 - p.age / p.life;
+      if (t <= 0) continue;
+      const r = p.r0 * (1 + p.age * 2.4);
+      const a = t * 0.52;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      g.addColorStop(0, "rgba(218, 218, 214, " + a * 0.85 + ")");
+      g.addColorStop(0.55, "rgba(168, 172, 168, " + a * 0.38 + ")");
+      g.addColorStop(1, "rgba(130, 135, 128, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawCardinalCheer(now) {
+    const parts = cardinalCheer.particles;
+    const showText = now < cardinalCheer.textUntil;
+    if (parts.length === 0 && !showText) return;
+
+    const burstAge = now - cardinalCheer.burstAt;
+    if (burstAge >= 0 && burstAge < 380) {
+      const a = 1 - burstAge / 380;
+      const cx = W * 0.5;
+      const cy = H * 0.34;
+      const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.55);
+      rg.addColorStop(0, "rgba(255, 235, 180, " + 0.42 * a + ")");
+      rg.addColorStop(0.45, "rgba(255, 200, 120, " + 0.12 * a + ")");
+      rg.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      const t = 1 - p.age / p.life;
+      if (t <= 0) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t * 1.15);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      if (p.star) {
+        const r = p.sz * 0.65;
+        ctx.beginPath();
+        for (let s = 0; s < 4; s++) {
+          const ang = (s / 4) * Math.PI * 2 - Math.PI / 2;
+          if (s === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+          else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.sz * 0.5, -p.sz * 0.65, p.sz, p.sz * 1.35);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    if (showText) {
+      const elapsed = cardinalCheer.textUntil - now;
+      const rise = Math.min(1, (2400 - elapsed) / 500) * 18;
+      const bob = Math.sin(now * 0.018) * 3;
+      const fadeIn = Math.min(1, (2400 - elapsed) / 350);
+      const fadeOut = Math.min(1, elapsed / 550);
+      const alpha = fadeIn * fadeOut;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.globalAlpha = alpha;
+      ctx.font = "800 36px DM Sans, system-ui, sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(180, 40, 30, 0.95)";
+      ctx.shadowBlur = 14;
+      ctx.fillText(cardinalCheer.headText, W * 0.5, H * 0.2 + bob - rise);
+      ctx.font = "700 28px DM Sans, system-ui, sans-serif";
+      ctx.fillStyle = "#fff59d";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowBlur = 8;
+      ctx.fillText("+" + CARDINAL_BONUS + " points", W * 0.5, H * 0.2 + 44 + bob - rise);
+      ctx.font = "600 14px DM Sans, system-ui, sans-serif";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.shadowBlur = 4;
+      ctx.fillText(cardinalCheer.footText, W * 0.5, H * 0.2 + 72 + bob - rise);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function startRabbitCelebration(cx, cy) {
+    const now = performance.now();
+    rabbitCheer.burstAt = now;
+    rabbitCheer.textUntil = now + 2400;
+    rabbitCheer.particles.length = 0;
+    const palette = [
+      "#c8e6c9",
+      "#fff9c4",
+      "#a5d6a7",
+      "#d7ccc8",
+      "#ffe082",
+      "#ffffff",
+      "#81c784",
+      "#ffccbc",
+    ];
+    for (let i = 0; i < 72; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const sp = 120 + Math.random() * 360;
+      rabbitCheer.particles.push({
+        x: cx + (Math.random() - 0.5) * 20,
+        y: cy + (Math.random() - 0.5) * 16,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 140,
+        g: 480 + Math.random() * 480,
+        life: 0.8 + Math.random() * 1,
+        age: 0,
+        c: palette[(Math.random() * palette.length) | 0],
+        sz: 2 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 11,
+        star: Math.random() < 0.25,
+      });
+    }
+  }
+
+  function drawRabbitCheer(now) {
+    const parts = rabbitCheer.particles;
+    const showText = now < rabbitCheer.textUntil;
+    if (parts.length === 0 && !showText) return;
+
+    const burstAge = now - rabbitCheer.burstAt;
+    if (burstAge >= 0 && burstAge < 360) {
+      const a = 1 - burstAge / 360;
+      const cx = W * 0.5;
+      const cy = GROUND_Y - 40;
+      const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.5);
+      rg.addColorStop(0, "rgba(200, 255, 200, " + 0.38 * a + ")");
+      rg.addColorStop(0.5, "rgba(255, 248, 200, " + 0.14 * a + ")");
+      rg.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      const t = 1 - p.age / p.life;
+      if (t <= 0) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t * 1.12);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      if (p.star) {
+        const r = p.sz * 0.65;
+        ctx.beginPath();
+        for (let s = 0; s < 4; s++) {
+          const ang = (s / 4) * Math.PI * 2 - Math.PI / 2;
+          if (s === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+          else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.sz * 0.5, -p.sz * 0.65, p.sz, p.sz * 1.35);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    if (showText) {
+      const elapsed = rabbitCheer.textUntil - now;
+      const rise = Math.min(1, (2400 - elapsed) / 500) * 16;
+      const bob = Math.sin(now * 0.017) * 3;
+      const fadeIn = Math.min(1, (2400 - elapsed) / 350);
+      const fadeOut = Math.min(1, elapsed / 550);
+      const alpha = fadeIn * fadeOut;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.globalAlpha = alpha;
+      ctx.font = "800 34px DM Sans, system-ui, sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(40, 100, 50, 0.9)";
+      ctx.shadowBlur = 12;
+      ctx.fillText("Gotcha, speedster!", W * 0.5, GROUND_Y - 110 + bob - rise);
+      ctx.font = "700 28px DM Sans, system-ui, sans-serif";
+      ctx.fillStyle = "#fff9c4";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+      ctx.shadowBlur = 8;
+      ctx.fillText("+" + RABBIT_BONUS + " points", W * 0.5, GROUND_Y - 76 + bob - rise);
+      ctx.font = "600 14px DM Sans, system-ui, sans-serif";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.shadowBlur = 4;
+      ctx.fillText("Bunny bumped", W * 0.5, GROUND_Y - 50 + bob - rise);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function scheduleCardinalSpawn(now) {
+    cardinal.nextSpawnAt = now + 9000 + Math.random() * 20000;
+  }
+
+  function spawnCardinal() {
+    if (!imgs.bird1 || !imgs.bird1.complete) {
+      scheduleCardinalSpawn(performance.now());
+      return;
+    }
+    const fromLeft = Math.random() < 0.5;
+    if (fromLeft) {
+      cardinal.worldX = wrapWorldX(player.worldX - 100);
+      cardinal.vx = 250 + Math.random() * 55;
+    } else {
+      cardinal.worldX = wrapWorldX(player.worldX + W + 100);
+      cardinal.vx = -(250 + Math.random() * 55);
+    }
+    cardinal.baseY = GROUND_Y - 82 - Math.random() * 62;
+    cardinal.bobPhase = Math.random() * Math.PI * 2;
+    cardinal.active = true;
+    cardinal.nextSpawnAt = Infinity;
+  }
+
+  function updateCardinal(dt, now) {
+    if (!started || paused) return;
+    if (!imgs.bird1 || !imgs.bird1.complete) return;
+
+    if (!cardinal.active) {
+      if (now >= cardinal.nextSpawnAt) spawnCardinal();
+      return;
+    }
+
+    cardinal.worldX += cardinal.vx * dt;
+    cardinal.worldX = wrapWorldX(cardinal.worldX);
+    const sx = loopDelta(cardinal.worldX, player.worldX);
+    if (sx < -140 || sx > W + 140) {
+      cardinal.active = false;
+      scheduleCardinalSpawn(now);
+    }
+  }
+
+  function getPlayerAirHitBox() {
+    if (player.onGround) return null;
+    const wolf = moonPhaseSpritesActive();
+    const spr =
+      wolf && imgs.wwJump && imgs.wwJump.complete ? imgs.wwJump : imgs.jump || imgs.walk;
+    if (!spr || !spr.complete) return null;
+    const targetH = 130;
+    const scale = targetH / spr.height;
+    const dw = spr.width * scale;
+    const dh = spr.height * scale;
+    return {
+      left: player.x - dw * 0.48 - 14,
+      right: player.x + dw * 0.48 + 14,
+      top: player.y - dh - 12,
+      bottom: player.y + 16,
+    };
+  }
+
+  function pickBirdSprite() {
+    const a = imgs.bird1;
+    const b = imgs.bird2;
+    const useA = Math.floor(envTime * 12) % 2 === 0;
+    if (useA && a && a.complete) return a;
+    if (!useA && b && b.complete) return b;
+    return a && a.complete ? a : b;
+  }
+
+  function getCardinalHitBox(camX) {
+    const im = pickBirdSprite();
+    if (!im || !im.complete) return null;
+    const bob = Math.sin(envTime * 2.8 + cardinal.bobPhase) * 5;
+    const cx = loopDelta(cardinal.worldX, camX);
+    const cy = cardinal.baseY + bob;
+    const scale = BIRD_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const pad = 14;
+    return {
+      left: cx - dw * 0.5 - pad,
+      right: cx + dw * 0.5 + pad,
+      top: cy - dh * 0.5 - pad,
+      bottom: cy + dh * 0.5 + pad,
+    };
+  }
+
+  function tryCardinalCatch(camX) {
+    if (!cardinal.active || player.onGround) return;
+    const pb = getPlayerAirHitBox();
+    const bb = getCardinalHitBox(camX);
+    if (!pb || !bb || !rectsOverlap(pb, bb)) return;
+    cardinal.active = false;
+    scheduleCardinalSpawn(performance.now());
+    score += CARDINAL_BONUS;
+    if (scoreVal) scoreVal.textContent = String(score);
+    const cx = (bb.left + bb.right) * 0.5;
+    const cy = (bb.top + bb.bottom) * 0.5;
+    startCardinalCelebration(cx, cy);
+  }
+
+  function drawCardinal(camX) {
+    if (!cardinal.active) return;
+    const im = pickBirdSprite();
+    if (!im || !im.complete) return;
+    const bob = Math.sin(envTime * 2.8 + cardinal.bobPhase) * 5;
+    const sx = loopDelta(cardinal.worldX, camX);
+    if (sx < -100 || sx > W + 100) return;
+    const sy = cardinal.baseY + bob;
+    const scale = BIRD_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (cardinal.vx < 0) ctx.scale(-1, 1);
+    ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+    ctx.restore();
+  }
+
+  function scheduleRabbitSpawn(now) {
+    rabbit.nextSpawnAt = now + 11000 + Math.random() * 22000;
+  }
+
+  function spawnRabbit() {
+    if (!imgs.rabbit1 || !imgs.rabbit1.complete) {
+      scheduleRabbitSpawn(performance.now());
+      return;
+    }
+    const fromLeft = Math.random() < 0.5;
+    const pad = 50 + Math.random() * 55;
+    if (fromLeft) {
+      rabbit.worldX = wrapWorldX(player.worldX - pad);
+      rabbit.vx = 185 + Math.random() * 95;
+    } else {
+      rabbit.worldX = wrapWorldX(player.worldX + W + pad);
+      rabbit.vx = -(185 + Math.random() * 95);
+    }
+    rabbit.active = true;
+    rabbit.nextSpawnAt = Infinity;
+  }
+
+  function updateRabbit(dt, now) {
+    if (!started || paused) return;
+    if (!imgs.rabbit1 || !imgs.rabbit1.complete) return;
+
+    if (!rabbit.active) {
+      if (now >= rabbit.nextSpawnAt) spawnRabbit();
+      return;
+    }
+
+    rabbit.worldX += rabbit.vx * dt;
+    rabbit.worldX = wrapWorldX(rabbit.worldX);
+    const sx = loopDelta(rabbit.worldX, player.worldX);
+    const goneMargin = 110;
+    if (sx < -goneMargin || sx > W + goneMargin) {
+      rabbit.active = false;
+      scheduleRabbitSpawn(now);
+    }
+  }
+
+  function pickRabbitSprite() {
+    const a = imgs.rabbit1;
+    const b = imgs.rabbit2;
+    const useA = Math.floor(envTime * 14) % 2 === 0;
+    if (useA && a && a.complete) return a;
+    if (!useA && b && b.complete) return b;
+    return a && a.complete ? a : b;
+  }
+
+  function getRabbitHitBox(camX) {
+    const im = pickRabbitSprite();
+    if (!im || !im.complete) return null;
+    const scale = RABBIT_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const sx = loopDelta(rabbit.worldX, camX);
+    const dy = GROUND_Y - dh + 4;
+    const pad = 10;
+    return {
+      left: sx - dw * 0.5 - pad,
+      right: sx + dw * 0.5 + pad,
+      top: dy - pad,
+      bottom: GROUND_Y + 8,
+    };
+  }
+
+  function tryRabbitCatch(camX) {
+    if (!rabbit.active || !player.squat || !player.onGround) return;
+    const squatSpr =
+      moonPhaseSpritesActive() && imgs.wwSquat && imgs.wwSquat.complete ? imgs.wwSquat : imgs.squat;
+    if (!squatSpr || !squatSpr.complete) return;
+    const targetH = 100;
+    const sc = targetH / squatSpr.height;
+    const pw = squatSpr.width * sc;
+    const reachL = player.x - pw * 0.42 - DAISY_PICK_PAD_X;
+    const reachR = player.x + pw * 0.42 + DAISY_PICK_PAD_X;
+    const reachT = GROUND_Y - 58 - DAISY_PICK_PAD_Y;
+    const reachB = GROUND_Y + 6;
+    const playerBox = { left: reachL, right: reachR, top: reachT, bottom: reachB };
+    const rb = getRabbitHitBox(camX);
+    if (!rb || !rectsOverlap(playerBox, rb)) return;
+    rabbit.active = false;
+    scheduleRabbitSpawn(performance.now());
+    score += RABBIT_BONUS;
+    if (scoreVal) scoreVal.textContent = String(score);
+    const cx = (rb.left + rb.right) * 0.5;
+    const cy = (rb.top + rb.bottom) * 0.5;
+    startRabbitCelebration(cx, cy);
+  }
+
+  function drawRabbit(camX) {
+    if (!rabbit.active) return;
+    const im = pickRabbitSprite();
+    if (!im || !im.complete) return;
+    const sx = loopDelta(rabbit.worldX, camX);
+    if (sx < -90 || sx > W + 90) return;
+    const scale = RABBIT_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const dy = GROUND_Y - dh + 4;
+    ctx.save();
+    ctx.translate(sx, dy + dh * 0.5);
+    if (rabbit.vx < 0) ctx.scale(-1, 1);
+    ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+    ctx.restore();
+  }
+
+  let envTime = 0;
+
+  function drawSky(camX, t) {
+    const camW = wrapWorldX(camX);
+    const nb = nightBlend;
+    const db = 1 - nb;
+
+    const g = ctx.createLinearGradient(0, 0, 0, GROUND_Y + 30);
+    function skyStop(pos, dayR, dayG, dayB, nightR, nightG, nightB) {
+      var r = Math.round(dayR * db + nightR * nb);
+      var gv = Math.round(dayG * db + nightG * nb);
+      var b = Math.round(dayB * db + nightB * nb);
+      g.addColorStop(pos, "rgb(" + r + "," + gv + "," + b + ")");
+    }
+    skyStop(0,    61,111,168,  8, 12, 28);
+    skyStop(0.18, 79,130,189, 12, 18, 38);
+    skyStop(0.42, 111,163,212, 16, 24, 52);
+    skyStop(0.68, 155,200,232, 20, 30, 58);
+    skyStop(0.9,  201,226,242, 22, 34, 55);
+    skyStop(1,    232,242,248, 25, 38, 52);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, GROUND_Y + 30);
+
+    if (nb > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = nb * 0.9;
+      for (var si = 0; si < stars.length; si++) {
+        var s = stars[si];
+        var twinkle = 0.4 + Math.sin(t * 1.5 + s.twinkle) * 0.35 + Math.sin(t * 3.7 + s.twinkle * 2.1) * 0.15;
+        ctx.fillStyle = "rgba(255, 255, 255, " + twinkle + ")";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const sunX = sunPos.x;
+    const sunY = sunPos.y;
+    const sunR = SUN_RADIUS;
+
+    if (db > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = db;
+
+      const skyWash = ctx.createRadialGradient(sunX, sunY, sunR * 1.5, sunX, sunY, W * 0.62);
+      skyWash.addColorStop(0, "rgba(255, 252, 238, 0.28)");
+      skyWash.addColorStop(0.4, "rgba(220, 235, 252, 0.1)");
+      skyWash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = skyWash;
+      ctx.fillRect(0, 0, W, GROUND_Y + 35);
+
+      const airlight = ctx.createRadialGradient(sunX, sunY, sunR * 0.45, sunX, sunY, sunR * 5.5);
+      airlight.addColorStop(0, "rgba(255, 255, 248, 0.52)");
+      airlight.addColorStop(0.14, "rgba(255, 246, 215, 0.26)");
+      airlight.addColorStop(0.38, "rgba(255, 228, 185, 0.09)");
+      airlight.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = airlight;
+      ctx.fillRect(0, 0, W, GROUND_Y + 42);
+
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+      const disk = ctx.createRadialGradient(sunX - sunR * 0.22, sunY - sunR * 0.18, sunR * 0.06, sunX, sunY, sunR);
+      disk.addColorStop(0, "#ffffff");
+      disk.addColorStop(0.18, "#fffef9");
+      disk.addColorStop(0.45, "#fff0c4");
+      disk.addColorStop(0.78, "#ffd878");
+      disk.addColorStop(1, "rgba(255, 185, 95, 0.25)");
+      ctx.fillStyle = disk;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (nb > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = nb;
+
+      var moonGlow = ctx.createRadialGradient(sunX, sunY, sunR * 0.5, sunX, sunY, sunR * 4);
+      moonGlow.addColorStop(0, "rgba(200, 220, 255, 0.3)");
+      moonGlow.addColorStop(0.3, "rgba(140, 170, 220, 0.1)");
+      moonGlow.addColorStop(1, "rgba(100, 130, 180, 0)");
+      ctx.fillStyle = moonGlow;
+      ctx.fillRect(0, 0, W, GROUND_Y + 42);
+
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR * 0.9, 0, Math.PI * 2);
+      var moonDisk = ctx.createRadialGradient(sunX - sunR * 0.15, sunY - sunR * 0.12, sunR * 0.05, sunX, sunY, sunR * 0.9);
+      moonDisk.addColorStop(0, "#f0f4ff");
+      moonDisk.addColorStop(0.3, "#e0e8f8");
+      moonDisk.addColorStop(0.6, "#c8d4ec");
+      moonDisk.addColorStop(1, "#a8b8d8");
+      ctx.fillStyle = moonDisk;
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(160, 175, 200, 0.25)";
+      ctx.beginPath(); ctx.arc(sunX - sunR * 0.2, sunY - sunR * 0.15, sunR * 0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sunX + sunR * 0.25, sunY + sunR * 0.2, sunR * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sunX - sunR * 0.05, sunY + sunR * 0.35, sunR * 0.1, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
+    }
+
+    function cloudPuff(px, py, r, bright) {
+      const b = bright === undefined ? 1 : bright;
+      const rg = ctx.createRadialGradient(px, py - r * 0.38, r * 0.06, px, py, r * 1.18);
+      rg.addColorStop(0, "rgba(255, 255, 255, " + 0.97 * b + ")");
+      rg.addColorStop(0.38, "rgba(248, 252, 255, " + 0.9 * b + ")");
+      rg.addColorStop(0.68, "rgba(228, 238, 250, " + 0.62 * b + ")");
+      rg.addColorStop(1, "rgba(175, 198, 224, 0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawCloudLayer(i) {
+      const d = SKY_CLOUD_DEFS[i];
+      const ox = ((camW * d.parallax + d.phase * 100) % (W + 280)) - 140;
+      const sway = Math.sin(t * 0.12 + d.phase * 1.7) * 1.2;
+      const off = cloudOffsets[i];
+      ctx.save();
+      ctx.translate(d.cx + ox * 0.15 + sway + off.x, d.cy + off.y);
+      ctx.scale(d.sc, d.sc * 0.84);
+
+      ctx.fillStyle = "rgba(105, 138, 175, 0.32)";
+      ctx.beginPath();
+      ctx.ellipse(2, 21, 60, 12, 0.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      cloudPuff(-40, 7, 27, 0.7);
+      cloudPuff(44, 5, 25, 0.68);
+      cloudPuff(-8, -9, 23, 0.66);
+
+      cloudPuff(0, 0, 33, 1);
+      cloudPuff(36, -9, 27, 1);
+      cloudPuff(-30, -5, 24, 0.97);
+      cloudPuff(20, 11, 21, 0.94);
+      cloudPuff(-18, 13, 19, 0.91);
+
+      const sheen = ctx.createRadialGradient(-8, -16, 5, -2, -6, 40);
+      sheen.addColorStop(0, "rgba(255, 255, 255, 0.5)");
+      sheen.addColorStop(0.45, "rgba(255, 255, 255, 0.1)");
+      sheen.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = sheen;
+      ctx.beginPath();
+      ctx.arc(2, -2, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    drawCloudLayer(0);
+    drawCloudLayer(1);
+    drawCloudLayer(2);
+    drawCloudLayer(3);
+
+    const breeze = Math.sin(t * 0.35) * 6;
+    ctx.strokeStyle = "rgba(150, 195, 230, 0.07)";
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 5; i++) {
+      const y = 40 + i * 38 + Math.sin(t * 0.2 + i) * 4;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x < W; x += 40) {
+        ctx.lineTo(x, y + Math.sin((x + camW * 0.02 + breeze) * 0.02 + i) * 3);
+      }
+      ctx.stroke();
+    }
+  }
+
+  /** Soft haze + far treeline — no repeating “roller” hills */
+  function drawDistantRidge(camX) {
+    const camW = wrapWorldX(camX);
+    const yAnchor = GROUND_Y - 6;
+    const speed = 0.028;
+    const step = 56;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-100, H);
+    const xLeft = -100;
+    const cellL = Math.floor((xLeft + camW * speed) / step);
+    const hL = 18 + hash1(cellL * 0.91) * 26 + hash1(cellL * 2.3 + 11) * 14;
+    ctx.lineTo(xLeft, yAnchor - hL);
+    for (let x = xLeft + step; x <= W + 100; x += step) {
+      const cell = Math.floor((x + camW * speed) / step);
+      const h = 18 + hash1(cell * 0.91) * 26 + hash1(cell * 2.3 + 11) * 14;
+      ctx.lineTo(x, yAnchor - h);
+    }
+    ctx.lineTo(W + 100, H);
+    ctx.closePath();
+    const mg = ctx.createLinearGradient(0, yAnchor - 70, 0, yAnchor + 55);
+    mg.addColorStop(0, "rgba(180, 205, 195, 0.92)");
+    mg.addColorStop(0.35, "#8fada0");
+    mg.addColorStop(0.72, "#6d8f7c");
+    mg.addColorStop(1, "#5a7a68");
+    ctx.fillStyle = mg;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    const bandY = yAnchor - 8;
+    const haze = ctx.createLinearGradient(0, bandY - 90, 0, bandY + 20);
+    haze.addColorStop(0, "rgba(200, 228, 240, 0)");
+    haze.addColorStop(0.55, "rgba(210, 235, 245, 0.22)");
+    haze.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, bandY - 95, W, 100);
+    ctx.restore();
+  }
+
+  /** Meadow edge: one calm foreground plane + softer mid-depth */
+  function drawHills(camX) {
+    const camW = wrapWorldX(camX);
+    ctx.save();
+    const gy = GROUND_Y;
+    const speedB = 0.14;
+    const stepB = 44;
+
+    ctx.beginPath();
+    ctx.moveTo(-60, H);
+    const xBL = -60;
+    const cellBL = Math.floor((xBL + camW * speedB) / stepB);
+    const dipBL = hash1(cellBL * 1.4 + 0.2) * 22 + hash1(cellBL * 5.7) * 10;
+    ctx.lineTo(xBL, gy - 10 - dipBL);
+    for (let x = xBL + stepB; x <= W + 60; x += stepB) {
+      const cell = Math.floor((x + camW * speedB) / stepB);
+      const dip = hash1(cell * 1.4 + 0.2) * 22 + hash1(cell * 5.7) * 10;
+      ctx.lineTo(x, gy - 10 - dip);
+    }
+    const cellBR = Math.floor((W + 60 + camW * speedB) / stepB);
+    const dipBR = hash1(cellBR * 1.4 + 0.2) * 22 + hash1(cellBR * 5.7) * 10;
+    ctx.lineTo(W + 60, gy - 10 - dipBR);
+    ctx.lineTo(W + 60, H);
+    ctx.closePath();
+    const gBack = ctx.createLinearGradient(0, gy - 55, 0, gy + 50);
+    gBack.addColorStop(0, "#5d9468");
+    gBack.addColorStop(0.55, "#4f8559");
+    gBack.addColorStop(1, "#3f6f48");
+    ctx.fillStyle = gBack;
+    ctx.fill();
+
+    const speedF = 0.22;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, gy + 20);
+    for (let x = 0; x <= W; x += 28) {
+      const t = (x + camW * speedF) * 0.0036;
+      const roll = Math.sin(t) * 4 + Math.sin(t * 0.48 + 1.05) * 2.5;
+      ctx.lineTo(x, gy + 16 + roll);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    const gFront = ctx.createLinearGradient(0, gy - 25, 0, gy + 60);
+    gFront.addColorStop(0, "#6eb878");
+    gFront.addColorStop(0.4, "#5daa68");
+    gFront.addColorStop(1, "#4a9554");
+    ctx.fillStyle = gFront;
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, gy + 1);
+    for (let x = 0; x <= W; x += 32) {
+      ctx.lineTo(x, gy + 1 + Math.sin((x + camW * 0.18) * 0.025) * 1.2);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGrassFieldBack(camX, t) {
+    const grassTop = GROUND_Y;
+    const scroll = wrapWorldX(camX) * 0.35;
+
+    const base = ctx.createLinearGradient(0, grassTop - 28, 0, H);
+    base.addColorStop(0, "#8ee084");
+    base.addColorStop(0.18, "#76d46f");
+    base.addColorStop(0.42, "#5cbf58");
+    base.addColorStop(0.72, "#3fa045");
+    base.addColorStop(1, "#2c7f38");
+    ctx.fillStyle = base;
+    ctx.fillRect(0, grassTop, W, H - grassTop);
+
+    const warm = ctx.createLinearGradient(0, grassTop, W * 0.55, H);
+    warm.addColorStop(0, "rgba(255, 252, 220, 0.14)");
+    warm.addColorStop(0.45, "rgba(255, 255, 255, 0)");
+    warm.addColorStop(1, "rgba(25, 85, 45, 0.06)");
+    ctx.fillStyle = warm;
+    ctx.fillRect(0, grassTop, W, H - grassTop);
+
+    ctx.fillStyle = "rgba(45, 100, 50, 0.18)";
+    ctx.fillRect(0, grassTop, W, 4);
+
+    const wind = t * 0.55;
+
+    function drawBladeLayer(spacing, maxH, parallax, alpha, width) {
+      for (let sx = -spacing * 2; sx < W + spacing * 2; sx += spacing) {
+        const world = Math.floor(sx + scroll * parallax);
+        const r = hash1(world * 0.17);
+        const r2 = hash1(world * 0.31 + 9);
+        if (r2 < 0.18) continue;
+        const h = 2 + r * maxH;
+        const sway =
+          Math.sin(wind + world * 0.11) * (0.6 + r * 1.2) +
+          Math.sin(world * 0.07 + t * 0.35) * 0.5;
+        const tipX = sx + sway;
+        const lean = sway * 0.12;
+        ctx.strokeStyle = "rgba(25, 85, 35, " + alpha + ")";
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sx, grassTop + 1);
+        ctx.quadraticCurveTo(sx + lean * 0.5, grassTop - h * 0.55, tipX, grassTop - h);
+        ctx.stroke();
+      }
+    }
+
+    drawBladeLayer(7, 5, 1.02, 0.16, 0.85);
+    drawBladeLayer(9, 9, 1, 0.24, 1);
+    drawBladeLayer(12, 12, 0.98, 0.3, 1.15);
+
+    for (let sx = -20; sx < W + 20; sx += 4) {
+      const world = Math.floor(sx + scroll * 0.92);
+      const r = hash1(world * 0.51);
+      if (r > 0.92) {
+        const px = sx;
+        const py = grassTop + 10 + hash1(world) * 22;
+        ctx.fillStyle = "rgba(255, 255, 255, " + (0.35 + hash1(world + 1) * 0.35) + ")";
+        ctx.beginPath();
+        ctx.arc(px, py, 1.2 + hash1(world + 2) * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.beginPath();
+        ctx.arc(px - 1, py - 1, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (r > 0.88) {
+        const px = sx;
+        const py = grassTop + 8 + hash1(world + 3) * 18;
+        ctx.fillStyle = "#e8d040";
+        ctx.beginPath();
+        ctx.arc(px, py, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff59d";
+        ctx.beginPath();
+        ctx.arc(px, py - 0.5, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (r > 0.85) {
+        const px = sx;
+        const py = grassTop + 6 + hash1(world + 4) * 16;
+        ctx.fillStyle = "#b388d9";
+        ctx.beginPath();
+        ctx.moveTo(px, py - 2.5);
+        for (let p = 1; p <= 5; p++) {
+          const a = (p / 5) * Math.PI * 2 - Math.PI / 2;
+          ctx.lineTo(px + Math.cos(a) * 2.5, py + Math.sin(a) * 2.5);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#6d3d8a";
+        ctx.beginPath();
+        ctx.arc(px, py + 1, 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 22; i++) {
+      const world = Math.floor(scroll * 0.4) + i * 173;
+      const px = (hash1(i * 13) * W + (scroll * 0.4) % 120 + i * 37) % (W + 30) - 15;
+      if (px < -5 || px > W + 5) continue;
+      const bladeH = 6 + hash1(i * 7) * 10;
+      const wobble = Math.sin(t * 0.4 + i * 0.7) * 0.8;
+      ctx.strokeStyle = "rgba(60, 130, 70, 0.2)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(px, grassTop + 1);
+      ctx.quadraticCurveTo(px + 2 + wobble, grassTop - bladeH * 0.5, px + wobble, grassTop - bladeH);
+      ctx.stroke();
+    }
+  }
+
+  function drawGrassFieldFront(camX, t) {
+    const grassTop = GROUND_Y;
+    const scroll = wrapWorldX(camX) * 0.35;
+    const wind = t * 0.45;
+    const bandH = Math.min(72, H - grassTop);
+
+    const fringe = ctx.createLinearGradient(0, grassTop, 0, grassTop + bandH);
+    fringe.addColorStop(0, "rgba(18, 62, 24, 0.14)");
+    fringe.addColorStop(0.35, "rgba(22, 78, 30, 0.08)");
+    fringe.addColorStop(1, "rgba(12, 42, 18, 0.02)");
+    ctx.fillStyle = fringe;
+    ctx.fillRect(0, grassTop, W, bandH);
+
+    for (let sx = -20; sx < W + 20; sx += 6) {
+      const world = Math.floor(sx + scroll * 1.02);
+      const r = hash1(world * 0.29);
+      if (r < 0.35) continue;
+      const h = 8 + r * 14;
+      const sway = Math.sin(wind + world * 0.12) * 1.2 + Math.sin(world * 0.09 + t * 0.25) * 0.4;
+      const baseY = grassTop + 2 + r * 6;
+      ctx.strokeStyle = "rgba(18, 70, 28, " + (0.22 + r * 0.2) + ")";
+      ctx.lineWidth = 1.1;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(sx, baseY);
+      ctx.quadraticCurveTo(sx + sway * 0.4, baseY - h * 0.5, sx + sway, baseY - h);
+      ctx.stroke();
+    }
+
+    for (let sx = -14; sx < W + 14; sx += 11) {
+      const world = Math.floor(sx + scroll * 0.96);
+      const r = hash1(world * 0.41 + 2);
+      if (r < 0.5) continue;
+      const h = 14 + r * 18;
+      const sway = Math.sin(wind * 0.9 + world * 0.1) * 1.5;
+      ctx.strokeStyle = "rgba(12, 52, 22, " + (0.28 + r * 0.22) + ")";
+      ctx.lineWidth = 1.35;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(sx, grassTop + 1);
+      ctx.quadraticCurveTo(sx + sway * 0.35, grassTop - h * 0.48, sx + sway, grassTop - h);
+      ctx.stroke();
+    }
+
+    const vg = ctx.createRadialGradient(W / 2, H * 0.55, W * 0.2, W / 2, H * 0.55, W * 0.85);
+    vg.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vg.addColorStop(1, "rgba(15, 45, 20, 0.18)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, grassTop, W, H - grassTop);
+  }
+
+  function drawPatches(camX, t) {
+    for (var i = 0; i < patches.length; i++) {
+      var p = patches[i];
+      if (!p.active) continue;
+      var im = patchImgs[p.entryIdx];
+      if (!im) continue;
+      var scale = PATCH_DRAW_H / im.height;
+      var dw = im.width * scale;
+      var dh = im.height * scale;
+      var sx = loopDelta(p.worldX, camX);
+      if (sx < -dw - 40 || sx > W + dw + 40) continue;
+
+      var bob = Math.sin(t * 1.8 + p.bobPhase) * 6;
+      var dy = GROUND_Y - p.floatH - dh + bob;
+
+      var entry = PATCH_ENTRIES[p.entryIdx];
+      var hasCoin = entry && entry.coinUrl;
+
+      if (hasCoin) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 220, 100, 0.4)';
+        ctx.shadowBlur = 12 + Math.sin(t * 3 + p.bobPhase) * 4;
+        ctx.drawImage(im, sx - dw * 0.5, dy, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.drawImage(im, sx - dw * 0.5, dy, dw, dh);
+      }
+
+      var isComingSoon = entry && entry.linkUrl && entry.linkUrl.indexOf('comingsoon') !== -1;
+      if (isComingSoon) {
+        ctx.save();
+        ctx.font = '600 8px DM Sans, sans-serif';
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        var tw = ctx.measureText('SOON').width;
+        ctx.fillRect(sx + dw * 0.5 - tw - 10, dy + dh - 14, tw + 8, 13);
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.fillText('SOON', sx + dw * 0.5 - tw - 6, dy + dh - 4);
+        ctx.restore();
+      }
+    }
+  }
+
+  function rectsOverlap(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+
+  function patchHitBox(p) {
+    var im = patchImgs[p.entryIdx];
+    if (!im) return null;
+    var scale = PATCH_DRAW_H / im.height;
+    var dw = im.width * scale;
+    var dh = im.height * scale;
+    var sx = loopDelta(p.worldX, player.worldX);
+    var bob = Math.sin(envTime * 1.8 + p.bobPhase) * 6;
+    var dy = GROUND_Y - p.floatH - dh + bob;
+    var pad = 12;
+    return { left: sx - dw * 0.5 - pad, right: sx + dw * 0.5 + pad, top: dy - pad, bottom: dy + dh + pad };
+  }
+
+  function moonPhaseSpritesActive() {
+    return nightBlend > 0.5;
+  }
+
+  function getPlayerFullHitBox() {
+    var spr = getPlayerSprite();
+    if (!spr || !spr.complete) return null;
+    var tH = (player.squat && player.onGround) ? 100 : 130;
+    var sc = tH / spr.height;
+    var dw = spr.width * sc;
+    var dh = spr.height * sc;
+    return { left: player.x - dw * 0.5 - 8, right: player.x + dw * 0.5 + 8, top: player.y - dh - 8, bottom: player.y + 8 };
+  }
+
+  function tryCollectPatch() {
+    if (patchLightboxOpen || player.onGround) return;
+    var pb = getPlayerAirHitBox();
+    if (!pb) return;
+
+    for (var i = 0; i < patches.length; i++) {
+      var p = patches[i];
+      if (!p.active) continue;
+      var hb = patchHitBox(p);
+      if (!hb) continue;
+      if (rectsOverlap(pb, hb)) {
+        p.active = false;
+        var entry = PATCH_ENTRIES[p.entryIdx];
+        score += PATCH_COLLECT_POINTS;
+        if (scoreVal) scoreVal.textContent = String(score);
+        startCardinalCelebration(player.x, player.y - 60, {
+          head: entry.title + "!",
+          foot: "Patch collected",
+        });
+        markPatchCollected(p.entryIdx);
+        if (entry.linkUrl && entry.linkUrl.indexOf('comingsoon') === -1) {
+          (function (url) { window.setTimeout(function () { openPatchLightbox(url); }, 800); })(entry.linkUrl);
+        }
+        break;
+      }
+    }
+  }
+
+  function getPlayerSprite() {
+    const wolf = moonPhaseSpritesActive();
+    if (!player.onGround) {
+      if (wolf && imgs.wwJump && imgs.wwJump.complete) return imgs.wwJump;
+      return imgs.jump || imgs.walk;
+    }
+    if (player.squat && player.onGround) {
+      if (wolf && imgs.wwSquat && imgs.wwSquat.complete) return imgs.wwSquat;
+      return imgs.squat || imgs.walk;
+    }
+    const moving = Math.abs(player.vx) > 12;
+    if (moving && imgs.walk2 && imgs.walk2.complete) {
+      const phase = Math.floor(player.walkCycle / WALK_STRIDE_PX) % 2;
+      if (wolf && imgs.wwWalk && imgs.wwWalk.complete && imgs.wwWalk2 && imgs.wwWalk2.complete) {
+        return phase === 0 ? imgs.wwWalk : imgs.wwWalk2;
+      }
+      return phase === 0 ? imgs.walk : imgs.walk2;
+    }
+    if (wolf && imgs.wwStand && imgs.wwStand.complete) return imgs.wwStand;
+    return imgs.walk;
+  }
+
+  function drawPlayer() {
+    const spr = getPlayerSprite();
+    if (!spr || !spr.complete) return;
+
+    const targetH = player.squat && player.onGround ? 100 : 130;
+    const scale = targetH / spr.height;
+    const dw = spr.width * scale;
+    const dh = spr.height * scale;
+    const px = player.x - dw * 0.5;
+    const py = player.y - dh;
+
+    ctx.save();
+    if (player.facing < 0) {
+      ctx.translate(player.x, 0);
+      ctx.scale(-1, 1);
+      ctx.translate(-player.x, 0);
+    }
+
+    ctx.drawImage(spr, px, py, dw, dh);
+    ctx.restore();
+  }
+
+  function iceCreamTrolleyUnlocked() {
+    const w = wrapWorldX(player.worldX);
+    if (w >= WORLD_LOOP_W - ICE_CREAM_REVEAL_WRAP) return true;
+    return Math.abs(loopDelta(ICE_CREAM_WORLD_X, player.worldX)) < 920;
+  }
+
+  function pointInIceCreamTrolley(ix, iy, camX) {
+    if (!iceCreamTrolleyUnlocked() || !imgs.iceCreamTrolley || !imgs.iceCreamTrolley.complete)
+      return false;
+    const im = imgs.iceCreamTrolley;
+    const scale = ICE_CREAM_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const sx = loopDelta(ICE_CREAM_WORLD_X, camX);
+    if (sx < -dw - 24 || sx > W + dw + 24) return false;
+    const dy = GROUND_Y - dh + 4 + ICE_CREAM_GROUND_PAD;
+    return ix >= sx - dw * 0.5 && ix <= sx + dw * 0.5 && iy >= dy && iy <= dy + dh;
+  }
+
+  function venueAnchorCanvas(worldX, camX, im, drawH, groundPad) {
+    if (!im || !im.complete) return null;
+    const scale = drawH / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const sx = loopDelta(worldX, camX);
+    if (sx < -dw - 40 || sx > W + dw + 40) return null;
+    const topY = GROUND_Y - dh + 4 + groundPad - 16;
+    return { cx: sx, cy: topY };
+  }
+
+  function updateVenueBubble(camX) {
+    if (!venueSignBubble || !venueSignLabel) return;
+    if (!started || paused || helpModalOpen || patchLightboxOpen || laceyBioModalOpen) {
+      venueSignBubble.classList.remove("visible");
+      venueSignBubble.setAttribute("aria-hidden", "true");
+      return;
+    }
+    if (imgs.treehouseRecordStore && imgs.treehouseRecordStore.complete) {
+      const proxT = Math.abs(loopDelta(TREEHOUSE_WORLD_X, player.worldX));
+      if (proxT < VENUE_POPUP_NEAR_TREE) {
+        const at = venueAnchorCanvas(
+          TREEHOUSE_WORLD_X,
+          camX,
+          imgs.treehouseRecordStore,
+          TREEHOUSE_DRAW_H,
+          TREEHOUSE_GROUND_PAD
+        );
+        if (at) {
+          venueSignLabel.textContent = "Record store";
+          const rect = canvas.getBoundingClientRect();
+          const vx = rect.left + (at.cx / W) * rect.width;
+          const vy = rect.top + (at.cy / H) * rect.height;
+          venueSignBubble.style.left = vx + "px";
+          venueSignBubble.style.top = vy + "px";
+          venueSignBubble.classList.add("visible");
+          venueSignBubble.setAttribute("aria-hidden", "false");
+          return;
+        }
+      }
+    }
+    venueSignBubble.classList.remove("visible");
+    venueSignBubble.setAttribute("aria-hidden", "true");
+  }
+
+  function updateIceCreamScoopButton(camX) {
+    if (!iceCreamScoopBtn) return;
+    if (
+      !started ||
+      paused ||
+      helpModalOpen ||
+      patchLightboxOpen ||
+      laceyBioModalOpen ||
+      !iceCreamTrolleyUnlocked() ||
+      !imgs.iceCreamTrolley ||
+      !imgs.iceCreamTrolley.complete
+    ) {
+      iceCreamScoopBtn.classList.remove("visible");
+      iceCreamScoopBtn.setAttribute("aria-hidden", "true");
+      iceCreamScoopBtn.tabIndex = -1;
+      return;
+    }
+    if (Math.abs(loopDelta(ICE_CREAM_WORLD_X, player.worldX)) >= ICE_CREAM_SCOOP_NEAR) {
+      iceCreamScoopBtn.classList.remove("visible");
+      iceCreamScoopBtn.setAttribute("aria-hidden", "true");
+      iceCreamScoopBtn.tabIndex = -1;
+      return;
+    }
+    const at = venueAnchorCanvas(
+      ICE_CREAM_WORLD_X,
+      camX,
+      imgs.iceCreamTrolley,
+      ICE_CREAM_DRAW_H,
+      ICE_CREAM_GROUND_PAD
+    );
+    if (!at) {
+      iceCreamScoopBtn.classList.remove("visible");
+      iceCreamScoopBtn.setAttribute("aria-hidden", "true");
+      iceCreamScoopBtn.tabIndex = -1;
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    iceCreamScoopBtn.style.left = rect.left + (at.cx / W) * rect.width + "px";
+    iceCreamScoopBtn.style.top = rect.top + (at.cy / H) * rect.height + "px";
+    iceCreamScoopBtn.classList.add("visible");
+    iceCreamScoopBtn.setAttribute("aria-hidden", "false");
+    iceCreamScoopBtn.tabIndex = 0;
+  }
+
+  function getEasterEggHitBox() {
+    const im = imgs.easterEgg;
+    if (!im || !im.complete) return null;
+    const scale = EASTER_EGG_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const sx = loopDelta(EASTER_EGG_WORLD_X, player.worldX);
+    const yPad = 4 + EASTER_EGG_GROUND_PAD;
+    const top = GROUND_Y - dh + yPad - 8;
+    const bottom = GROUND_Y + yPad + 2;
+    return {
+      left: sx - dw * 0.5 - 8,
+      right: sx + dw * 0.5 + 8,
+      top,
+      bottom,
+    };
+  }
+
+  function tryPickupEasterEgg() {
+    if (easterEggPicked || !iceCreamTrolleyUnlocked()) return;
+    if (!player.squat || !player.onGround) return;
+    const im = imgs.easterEgg;
+    if (!im || !im.complete) return;
+    const squatSpr =
+      moonPhaseSpritesActive() && imgs.wwSquat && imgs.wwSquat.complete ? imgs.wwSquat : imgs.squat;
+    if (!squatSpr || !squatSpr.complete) return;
+
+    const targetH = 100;
+    const sc = targetH / squatSpr.height;
+    const pw = squatSpr.width * sc;
+    const reachL = player.x - pw * 0.42 - DAISY_PICK_PAD_X;
+    const reachR = player.x + pw * 0.42 + DAISY_PICK_PAD_X;
+    const reachT = GROUND_Y - 58 - DAISY_PICK_PAD_Y;
+    const reachB = GROUND_Y + 6;
+    const playerBox = { left: reachL, right: reachR, top: reachT, bottom: reachB };
+
+    const eggBox = getEasterEggHitBox();
+    if (!eggBox) return;
+    if (rectsOverlap(playerBox, eggBox)) {
+      easterEggPicked = true;
+      window.location.assign(EASTER_EGG_REWARD_URL);
+    }
+  }
+
+  function drawEasterEgg(camX) {
+    if (easterEggPicked || !iceCreamTrolleyUnlocked()) return;
+    const im = imgs.easterEgg;
+    if (!im || !im.complete) return;
+    const scale = EASTER_EGG_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const sx = loopDelta(EASTER_EGG_WORLD_X, camX);
+    if (sx < -dw - 40 || sx > W + dw + 40) return;
+    const dy = GROUND_Y - dh + 4 + EASTER_EGG_GROUND_PAD;
+    ctx.drawImage(im, sx - dw * 0.5, dy, dw, dh);
+  }
+
+  function drawIceCreamTrolley(camX) {
+    if (!iceCreamTrolleyUnlocked()) return;
+    const im = imgs.iceCreamTrolley;
+    if (!im || !im.complete) return;
+    const scale = ICE_CREAM_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const sx = loopDelta(ICE_CREAM_WORLD_X, camX);
+    if (sx < -dw - 50 || sx > W + dw + 50) return;
+    const dy = GROUND_Y - dh + 4 + ICE_CREAM_GROUND_PAD;
+    ctx.drawImage(im, sx - dw * 0.5, dy, dw, dh);
+  }
+
+  function drawTreehouseRecordStore(camX) {
+    const im = imgs.treehouseRecordStore;
+    if (!im || !im.complete) return;
+    const scale = TREEHOUSE_DRAW_H / im.height;
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    const sx = loopDelta(TREEHOUSE_WORLD_X, camX);
+    if (sx < -dw - 80 || sx > W + dw + 80) return;
+    const dy = GROUND_Y - dh + 4 + TREEHOUSE_GROUND_PAD;
+    ctx.drawImage(im, sx - dw * 0.5, dy, dw, dh);
+  }
+
+  let last = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    envTime = now * 0.001;
+
+    let isRunning = false;
+
+    if (
+      started &&
+      !paused &&
+      !helpModalOpen &&
+      !patchLightboxOpen &&
+      !laceyBioModalOpen &&
+      (cardinalCheer.particles.length > 0 ||
+        rabbitCheer.particles.length > 0 ||
+        landPuffParticles.length > 0)
+    ) {
+      updateCheerParticles(cardinalCheer.particles, dt);
+      updateCheerParticles(rabbitCheer.particles, dt);
+      if (landPuffParticles.length > 0) updateLandPuffParticles(dt);
+    }
+
+    if (started && !paused && !helpModalOpen && !patchLightboxOpen && !laceyBioModalOpen) {
+      const wasInAir = !player.onGround;
+      const left = keys["ArrowLeft"] || keys["KeyA"];
+      const right = keys["ArrowRight"] || keys["KeyD"];
+      const down = keys["ArrowDown"] || keys["KeyS"];
+      const tNow = performance.now();
+
+      player.squat = !!(down && player.onGround);
+
+      let holdMs = 0;
+      if (left && !right && dirPressTime.left != null) holdMs = tNow - dirPressTime.left;
+      else if (right && !left && dirPressTime.right != null) holdMs = tNow - dirPressTime.right;
+
+      isRunning = (left ^ right) && holdMs >= RUN_HOLD_MS && !player.squat;
+      const baseSpeed = (isRunning ? RUN_SPEED : WALK_SPEED) * (player.squat ? SQUAT_MULT : 1);
+
+      if (left && !right) {
+        player.vx = -baseSpeed;
+        player.facing = 1;
+      } else if (right && !left) {
+        player.vx = baseSpeed;
+        player.facing = -1;
+      } else {
+        player.vx *= Math.pow(0.0001, dt);
+        if (Math.abs(player.vx) < 8) player.vx = 0;
+      }
+
+      if (player.jumpRequest && !player.squat) {
+        if (player.onGround) {
+          player.vy = JUMP_V;
+          player.onGround = false;
+          player.airJumpAvailable = true;
+        } else if (player.airJumpAvailable) {
+          player.vy = DOUBLE_JUMP_V;
+          player.airJumpAvailable = false;
+          if (!sunDragUnlocked) sunDragUnlocked = true;
+        }
+      }
+      player.jumpRequest = false;
+
+      player.vy += GRAVITY * dt;
+      player.y += player.vy * dt;
+      player.x += player.vx * dt;
+
+      if (player.y >= GROUND_Y) {
+        player.y = GROUND_Y;
+        player.vy = 0;
+        player.onGround = true;
+        player.airJumpAvailable = false;
+        if (wasInAir) spawnLandPuffs(player.x);
+      }
+
+      if (player.onGround && !player.squat && Math.abs(player.vx) > 12) {
+        const runBoost = isRunning ? 1.35 : 1;
+        player.walkCycle += Math.abs(player.vx) * dt * runBoost;
+      }
+
+      const margin = 80;
+      if (player.x < margin) {
+        const push = margin - player.x;
+        player.x = margin;
+        player.worldX -= push;
+      } else if (player.x > W - margin) {
+        const push = player.x - (W - margin);
+        player.x = W - margin;
+        player.worldX += push;
+      }
+
+      player.worldX = wrapWorldX(player.worldX);
+
+      if (sunTouchCooldown > 0) sunTouchCooldown--;
+      tryToggleDayNight();
+      updateCardinal(dt, performance.now());
+      updateRabbit(dt, performance.now());
+      tryCollectPatch();
+      tryPickupEasterEgg();
+      tryCardinalCatch(player.worldX);
+      tryRabbitCatch(player.worldX);
+    }
+
+    var nightTarget = isNight ? 1 : 0;
+    nightBlend += (nightTarget - nightBlend) * 0.03;
+
+    const camX = player.worldX;
+
+    drawSky(camX, envTime);
+    drawDistantRidge(camX);
+    drawHills(camX);
+    drawGrassFieldBack(camX, envTime);
+
+    if (nightBlend > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = nightBlend * 0.45;
+      ctx.fillStyle = "#0a1420";
+      ctx.fillRect(0, GROUND_Y - 10, W, H - GROUND_Y + 10);
+      ctx.restore();
+    }
+
+    drawPatches(camX, envTime);
+    drawTreehouseRecordStore(camX);
+    drawIceCreamTrolley(camX);
+    drawEasterEgg(camX);
+    drawCardinal(camX);
+    drawRabbit(camX);
+    drawPlayer();
+    if (started && landPuffParticles.length > 0) drawLandPuffParticles();
+    drawGrassFieldFront(camX, envTime);
+    drawCardinalCheer(performance.now());
+    drawRabbitCheer(performance.now());
+
+    if (started && paused) {
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#fff";
+      ctx.font = "600 28px DM Sans, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Paused", W / 2, H / 2 - 8);
+      ctx.font = "400 16px DM Sans, sans-serif";
+      ctx.fillText("P or Esc to continue", W / 2, H / 2 + 22);
+    }
+
+    updateVenueBubble(camX);
+    updateIceCreamScoopButton(camX);
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+
+  playBtn.addEventListener("click", function () {
+    if (!imgs.walk) return;
+    overlay.classList.add("hidden");
+    overlay.setAttribute("aria-hidden", "true");
+    closeHelpModal();
+    closePatchLightbox();
+    closeLaceyBioModal();
+    easterEggPicked = false;
+    player.worldX = 0;
+    player.x = W * 0.35;
+    player.vx = 0;
+    player.vy = 0;
+    player.y = GROUND_Y;
+    player.onGround = true;
+    started = true;
+    paused = false;
+    score = 0;
+    if (scoreVal) scoreVal.textContent = "0";
+    if (scoreHud) scoreHud.classList.add("visible");
+    initPatches();
+    cardinal.active = false;
+    cardinalCheer.particles.length = 0;
+    cardinalCheer.textUntil = 0;
+    cardinalCheer.burstAt = -1e9;
+    scheduleCardinalSpawn(performance.now());
+    rabbit.active = false;
+    rabbitCheer.particles.length = 0;
+    rabbitCheer.textUntil = 0;
+    rabbitCheer.burstAt = -1e9;
+    landPuffParticles.length = 0;
+    scheduleRabbitSpawn(performance.now());
+  });
+
+  playBtn.disabled = true;
+  Promise.all(
+    LOAD_KEYS.map(function (key) {
+      return loadImage(key, ASSETS[key]);
+    })
+  ).then(function () {
+    playBtn.disabled = !imgs.walk;
+    if (loadStatus && imgs.walk) loadStatus.textContent = "Ready — tap Play";
+  });
+})();
+  </script>
+</body>
+</html>

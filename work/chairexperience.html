@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE PEW — A Rainbow Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;500&display=swap" rel="stylesheet" />
+  <style>
+    /* --- GLOBAL STYLES --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    html, body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #0c0a09;
+      color: #faf8f5;
+      font-family: "Outfit", sans-serif;
+      /* Custom Gold Cross Cursor */
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="%23D4AF37" d="M11 2h2v7h7v2h-7v11h-2v-11h-7v-2h7z"/><circle cx="12" cy="10" r="3" fill="none" stroke="%23D4AF37" stroke-width="0.5" opacity="0.5"/></svg>') 12 12, auto;
+    }
+
+    /* --- ENTRANCE PAGE --- */
+    .cover {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .pew-hero {
+      position: relative;
+      z-index: 2;
+      width: min(650px, 90vw); 
+      margin-bottom: 2rem;
+      animation: pew-float 6s ease-in-out infinite;
+    }
+    .pew-hero .pew-img { width: 100%; height: auto; filter: drop-shadow(0 24px 48px rgba(0,0,0,0.6)); }
+    .pew-hero .jesus-overlay {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pew-hero.show-jesus .jesus-overlay { opacity: 1; }
+
+    @keyframes pew-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .title-wrap { text-align: center; margin-bottom: 2.5rem; }
+    .title-wrap h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.5rem, 10vw, 4.5rem);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .btn-enter {
+      padding: 1.1rem 3.5rem;
+      font-size: 0.9rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #faf8f5;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: inherit;
+      transition: 0.4s;
+    }
+    .btn-enter:hover { background: rgba(255,255,255,0.05); border-color: #fff; transform: scale(1.05); }
+
+    /* --- GALLERY PAGE (WHITE) --- */
+    .rainbow-experience {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      background: #ffffff;
+      overflow-y: auto;
+      padding: 6rem 1rem;
+    }
+    .rainbow-experience.visible { display: flex; }
+
+    .pew-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6rem;
+      width: 100%;
+      max-width: 1400px;
+    }
+    .pew-row { display: flex; justify-content: center; gap: 4rem; flex-wrap: wrap; }
+
+    .pew-card {
+      width: clamp(280px, 22vw, 380px); 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: inherit;
+      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .img-container {
+      position: relative;
+      width: 100%;
+      mix-blend-mode: multiply;
+    }
+    .jesus-overlay-img {
+      position: absolute;
+      top: 0; left: 0; width: 100%; opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .pew-card:hover .jesus-overlay-img { opacity: 1; }
+    .pew-card:hover { transform: translateY(-20px) scale(1.02); }
+
+    /* SYMPHONY MODE */
+    .symphony-active .jesus-overlay-img { opacity: 1 !important; }
+    .symphony-playing .pew-card {
+        animation: divine-pulse 4s ease-in-out infinite alternate;
+    }
+    @keyframes divine-pulse {
+        from { transform: scale(1.02); filter: brightness(1); }
+        to { transform: scale(1.06); filter: brightness(1.1) drop-shadow(0 0 25px rgba(212, 175, 55, 0.35)); }
+    }
+
+    .mood-label {
+      margin-top: 1.5rem;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: #999;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    /* --- REVELATION MODAL --- */
+    .revelation-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+    .revelation-modal.visible { display: flex; opacity: 1; }
+    .video-container { position: absolute; inset: 0; }
+    .video-container video { width: 100%; height: 100%; object-fit: contain; }
+
+    .verse-overlay {
+      position: relative;
+      z-index: 10;
+      max-width: 700px;
+      padding: 3rem;
+      text-align: center;
+      background: radial-gradient(circle, rgba(0,0,0,0.8) 0%, transparent 80%);
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+    .verse-overlay.show { opacity: 1; }
+    .verse-text { font-family: "Cormorant Garamond", serif; font-size: 2.2rem; font-style: italic; margin-bottom: 2rem; }
+    .verse-ref { text-transform: uppercase; letter-spacing: 0.3em; font-size: 0.8rem; opacity: 0.6; }
+
+    /* --- SKIP BUTTON --- */
+    .btn-skip {
+        position: absolute;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.6rem 1.2rem;
+        font-family: "Outfit", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        font-size: 0.7rem;
+        cursor: inherit;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.5s;
+    }
+    .btn-skip.visible { opacity: 1; pointer-events: auto; }
+
+    /* --- FOOTER BUTTONS --- */
+    .controls-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        margin-top: 6rem;
+        margin-bottom: 6rem;
+    }
+    .btn-symphony {
+        display: none;
+        padding: 1.2rem 5rem;
+        background: #D4AF37;
+        color: white;
+        border: none;
+        font-family: "Outfit", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.25em;
+        font-size: 0.9rem;
+        cursor: inherit;
+        transition: 0.5s;
+        box-shadow: 0 10px 30px rgba(212, 175, 55, 0.2);
+    }
+    .btn-symphony:hover { background: #b8952d; transform: translateY(-3px); }
+    .btn-symphony.playing { background: #1a1714; }
+
+    .btn-leave {
+        background: none;
+        border: 1px solid #ddd;
+        color: #888;
+        padding: 0.8rem 3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        font-size: 0.8rem;
+        cursor: inherit;
+    }
+
+    /* --- SPARKLES --- */
+    .stars-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    .star { position: absolute; background: rgba(255, 248, 230, 0.9); border-radius: 50%; }
+    .transition-overlay {
+      position: fixed; inset: 0; background: #0c0a09; z-index: 2000;
+      pointer-events: none; opacity: 0; transition: opacity 0.8s;
+    }
+    .transition-overlay.active { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="transition-overlay" id="transitionOverlay"></div>
+  <div class="stars-layer" id="starsLayer"></div>
+  
+  <audio id="narratorAudio"></audio>
+
+  <main class="cover" id="cover">
+    <div class="pew-hero" id="heroContainer">
+      <img class="pew-img" src="https://static.wixstatic.com/media/0caac7_7220523792b94f8ba5d29d024a9faa48~mv2.png" />
+      <div class="jesus-overlay">
+        <img src="https://static.wixstatic.com/media/0caac7_b9740a7c9d0f40acbc77e345d26a0cf2~mv2.png" style="width:95%; transform: translateY(-10%);" />
+      </div>
+    </div>
+    <div class="title-wrap">
+      <h1><em>The</em> Pew</h1>
+    </div>
+    <button type="button" class="btn-enter" id="btnEnter">Enter the Quiet</button>
+  </main>
+
+  <section class="rainbow-experience" id="rainbowExperience">
+    <h2 id="galleryTitle" style="color:#1a1714; font-family:'Cormorant Garamond'; font-style:italic; margin-bottom:4rem; font-weight:400; font-size: 2.2rem;">What is your heart carrying today?</h2>
+    
+    <div class="pew-grid" id="pewGrid">
+        <div class="pew-row" id="pewRowTop"></div>
+        <div class="pew-row" id="pewRowBottom"></div>
+    </div>
+
+    <div class="controls-footer">
+        <button id="btnPlaySymphony" class="btn-symphony">Enter the Symphony</button>
+        <button class="btn-leave" onclick="location.reload()">Leave the Sanctuary</button>
+    </div>
+  </section>
+
+  <div class="revelation-modal" id="revelationModal">
+    <button class="btn-skip" id="btnSkipVideo">Skip Experience (S)</button>
+    <div class="video-container"><video id="mainVideo" playsinline></video></div>
+    <div class="verse-overlay" id="verseOverlay">
+      <div class="verse-text" id="verseText"></div>
+      <div class="verse-ref" id="verseRef"></div>
+      <button class="btn-leave" style="color:white; border-color:rgba(255,255,255,0.3); margin-top:3rem;" id="btnExitRevelation">Carry this Peace</button>
+    </div>
+  </div>
+
+  <script>
+    const visitedPews = new Set();
+    const symphonyTracks = [];
+    let isSymphonyPlaying = false;
+
+    // CONFIGURATION - 6 PEWS TOTAL
+    const config = [
+      { color: 'red', balance: 0.3, mood: 'The Weight of Anger', video: 'https://video.wixstatic.com/video/0caac7_4855b3f8fec44dd7ba8d6bee4322feae/720p/mp4/file.mp4', url: 'https://static.wixstatic.com/media/0caac7_4bb3fac68873452e843705f9b5020826~mv2.png', hoverUrl: 'https://static.wixstatic.com/media/0caac7_520e269cc9f6437e89ae025b89bdb078~mv2.png', row: 'top', verse: {t: "A gentle answer turns away wrath.", r: "Proverbs 15:1"} },
+      { color: 'orange', balance: 0.6, mood: 'The Need for Strength', video: 'https://video.wixstatic.com/video/0caac7_b476b8bd2bf64b0e814614705ec474a8/720p/mp4/file.mp4', url: 'https://static.wixstatic.com/media/0caac7_df6877bfaf06439080a8cf29835da074~mv2.png', hoverUrl: 'https://static.wixstatic.com/media/0caac7_96a6b4663f064c799dfe0e34cb118a46~mv2.png', row: 'top', verse: {t: "The Lord is my strength and my shield.", r: "Psalm 28:7"} },
+      { color: 'yellow', balance: 0.5, mood: 'The Fog of Anxiety', video: 'https://video.wixstatic.com/video/0caac7_b9eee2cbbab24198b30cb9412543f1b5/720p/mp4/file.mp4', url: 'https://static.wixstatic.com/media/0caac7_d885dc00793b42ed9069cb533d33cec1~mv2.png', hoverUrl: 'https://static.wixstatic.com/media/0caac7_15a52cf4ba9b4dfaaa2cb7aa9cee2f2c~mv2.png', row: 'top', verse: {t: "Cast all your anxiety on Him.", r: "1 Peter 5:7"} },
+      { color: 'green', balance: 0.4, mood: 'The Search for Growth', video: 'https://video.wixstatic.com/video/0caac7_1099d0c37c1e4105b3e60f996e48fedd/720p/mp4/file.mp4', url: 'https://static.wixstatic.com/media/0caac7_f46bf5671f6748ef8370c41dd11cc976~mv2.png', hoverUrl: 'https://static.wixstatic.com/media/0caac7_64b86d9b91bf437783b0fed874ece2bd~mv2.png', row: 'bottom', verse: {t: "He restores my soul.", r: "Psalm 23:3"} },
+      { color: 'blue', balance: 0.8, mood: 'The Burden of Sorrow', video: 'https://video.wixstatic.com/video/0caac7_a91f8d232d834f9295c9add38bb61d45/720p/mp4/file.mp4', url: 'https://static.wixstatic.com/media/0caac7_cca13cc6eadb42d59c8f777102a4bfb6~mv2.png', hoverUrl: 'https://static.wixstatic.com/media/0caac7_f68992d5d05849e687a643daf8ed7190~mv2.png', row: 'bottom', verse: {t: "Come to me and I will give you rest.", r: "Matthew 11:28"} },
+      // Indigo renamed to "The Search for Purpose"
+      { color: 'indigo', balance: 0.7, mood: 'The Search for Purpose', video: 'https://video.wixstatic.com/video/0caac7_c4380e3b045e4349bb3d90f836a6b071/720p/mp4/file.mp4', url: 'https://static.wixstatic.com/media/0caac7_0809e9ae15bf4c208760bf47a595aa4a~mv2.png', hoverUrl: 'https://static.wixstatic.com/media/0caac7_04b932da186a4019927ac900f0b0693a~mv2.png', row: 'bottom', verse: {t: "I am with you always.", r: "Matthew 28:20"} }
+    ];
+
+    // Build grid
+    config.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'pew-card';
+      card.innerHTML = `<div class="img-container"><img style="width:100%" src="${item.url}"><img class="jesus-overlay-img" src="${item.hoverUrl}"></div><div class="mood-label">${item.mood}</div>`;
+      card.onclick = () => showRevelation(item);
+      (item.row === 'top' ? document.getElementById('pewRowTop') : document.getElementById('pewRowBottom')).appendChild(card);
+      const a = new Audio(item.video); a.loop = true; a.volume = 0;
+      symphonyTracks.push({ audio: a, targetVol: item.balance });
+    });
+
+    const vid = document.getElementById('mainVideo');
+    const skipBtn = document.getElementById('btnSkipVideo');
+
+    function showRevelation(item) {
+      if (isSymphonyPlaying) stopSymphony();
+      visitedPews.add(item.color);
+      vid.src = item.video;
+      document.getElementById('revelationModal').classList.add('visible');
+      skipBtn.classList.add('visible');
+      vid.play();
+
+      vid.onended = () => {
+        skipBtn.classList.remove('visible');
+        document.getElementById('verseText').innerText = item.verse.t;
+        document.getElementById('verseRef').innerText = item.verse.r;
+        document.getElementById('verseOverlay').classList.add('show');
+        vid.style.opacity = "0.2";
+      };
+    }
+
+    function skipCurrentVideo() { if(vid.src) { vid.pause(); vid.onended(); } }
+    skipBtn.onclick = skipCurrentVideo;
+    window.addEventListener('keydown', (e) => {
+        if(e.key.toLowerCase() === 's' && document.getElementById('revelationModal').classList.contains('visible')) skipCurrentVideo();
+    });
+
+    document.getElementById('btnExitRevelation').onclick = () => {
+        document.getElementById('revelationModal').classList.remove('visible');
+        document.getElementById('verseOverlay').classList.remove('show');
+        vid.pause(); vid.style.opacity = "1";
+        // Symphony activates after visiting 6 pews
+        if (visitedPews.size === 6) {
+            document.getElementById('btnPlaySymphony').style.display = 'block';
+            document.getElementById('pewGrid').classList.add('symphony-active');
+            document.getElementById('galleryTitle').innerText = "A Symphony of Grace";
+            document.getElementById('galleryTitle').style.color = "#D4AF37";
+        }
+    };
+
+    const btnSymp = document.getElementById('btnPlaySymphony');
+    btnSymp.onclick = () => { if (!isSymphonyPlaying) startSymphony(); else stopSymphony(); };
+    function startSymphony() {
+        isSymphonyPlaying = true;
+        btnSymp.innerText = "Silence the Symphony";
+        btnSymp.classList.add('playing');
+        document.getElementById('rainbowExperience').classList.add('symphony-playing');
+        symphonyTracks.forEach((track, i) => {
+            track.audio.currentTime = 0; track.audio.play();
+            setTimeout(() => {
+                let vol = 0;
+                let interval = setInterval(() => { vol += 0.05; track.audio.volume = vol * track.targetVol; if (vol >= 1) clearInterval(interval); }, 100);
+            }, i * 200);
+        });
+    }
+    function stopSymphony() {
+        isSymphonyPlaying = false;
+        btnSymp.innerText = "Enter the Symphony";
+        btnSymp.classList.remove('playing');
+        document.getElementById('rainbowExperience').classList.remove('symphony-playing');
+        symphonyTracks.forEach(t => { t.audio.pause(); t.audio.volume = 0; });
+    }
+
+    const btnEnter = document.getElementById('btnEnter');
+    btnEnter.onmouseenter = () => document.getElementById('heroContainer').classList.add('show-jesus');
+    btnEnter.onmouseleave = () => document.getElementById('heroContainer').classList.remove('show-jesus');
+    btnEnter.onclick = () => {
+      document.getElementById('transitionOverlay').classList.add('active');
+      setTimeout(() => {
+        document.getElementById('cover').style.display = 'none';
+        document.getElementById('rainbowExperience').classList.add('visible');
+        document.getElementById('starsLayer').style.filter = "invert(1) opacity(0.2)";
+        document.getElementById('transitionOverlay').classList.remove('active');
+      }, 800);
+    };
+
+    // Sparkles
+    (function(){
+      var layer = document.getElementById('starsLayer');
+      var count = 30;
+      var mouse = { x: null, y: null };
+      var particles = [];
+      function rand(min, max) { return min + Math.random() * (max - min); }
+      for (var i = 0; i < count; i++) {
+        var el = document.createElement('div');
+        el.className = 'star';
+        var size = rand(1, 4) + 'px';
+        el.style.width = size; el.style.height = size;
+        layer.appendChild(el);
+        particles.push({
+          el: el, angle: (i / count) * Math.PI * 2, radius: rand(40, 140), speed: rand(0.4, 1.2), 
+          phase: rand(0, Math.PI * 2), orbitRadius: rand(8, 28), twinkleSpeed: rand(0.03, 0.08)
+        });
+      }
+      document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      var cx = window.innerWidth/2, cy = window.innerHeight/2, time = 0;
+      function tick() {
+        time += 0.016;
+        if (mouse.x) { cx += (mouse.x - cx) * 0.06; cy += (mouse.y - cy) * 0.06; }
+        particles.forEach(p => {
+          p.angle += p.speed * 0.008;
+          var ox = Math.cos(p.angle + p.phase) * p.orbitRadius;
+          var oy = Math.sin(p.angle * 1.3 + p.phase) * p.orbitRadius * 0.6;
+          var x = cx + Math.cos(p.angle) * p.radius + ox;
+          var y = cy + Math.sin(p.angle) * p.radius + oy;
+          var tw = 0.5 + 0.5 * Math.sin(time * p.twinkleSpeed * 60 + p.phase * 2);
+          p.el.style.transform = `translate(${x}px, ${y}px) scale(${0.6 + tw * 0.4})`;
+          p.el.style.opacity = 0.4 + tw * 0.6;
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+  </script>
+</body>
+</html>

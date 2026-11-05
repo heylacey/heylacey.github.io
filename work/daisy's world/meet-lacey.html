@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meet Lacey</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    background: linear-gradient(180deg, #f7f2e8 0%, #e8dcc6 100%);
+    font-family: 'Inter', sans-serif;
+    transition: background 0.6s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(0.5rem, 2dvh, 1.25rem);
+    box-sizing: border-box;
+    max-height: 100dvh;
+  }
+  .content {
+    position: relative;
+    z-index: 0;
+    max-width: 480px;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .portrait {
+    width: 100%;
+    max-width: min(280px, 38dvh);
+    height: auto;
+    margin: 0 auto 1.5rem;
+    display: block;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.35rem, 4.5vw, 2.5rem);
+    color: #1d1c18;
+    margin-bottom: 0.65rem;
+  }
+  p {
+    color: #5e5748;
+    line-height: 1.6;
+  }
+  a {
+    display: inline-block;
+    margin-top: 2rem;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #6e644f;
+    text-decoration: none;
+  }
+  a:hover { text-decoration: underline; }
+  .portrait-wrap {
+    position: relative;
+    display: block;
+    margin: 0 auto 1.5rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+  }
+  .portrait-wrap .portrait {
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.2s ease;
+  }
+  .portrait-wrap:hover .portrait {
+    transform: scale(1.02);
+  }
+  .daisy-speech-bubble {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 2rem;
+  }
+  .daisy-speech-bubble.open { display: flex; }
+  .daisy-speech-bubble .speech-box {
+    position: relative;
+    max-width: 380px;
+    background: #f7f2e8;
+    border: 1px solid #6e644f;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    text-align: left;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+  }
+  .daisy-speech-bubble .speech-box::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 10px solid transparent;
+    border-top-color: #6e644f;
+  }
+  .daisy-speech-bubble .speech-box::before {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 10px solid transparent;
+    border-top-color: #f7f2e8;
+    z-index: 1;
+  }
+  .daisy-speech-bubble .speech-box p {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: #3d362d;
+    line-height: 1.55;
+  }
+  .daisy-speech-bubble .speech-box .popup-dismiss {
+    display: block;
+    width: 100%;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #6e644f;
+    background: none;
+    border: 1px solid #6e644f;
+    padding: 0.5rem;
+    cursor: pointer;
+    font-family: inherit;
+    border-radius: 2px;
+    margin-top: 0.25rem;
+  }
+  .daisy-speech-bubble .speech-box .popup-dismiss:hover {
+    background: #6e644f;
+    color: #f7f2e8;
+  }
+
+  /* Floating patches — sticker cutout, DVD-style bounce; position set by JS */
+  .floater {
+    position: fixed;
+    z-index: 40;
+    width: clamp(64px, 14vw, 96px);
+    height: auto;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: filter 0.35s ease, transform 0.2s ease;
+    will-change: transform;
+    /* Outline follows patch shape */
+    filter: drop-shadow(0 0 1px #8e7a5c)
+            drop-shadow(0 0 2px #8e7a5c)
+            drop-shadow(0 0 3px #8e7a5c)
+            drop-shadow(0 4px 12px rgba(0,0,0,0.12));
+  }
+  .floater img {
+    display: block;
+    width: 100%;
+    height: auto;
+    vertical-align: bottom;
+    pointer-events: none;
+  }
+  .floater:hover {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 1px #6e644f)
+            drop-shadow(0 0 2px #6e644f)
+            drop-shadow(0 0 4px #6e644f)
+            drop-shadow(0 8px 24px rgba(0,0,0,0.18))
+            brightness(1.05);
+  }
+  .floater.shivering {
+    animation: shiver 0.12s ease-in-out infinite;
+  }
+  @keyframes shiver {
+    0%, 100% { transform: translateX(0) translateY(0); }
+    25% { transform: translateX(-2px) translateY(1px); }
+    50% { transform: translateX(2px) translateY(-1px); }
+    75% { transform: translateX(-1px) translateY(-1px); }
+  }
+  .floater .patch-caption {
+    position: absolute;
+    bottom: -1.35em;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    color: #6e644f;
+    font-style: italic;
+    pointer-events: none;
+  }
+  /* Video popup */
+  .patch-popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 2rem;
+  }
+  .patch-popup.open {
+    display: flex;
+  }
+  .patch-popup .popup-inner {
+    position: relative;
+    max-width: 90vw;
+    max-height: 85vh;
+    background: #1d1c18;
+    overflow: hidden;
+    border-radius: 20px;
+    animation: shimmery-shadow 4s ease-in-out infinite;
+  }
+  @keyframes shimmery-shadow {
+    0%, 100% {
+      box-shadow: 0 20px 48px rgba(0,0,0,0.25),
+                  0 0 40px 4px rgba(255, 182, 193, 0.35),
+                  0 12px 28px -4px rgba(147, 112, 219, 0.2);
+    }
+    25% {
+      box-shadow: 0 24px 52px rgba(0,0,0,0.28),
+                  0 0 48px 6px rgba(255, 218, 185, 0.4),
+                  0 14px 32px -2px rgba(135, 206, 250, 0.25);
+    }
+    50% {
+      box-shadow: 0 20px 48px rgba(0,0,0,0.25),
+                  0 0 44px 5px rgba(221, 160, 221, 0.35),
+                  0 16px 36px 0 rgba(152, 251, 152, 0.2);
+    }
+    75% {
+      box-shadow: 0 26px 56px rgba(0,0,0,0.3),
+                  0 0 42px 4px rgba(176, 224, 230, 0.35),
+                  0 10px 24px -6px rgba(255, 182, 193, 0.3);
+    }
+  }
+  .patch-popup video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 85vh;
+    object-fit: contain;
+  }
+  @media (max-width: 768px) {
+    body { padding: 1.5rem; }
+    .content { max-width: 100%; }
+    .portrait { max-width: 240px; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+    p { font-size: 0.95rem; }
+    a { font-size: 0.7rem; }
+    .patch-popup { padding: 1rem; }
+    .patch-popup .popup-inner { max-height: 80vh; }
+    .patch-popup video { max-height: 80vh; }
+  }
+  @media (max-width: 480px) {
+    body { padding: 1rem; }
+    .portrait { max-width: 200px; margin-bottom: 1rem; }
+    h1 { font-size: 1.5rem; }
+    .floater { width: clamp(56px, 18vw, 72px); }
+    .patch-popup { padding: 0.75rem; }
+    .patch-popup .popup-inner { max-height: 75vh; }
+    .patch-popup video { max-height: 75vh; }
+  }
+
+  /* Daisy portal fortune — intro handoff */
+  body.fortune-loves {
+    background: linear-gradient(185deg, #fff9f0 0%, #f2e6d4 55%, #ead9c4 100%);
+  }
+  body.fortune-not {
+    background: linear-gradient(195deg, #ebe8f4 0%, #e4dfe8 45%, #ddd6dc 100%);
+  }
+  .meet-fortune-banner {
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #7a6848;
+    margin: 0 0 0.85rem;
+    line-height: 1.45;
+  }
+  body.fortune-not .meet-fortune-banner {
+    color: #5c4d6e;
+  }
+  body.fortune-loves h1 { color: #1a1814; }
+  body.fortune-not h1 { color: #252028; }
+  body.fortune-loves .meet-bio { color: #4d4538; }
+  body.fortune-not .meet-bio { color: #45404d; }
+
+  /* Corner pins — always visible (bouncing floaters can sit under .content on some layouts) */
+  .headphones-pin,
+  .myradio-pin {
+    position: fixed;
+    z-index: 60;
+    width: clamp(76px, 22vw, 108px);
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    filter: drop-shadow(0 0 1px #8e7a5c)
+            drop-shadow(0 0 2px #8e7a5c)
+            drop-shadow(0 4px 14px rgba(0, 0, 0, 0.15));
+    transition: filter 0.35s ease, transform 0.2s ease;
+  }
+  .myradio-pin {
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    left: max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+  .headphones-pin {
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+  .headphones-pin:hover,
+  .myradio-pin:hover {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 2px #6e644f)
+            drop-shadow(0 0 4px #6e644f)
+            drop-shadow(0 8px 22px rgba(0, 0, 0, 0.18));
+  }
+  .headphones-pin img,
+  .myradio-pin img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .headphones-pin .headphones-pin-label,
+  .myradio-pin .myradio-pin-label {
+    display: block;
+    margin-top: 0.35rem;
+    text-align: center;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    color: #6e644f;
+    font-style: italic;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <!-- PATCH floater-1 -->
+  <div class="floater floater-1" data-video="https://video.wixstatic.com/video/0caac7_b05bb9c6930844aba57528b953ca7e3f/1080p/mp4/file.mp4" aria-label="Play Rainbow Brite video">
+    <img src="https://static.wixstatic.com/media/0caac7_8906166bc82444d6a5244155aaefedb0~mv2.png" alt="">
+    <span class="patch-caption">pick me</span>
+  </div>
+  <!-- /PATCH floater-1 -->
+  <!-- PATCH floater-2 -->
+  <div class="floater floater-2" data-video="https://video.wixstatic.com/video/0caac7_c2cb57e7f2ed4371a449f5c7ec606cc7/1080p/mp4/file.mp4" aria-label="Play Daisy video">
+    <img src="https://static.wixstatic.com/media/0caac7_3b72dedf37d240a4b277e1b536e1c394~mv2.png" alt="">
+    <span class="patch-caption">no, pick ME</span>
+  </div>
+  <!-- /PATCH floater-2 -->
+  <!-- PATCH floater-3 -->
+  <div class="floater floater-3" data-href="garden.html" aria-label="Go to the garden">
+    <img src="https://static.wixstatic.com/media/0caac7_afb244898d0c4f2190fc71ab75b7b789~mv2.png" alt="">
+    <span class="patch-caption">the garden</span>
+  </div>
+  <!-- /PATCH floater-3 -->
+  <!-- PATCH floater-4 -->
+  <div class="floater floater-4" data-href="resume.html" aria-label="View resume">
+    <img src="https://static.wixstatic.com/media/0caac7_1d46caf3bd994a31944e6ddafc1a40a5~mv2.png" alt="">
+    <span class="patch-caption">resume</span>
+  </div>
+  <!-- /PATCH floater-4 -->
+  <!-- PATCH floater-5 -->
+  <div class="floater floater-5" data-href="ark2.html" aria-label="Open The Ark experience">
+    <img src="https://static.wixstatic.com/media/0caac7_ce97df6c03664c4887c041f505859232~mv2.png" alt="">
+    <span class="patch-caption">the ark</span>
+  </div>
+  <!-- /PATCH floater-5 -->
+  <!-- PATCH floater-6 -->
+  <div class="floater floater-6" data-href="goodnight-prayers.html" aria-label="Little Bears — prayers and poems">
+    <img src="https://static.wixstatic.com/media/0caac7_ee24f5e241c741fda0c5eab117b92d29~mv2.png" alt="">
+    <span class="patch-caption">little bears</span>
+  </div>
+  <!-- /PATCH floater-6 -->
+  <!-- PATCH floater-7 -->
+  <div class="floater floater-7" data-href="laceydaisygame.html" aria-label="Open Lacey Daisy game">
+    <img src="https://static.wixstatic.com/media/0caac7_2e00ce91c92a44beadbd94d0c8ad2889~mv2.png" alt="">
+    <span class="patch-caption">daisy game</span>
+  </div>
+  <!-- /PATCH floater-7 -->
+  <!-- PATCH floater-8 -->
+  <div class="floater floater-8" data-href="sandwiches.html" aria-label="Open Sandwiches">
+    <img src="https://static.wixstatic.com/media/0caac7_96208299e6924a1c8fc1563fa14c7502~mv2.png" alt="">
+    <span class="patch-caption">sandwiches</span>
+  </div>
+  <!-- /PATCH floater-8 -->
+  <!-- PATCH floater-9 -->
+  <div class="floater floater-9" data-href="laceysponsor.html" aria-label="Music year and family partnership — Lacey’s memo">
+    <img src="https://static.wixstatic.com/media/0caac7_f8fbdf674c884f9a9c2032812325a53c~mv2.png" alt="">
+    <span class="patch-caption">the memo</span>
+  </div>
+  <!-- /PATCH floater-9 -->
+  <!-- PATCH floater-10 -->
+  <div class="floater floater-10" data-href="../Work for P/voodoo.html" aria-label="Open Voodoo">
+    <img src="https://static.wixstatic.com/media/0caac7_10b68f4354bb429faf69a42a9da6c3ff~mv2.png" alt="">
+    <span class="patch-caption">voodoo</span>
+  </div>
+  <!-- /PATCH floater-10 -->
+
+  <div class="patch-popup" id="patchPopup" aria-hidden="true">
+    <div class="popup-inner">
+      <video id="patchVideo" playsinline autoplay></video>
+    </div>
+  </div>
+
+  <div class="content">
+    <button type="button" class="portrait-wrap" id="daisyTrigger" aria-label="What Lacey says">
+      <img src="https://static.wixstatic.com/media/0caac7_8eaac5f6b0f742c4ae3ab1bd48005180~mv2.png" alt="Lacey" class="portrait">
+    </button>
+    <p id="meetFortuneBanner" class="meet-fortune-banner" hidden></p>
+    <h1>Meet Lacey</h1>
+    <p id="meetBio" class="meet-bio">Placeholder — Meet &amp; Greet with Lacey. This page will be built out with your content.</p>
+  </div>
+
+  <a class="myradio-pin" href="myradio.html" aria-label="Open Daisy radio">
+    <img src="https://static.wixstatic.com/media/0caac7_74dc7cabcdae46c591ee6c707a8b8635~mv2.png" alt="" loading="eager" decoding="async">
+    <span class="myradio-pin-label">my radio</span>
+  </a>
+
+  <a class="headphones-pin" href="resume.html" aria-label="Résumé and music — open headphones player">
+    <img src="https://static.wixstatic.com/media/0caac7_152558d99755492a9807423cadcbea00~mv2.png" alt="" loading="eager" decoding="async">
+    <span class="headphones-pin-label">headphones</span>
+  </a>
+
+  <div class="daisy-speech-bubble" id="daisySpeechBubble" aria-hidden="true">
+    <div class="speech-box">
+      <p id="daisySpeechText">Click on the patches floating around to see what’s currently going on in Lacey’s head. Don’t worry about the other side—that’s just chaos.</p>
+      <button type="button" class="popup-dismiss" id="daisySpeechDismiss">Got it</button>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    var params = new URLSearchParams(window.location.search);
+    var daisyFortune = params.get('daisy');
+    if (daisyFortune === 'loves' || daisyFortune === 'not') {
+      try { sessionStorage.setItem('daisyFortune', daisyFortune); } catch (e) {}
+    } else {
+      try { daisyFortune = sessionStorage.getItem('daisyFortune'); } catch (e) {}
+      if (daisyFortune !== 'loves' && daisyFortune !== 'not') daisyFortune = null;
+    }
+    if (params.get('daisy') === 'loves' || params.get('daisy') === 'not') {
+      try {
+        history.replaceState({}, '', window.location.pathname + window.location.hash);
+      } catch (e) {}
+    }
+
+    var fortuneBanner = document.getElementById('meetFortuneBanner');
+    var meetBio = document.getElementById('meetBio');
+    if (daisyFortune === 'loves') {
+      document.body.classList.add('fortune-loves');
+      if (fortuneBanner) {
+        fortuneBanner.hidden = false;
+        fortuneBanner.textContent = 'The daisy said: she loves you — sun-side entrance.';
+      }
+      if (meetBio) {
+        meetBio.textContent =
+          'You landed on the warm reading of the petal. Take your time: the patches are curious, not urgent. This corner of the site is glad you are here.';
+      }
+    } else if (daisyFortune === 'not') {
+      document.body.classList.add('fortune-not');
+      if (fortuneBanner) {
+        fortuneBanner.hidden = false;
+        fortuneBanner.textContent = 'The daisy said: she loves you not — moon-side entrance.';
+      }
+      if (meetBio) {
+        meetBio.textContent =
+          'You landed on the teasing line — good. Nothing here is precious: poke the floaters, doubt the captions, and if something feels too tidy, you are probably reading it right.';
+      }
+    }
+
+    var daisySpeechText = document.getElementById('daisySpeechText');
+    if (daisySpeechText && daisyFortune === 'loves') {
+      daisySpeechText.textContent =
+        'The daisy sent you in on the gentle verdict. Tap a patch when you want a peek at what is playing in my head — no quiz, no trap, just curiosity.';
+    } else if (daisySpeechText && daisyFortune === 'not') {
+      daisySpeechText.textContent =
+        'The daisy sent you in on the cheeky verdict. The patches are loud on purpose: click one, expect side-eye from the others, and enjoy the chaos.';
+    }
+
+    var floaters = document.querySelectorAll('.floater');
+    var popup = document.getElementById('patchPopup');
+    var video = document.getElementById('patchVideo');
+    var contentEl = document.querySelector('.content');
+
+    var patches = [];
+    var speed = daisyFortune === 'loves' ? 0.92 : daisyFortune === 'not' ? 1.58 : 1.2;
+    var rafId = null;
+    var paused = false;
+    var hoveredFloater = null;
+    /** No-sticker zone: portrait + text column ± this many px (stickers bounce outside it) */
+    var STICKER_MARGIN = 20;
+    /** Extra hit height below each sticker for the italic caption line */
+    var STICKER_CAPTION_SLACK = 24;
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+      return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    }
+
+    function overlapsAnyZone(x, y, w, h, zones) {
+      for (var i = 0; i < zones.length; i++) {
+        var z = zones[i];
+        if (rectsOverlap(x, y, w, h, z.x, z.y, z.w, z.h)) return true;
+      }
+      return false;
+    }
+
+    /**
+     * Forbidden rectangles: center column + corner pins (same STICKER_MARGIN padding as .content).
+     * Floaters bounce outside all of these.
+     */
+    function getForbiddenZones() {
+      var zones = [];
+      if (contentEl) {
+        var cr = contentEl.getBoundingClientRect();
+        zones.push({
+          x: cr.left - STICKER_MARGIN,
+          y: cr.top - STICKER_MARGIN,
+          w: cr.width + 2 * STICKER_MARGIN,
+          h: cr.height + 2 * STICKER_MARGIN
+        });
+      }
+      var myradioPin = document.querySelector('.myradio-pin');
+      var headphonesPin = document.querySelector('.headphones-pin');
+      if (myradioPin) {
+        var r = myradioPin.getBoundingClientRect();
+        zones.push({
+          x: r.left - STICKER_MARGIN,
+          y: r.top - STICKER_MARGIN,
+          w: r.width + 2 * STICKER_MARGIN,
+          h: r.height + 2 * STICKER_MARGIN
+        });
+      }
+      if (headphonesPin) {
+        var r2 = headphonesPin.getBoundingClientRect();
+        zones.push({
+          x: r2.left - STICKER_MARGIN,
+          y: r2.top - STICKER_MARGIN,
+          w: r2.width + 2 * STICKER_MARGIN,
+          h: r2.height + 2 * STICKER_MARGIN
+        });
+      }
+      return zones;
+    }
+
+    function pickStartOutsideZones(w, h, zones, vw, vh) {
+      if (vw <= w || vh <= h) {
+        return { x: 0, y: 0 };
+      }
+      if (!zones || zones.length === 0) {
+        return { x: rand(0, Math.max(0, vw - w)), y: rand(0, Math.max(0, vh - h)) };
+      }
+      var t = 0;
+      while (t++ < 400) {
+        var x = rand(0, Math.max(0, vw - w));
+        var y = rand(0, Math.max(0, vh - h));
+        if (!overlapsAnyZone(x, y, w, h, zones)) {
+          return { x: x, y: y };
+        }
+      }
+      return { x: 0, y: 0 };
+    }
+
+    function clampViewport(p, vw, vh) {
+      if (p.x < 0) {
+        p.x = 0;
+        p.vx = Math.abs(p.vx);
+      }
+      if (p.y < 0) {
+        p.y = 0;
+        p.vy = Math.abs(p.vy);
+      }
+      if (p.x + p.w > vw) {
+        p.x = vw - p.w;
+        p.vx = -Math.abs(p.vx);
+      }
+      if (p.y + p.h > vh) {
+        p.y = vh - p.h;
+        p.vy = -Math.abs(p.vy);
+      }
+    }
+
+    function resolveZonesOverlap(p, zones) {
+      if (!zones || !zones.length) return;
+      var outer = 0;
+      while (outer++ < 48) {
+        var hit = false;
+        for (var zi = 0; zi < zones.length; zi++) {
+          var hole = zones[zi];
+          if (rectsOverlap(p.x, p.y, p.w, p.h, hole.x, hole.y, hole.w, hole.h)) {
+            resolveOneHole(p, hole);
+            hit = true;
+          }
+        }
+        if (!hit) break;
+      }
+    }
+
+    function resolveOneHole(p, hole) {
+      if (!hole) return;
+      var g = 0;
+      while (rectsOverlap(p.x, p.y, p.w, p.h, hole.x, hole.y, hole.w, hole.h) && g++ < 10) {
+        var ix = Math.max(p.x, hole.x);
+        var ix2 = Math.min(p.x + p.w, hole.x + hole.w);
+        var iy = Math.max(p.y, hole.y);
+        var iy2 = Math.min(p.y + p.h, hole.y + hole.h);
+        var overlapW = ix2 - ix;
+        var overlapH = iy2 - iy;
+        if (overlapW <= 0 || overlapH <= 0) break;
+        if (overlapW < overlapH) {
+          if (p.x + p.w * 0.5 < hole.x + hole.w * 0.5) {
+            p.x = hole.x - p.w - 1;
+            p.vx = -Math.abs(p.vx);
+          } else {
+            p.x = hole.x + hole.w + 1;
+            p.vx = Math.abs(p.vx);
+          }
+        } else {
+          if (p.y + p.h * 0.5 < hole.y + hole.h * 0.5) {
+            p.y = hole.y - p.h - 1;
+            p.vy = -Math.abs(p.vy);
+          } else {
+            p.y = hole.y + hole.h + 1;
+            p.vy = Math.abs(p.vy);
+          }
+        }
+      }
+    }
+
+    function initPatch(el) {
+      var rect = el.getBoundingClientRect();
+      var w = rect.width;
+      var h = rect.height + STICKER_CAPTION_SLACK;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var zones = getForbiddenZones();
+      var pos = pickStartOutsideZones(w, h, zones, vw, vh);
+      var vx = rand(0.4, 0.9) * (Math.random() > 0.5 ? 1 : -1);
+      var vy = rand(0.4, 0.9) * (Math.random() > 0.5 ? 1 : -1);
+      el.style.left = pos.x + 'px';
+      el.style.top = pos.y + 'px';
+      return { el: el, x: pos.x, y: pos.y, vx: vx, vy: vy, w: w, h: h };
+    }
+
+    function tick() {
+      if (paused) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var zones = getForbiddenZones();
+      for (var i = 0; i < patches.length; i++) {
+        var p = patches[i];
+        p.w = p.el.getBoundingClientRect().width;
+        p.h = p.el.getBoundingClientRect().height + STICKER_CAPTION_SLACK;
+        p.x += p.vx * speed;
+        p.y += p.vy * speed;
+        clampViewport(p, vw, vh);
+        resolveZonesOverlap(p, zones);
+        clampViewport(p, vw, vh);
+        p.el.style.left = p.x + 'px';
+        p.el.style.top = p.y + 'px';
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function setPaused(hovered) {
+      hoveredFloater = hovered;
+      paused = !!hovered;
+      floaters.forEach(function(el) {
+        if (hovered && el !== hovered) {
+          el.classList.add('shivering');
+        } else {
+          el.classList.remove('shivering');
+        }
+      });
+    }
+
+    floaters.forEach(function(el) {
+      el.addEventListener('mouseenter', function() {
+        setPaused(el);
+      });
+      el.addEventListener('mouseleave', function() {
+        setPaused(null);
+      });
+    });
+
+    function startBounce() {
+      patches = [];
+      floaters.forEach(function(el) {
+        patches.push(initPatch(el));
+      });
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function refitPatchesToHole() {
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var zones = getForbiddenZones();
+      patches.forEach(function(p) {
+        p.w = p.el.getBoundingClientRect().width;
+        p.h = p.el.getBoundingClientRect().height + STICKER_CAPTION_SLACK;
+        clampViewport(p, vw, vh);
+        resolveZonesOverlap(p, zones);
+        clampViewport(p, vw, vh);
+        p.el.style.left = p.x + 'px';
+        p.el.style.top = p.y + 'px';
+      });
+    }
+
+    window.addEventListener('resize', refitPatchesToHole);
+
+    if (contentEl) {
+      contentEl.addEventListener('scroll', refitPatchesToHole, { passive: true });
+    }
+
+    floaters.forEach(function(el) {
+      el.addEventListener('click', function(e) {
+        e.preventDefault();
+        var href = el.getAttribute('data-href');
+        if (href) {
+          window.location.href = href;
+          return;
+        }
+        var src = el.getAttribute('data-video');
+        if (!src) return;
+        video.src = src;
+        video.muted = false;
+        video.volume = 1;
+        video.play().catch(function() {});
+        popup.classList.add('open');
+        popup.setAttribute('aria-hidden', 'false');
+      });
+    });
+
+    function closePopup() {
+      video.pause();
+      video.removeAttribute('src');
+      popup.classList.remove('open');
+      popup.setAttribute('aria-hidden', 'true');
+    }
+
+    popup.addEventListener('click', function(e) {
+      if (e.target === popup) closePopup();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closePopup();
+    });
+
+    var daisyTrigger = document.getElementById('daisyTrigger');
+    var daisySpeechBubble = document.getElementById('daisySpeechBubble');
+    var daisySpeechDismiss = document.getElementById('daisySpeechDismiss');
+    if (daisyTrigger && daisySpeechBubble) {
+      daisyTrigger.addEventListener('click', function() {
+        daisySpeechBubble.classList.add('open');
+        daisySpeechBubble.setAttribute('aria-hidden', 'false');
+      });
+    }
+    if (daisySpeechDismiss && daisySpeechBubble) {
+      daisySpeechDismiss.addEventListener('click', function() {
+        daisySpeechBubble.classList.remove('open');
+        daisySpeechBubble.setAttribute('aria-hidden', 'true');
+      });
+    }
+    if (daisySpeechBubble) {
+      daisySpeechBubble.addEventListener('click', function(e) {
+        if (e.target === daisySpeechBubble) {
+          daisySpeechBubble.classList.remove('open');
+          daisySpeechBubble.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && daisySpeechBubble && daisySpeechBubble.classList.contains('open')) {
+        daisySpeechBubble.classList.remove('open');
+        daisySpeechBubble.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    function runBounce() {
+      startBounce();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runBounce);
+    } else {
+      runBounce();
+    }
+    window.addEventListener('load', startBounce);
+  })();
+  </script>
+</body>
+</html>

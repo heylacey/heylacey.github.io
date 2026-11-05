@@ -1,0 +1,2946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1815">
+  <title>Refocus Room</title>
+  <style>
+    :root {
+      --room-zoom: 1.32;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --juke-left: 6%;
+      --juke-bottom: 16%;
+      --juke-width: min(78%, 504px);
+      /* TV on same wall strip (width = min(% of wall-stack, max px)) */
+      --tv-width-pct: 55;
+      --tv-width-max: 252;
+      --tv-offset-x: 248.9px;
+      --tv-offset-y: -13.8px;
+      --tv-scale: 1.81;
+      --puppy-bottom: 14%;
+      --puppy-width: min(26%, 168px);
+      --puppy-offset-x: -105.2px;
+      --puppy-offset-y: 21px;
+      --puppy-scale: 2.2;
+      --table-bottom: 12%;
+      --table-width: min(42%, 700px);
+      --table-offset-x: 126.0px;
+      --table-offset-y: -83.4px;
+      --table-scale: 0.510;
+      /* Framed art on back wall, right of the TV */
+      --back-wall-pic-left: 64%;
+      --back-wall-pic-top: 20.5%;
+      --back-wall-pic-width-pct: 14;
+      --back-wall-pic-scale: 1;
+      --back-wall-pic-offset-x: 0px;
+      --back-wall-pic-offset-y: 0px;
+      /* Invisible tap on cross art (% of .back-wall-picture box) */
+      --cross-hotspot-left: 50.86%;
+      --cross-hotspot-top: 38.39%;
+      --cross-hotspot-w: 14%;
+      --cross-hotspot-h: 22%;
+      /*
+        Bible verse card — anchor point sits just left of the cross (toward the TV).
+        --verse-box-tx pins the card by its right edge so it opens to the left of that point.
+      */
+      --verse-wall-left: 61.5%;
+      --verse-wall-top: 38%;
+      --verse-box-tx: calc(-100% - 14px);
+      --verse-wall-width-pct: 15;
+      --verse-wall-width-max-rem: 9;
+      /* TV screen area inside the TV art (tune if the bezel doesn’t line up) */
+      --tv-screen-inset-top: 14%;
+      --tv-screen-inset-left: 11%;
+      --tv-screen-inset-right: 11%;
+      --tv-screen-inset-bottom: 20%;
+      /* Fairy door art + tap target share these (% of .room-stage); art sits behind the dog (z-index) */
+      --scene-hotspot-left: 55.05%;
+      --scene-hotspot-top: 58.03%;
+      --scene-hotspot-w: 7%;
+      --scene-hotspot-h: 11%;
+      /* Optional wall art beside framed cross (right of frame); Shift+P to adjust */
+      --room-placeable-left: 69%;
+      --room-placeable-top: 34%;
+      --room-placeable-width-pct: 8;
+      --room-placeable-width-max-px: 112;
+      --room-placeable-scale: 0.88;
+      /* Video tap zone (% of .room-stage); align with optional #roomPlaceable decor */
+      --placeable-hit-left: 69%;
+      --placeable-hit-top: 34%;
+      --placeable-hit-w: 3.2%;
+      --placeable-hit-h: 4.2%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #141210;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .window {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    /*
+      Stage moves with pan/zoom; jukebox uses % so it stays glued to the room art.
+    */
+    .room-stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 100%;
+      height: 100%;
+      transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)))
+        scale(var(--room-zoom));
+      transform-origin: center center;
+      will-change: transform;
+      z-index: 5;
+      /* auto so hit targets (fairy door, etc.) receive taps reliably; children still opt out with none */
+      pointer-events: auto;
+    }
+
+    .room-img {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .room-twinkles {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: visible;
+      /* Slide the whole string + wire to match your photo’s garland */
+      --string-nudge-x: 0%;
+      --string-nudge-y: 0%;
+      transform: translate(var(--string-nudge-x), var(--string-nudge-y));
+    }
+
+    .room-string-wire {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .room-string-wire polyline {
+      fill: none;
+      stroke: rgba(255, 248, 230, 0.16);
+      stroke-width: 0.42;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .room-twinkle {
+      pointer-events: none;
+      position: absolute;
+      left: var(--tx, 50%);
+      top: var(--ty, 30%);
+      width: var(--tw, 2.5px);
+      height: var(--tw, 2.5px);
+      margin: 0;
+      border-radius: 50%;
+      background: var(--tc, rgba(255, 252, 235, 0.98));
+      box-shadow:
+        0 0 3px 1px rgba(255, 248, 220, 0.95),
+        0 0 10px 2px rgba(255, 235, 190, 0.45),
+        0 0 18px 4px rgba(255, 220, 160, 0.2);
+      transform: translate(-50%, -50%) scale(0.65);
+      opacity: 0.2;
+      animation: roomTwinkle var(--tp, 2.8s) ease-in-out infinite;
+      animation-delay: var(--td, 0s);
+    }
+
+    @keyframes roomTwinkle {
+      0%,
+      100% {
+        opacity: 0.12;
+        transform: translate(-50%, -50%) scale(0.55);
+      }
+      45% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+      55% {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(0.92);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .room-twinkle {
+        animation: none;
+        opacity: 0.4;
+        transform: translate(-50%, -50%) scale(0.85);
+      }
+    }
+
+    /* —— Left wall: TV above jukebox (moves with room pan) —— */
+    .wall-stack {
+      position: absolute;
+      left: var(--juke-left);
+      bottom: var(--juke-bottom);
+      width: var(--juke-width);
+      max-width: min(96vw, 504px);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(0.2rem, 1vw, 0.55rem);
+      pointer-events: none;
+    }
+
+    .tv-wrap {
+      width: min(
+        calc(var(--tv-width-pct) * 1%),
+        calc(var(--tv-width-max) * 1px)
+      );
+      max-width: 100%;
+      line-height: 0;
+      flex-shrink: 0;
+      filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.4));
+      pointer-events: none;
+      transform: translate(var(--tv-offset-x, 0px), var(--tv-offset-y, 0px))
+        scale(var(--tv-scale, 1));
+      transform-origin: center bottom;
+      touch-action: none;
+    }
+
+    .tv-stack {
+      position: relative;
+      width: 100%;
+      line-height: 0;
+    }
+
+    .tv-art {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .tv-screen-overlay {
+      position: absolute;
+      left: var(--tv-screen-inset-left);
+      top: var(--tv-screen-inset-top);
+      right: var(--tv-screen-inset-right);
+      bottom: var(--tv-screen-inset-bottom);
+      border-radius: 3px;
+      overflow: hidden;
+      pointer-events: none;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.65);
+      transition: filter 0.25s var(--ease-out);
+    }
+
+    .tv-wrap.tv-off .tv-screen-overlay {
+      background: #060504;
+      filter: brightness(0.35);
+    }
+
+    .tv-wrap.tv-on .tv-screen-overlay {
+      background: #000;
+      filter: none;
+    }
+
+    .tv-channel-display {
+      width: 100%;
+      height: 100%;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.2em;
+      font-size: clamp(0.45rem, 1.4vw, 0.72rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      transition: opacity 0.22s var(--ease-out);
+    }
+
+    .tv-wrap.tv-on .tv-channel-display {
+      opacity: 1;
+    }
+
+    .tv-screen-hit {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: default;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2px;
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .tv-wrap.tv-on .tv-screen-hit:not(:disabled) {
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .tv-wrap.tv-on .tv-screen-hit:not(:disabled):hover {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .tv-screen-hit .tv-channel-display {
+      flex: 1;
+      align-self: stretch;
+      min-height: 0;
+    }
+
+    .tv-screen-hit:disabled {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .tv-screen-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      z-index: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      box-sizing: border-box;
+    }
+
+    .tv-wrap.tv-on.tv-wrap--playlist .tv-screen-video {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .tv-wrap.tv-on.tv-wrap--playlist .tv-screen-hit {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .tv-remote-btn {
+      position: absolute;
+      left: var(--remote-left);
+      bottom: var(--remote-bottom);
+      width: var(--remote-width);
+      height: var(--remote-height);
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      z-index: 2;
+    }
+
+    .tv-remote-btn:focus-visible {
+      outline: 2px solid rgba(120, 200, 220, 0.95);
+      outline-offset: 3px;
+    }
+
+    .tv-remote-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .back-wall-picture {
+      position: absolute;
+      left: var(--back-wall-pic-left);
+      top: var(--back-wall-pic-top);
+      width: min(
+        calc(var(--back-wall-pic-width-pct) * 1%),
+        calc(var(--back-wall-pic-width-max, 168) * 1px)
+      );
+      max-width: 22%;
+      z-index: 2;
+      line-height: 0;
+      transform: translate(
+          calc(-50% + var(--back-wall-pic-offset-x, 0px)),
+          var(--back-wall-pic-offset-y, 0px)
+        )
+        scale(var(--back-wall-pic-scale, 1));
+      transform-origin: center top;
+      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.32));
+      pointer-events: none;
+    }
+
+    .back-wall-picture img {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .cross-hotspot {
+      position: absolute;
+      left: var(--cross-hotspot-left);
+      top: var(--cross-hotspot-top);
+      width: var(--cross-hotspot-w);
+      height: var(--cross-hotspot-h);
+      min-width: 40px;
+      min-height: 48px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      pointer-events: auto;
+      box-sizing: border-box;
+    }
+
+    .cross-hotspot:focus-visible {
+      outline: 2px solid rgba(200, 210, 255, 0.95);
+      outline-offset: 2px;
+    }
+
+    .room-placeable {
+      position: absolute;
+      left: var(--room-placeable-left);
+      top: var(--room-placeable-top);
+      z-index: 3;
+      width: min(
+        calc(var(--room-placeable-width-pct, 11) * 1%),
+        calc(var(--room-placeable-width-max-px, 128) * 1px)
+      );
+      max-width: 28%;
+      transform: translate(-50%, -50%) scale(var(--room-placeable-scale, 1));
+      transform-origin: center center;
+      line-height: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.28));
+    }
+
+    .room-placeable img {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .room-placeable.room-placeable--placing {
+      pointer-events: auto;
+      cursor: grab;
+      outline: 2px dashed rgba(130, 200, 220, 0.9);
+      outline-offset: 4px;
+      z-index: 40;
+      touch-action: none;
+    }
+
+    .room-placeable.room-placeable--placing:active {
+      cursor: grabbing;
+    }
+
+    .room-placeable-hit {
+      position: absolute;
+      left: var(--placeable-hit-left);
+      top: var(--placeable-hit-top);
+      width: var(--placeable-hit-w);
+      height: var(--placeable-hit-h);
+      min-width: 28px;
+      min-height: 28px;
+      max-width: 52px;
+      max-height: 52px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      /* Off when there is no video URL — otherwise this invisible button steals taps (e.g. fairy door). */
+      pointer-events: none;
+      touch-action: manipulation;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+      /* Stay below .scene-hotspot (fairy door) */
+      z-index: 4;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+    }
+
+    .room-placeable-hit.room-placeable-hit--active,
+    .room-placeable-hit.room-placeable-hit--placing {
+      pointer-events: auto;
+    }
+
+    .room-placeable-hit.room-placeable-hit--placing {
+      cursor: grab;
+      outline: 2px dashed rgba(200, 180, 255, 0.95);
+      outline-offset: 3px;
+      /* Below fairy door; still above normal decor for drag */
+      z-index: 48;
+      touch-action: none;
+    }
+
+    .room-placeable-hit.room-placeable-hit--placing:active {
+      cursor: grabbing;
+    }
+
+    .room-placeable-hit:focus-visible {
+      outline: 2px solid rgba(180, 220, 255, 0.95);
+      outline-offset: 2px;
+    }
+
+    .placeable-video-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(0.5rem, env(safe-area-inset-top))
+        max(0.5rem, env(safe-area-inset-right))
+        max(0.5rem, env(safe-area-inset-bottom))
+        max(0.5rem, env(safe-area-inset-left));
+      box-sizing: border-box;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.28s var(--ease-out),
+        visibility 0.28s;
+    }
+
+    .placeable-video-modal.placeable-video-modal--open {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .placeable-video-modal__backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 4, 6, 0.94);
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .placeable-video-modal__close {
+      position: absolute;
+      top: max(0.6rem, env(safe-area-inset-top));
+      right: max(0.6rem, env(safe-area-inset-right));
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 1.65rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .placeable-video-modal__close:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .placeable-video-modal__frame {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .placeable-video-modal__frame video,
+    .placeable-video-modal__frame iframe {
+      pointer-events: auto;
+      max-width: 100%;
+      max-height: min(100dvh, 100vh);
+    }
+
+    .placeable-video-modal__frame video {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(100dvh, 100vh);
+      object-fit: contain;
+      background: #000;
+    }
+
+    .placeable-video-modal__frame iframe {
+      display: none;
+      border: 0;
+      width: min(100%, 1280px);
+      aspect-ratio: 16 / 9;
+      height: auto;
+      min-height: min(56.25vw, 72vh);
+      background: #000;
+    }
+
+    .placeable-video-modal.placeable-video-modal--iframe .placeable-video-modal__frame iframe {
+      display: block;
+    }
+
+    .placeable-video-modal.placeable-video-modal--iframe .placeable-video-modal__frame video {
+      display: none;
+    }
+
+    .verse-box {
+      position: absolute;
+      left: var(--verse-wall-left);
+      top: var(--verse-wall-top);
+      z-index: 5;
+      width: min(
+        calc(var(--verse-wall-width-pct, 22) * 1%),
+        calc(var(--verse-wall-width-max-rem, 11) * 1rem)
+      );
+      max-width: min(
+        calc(var(--verse-wall-width-pct, 22) * 1%),
+        calc(var(--verse-wall-width-max-rem, 11) * 1rem)
+      );
+      margin: 0;
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-radius: 10px;
+      background: rgba(252, 250, 246, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #2a2420;
+      border: 1px solid rgba(40, 35, 30, 0.1);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.12);
+      font-size: clamp(0.68rem, 1.5vw, 0.84rem);
+      line-height: 1.45;
+      font-weight: 400;
+      font-family: Georgia, "Times New Roman", serif;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(var(--verse-box-tx), -50%);
+      transform-origin: 100% 50%;
+      box-sizing: border-box;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+
+    .verse-box.verse-box--playing {
+      visibility: visible;
+      animation: verseBoxShow 4s var(--ease-out) forwards;
+    }
+
+    @keyframes verseBoxShow {
+      0% {
+        opacity: 0;
+        transform: translate(var(--verse-box-tx), calc(-50% + 12px));
+      }
+      12% {
+        opacity: 1;
+        transform: translate(var(--verse-box-tx), -50%);
+      }
+      70% {
+        opacity: 1;
+        transform: translate(var(--verse-box-tx), -50%);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--verse-box-tx), calc(-50% - 10px));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .verse-box.verse-box--playing {
+        animation: verseBoxReduced 3.4s ease forwards;
+      }
+
+      @keyframes verseBoxReduced {
+        0% {
+          opacity: 0;
+          transform: translate(var(--verse-box-tx), -50%);
+        }
+        12% {
+          opacity: 1;
+          transform: translate(var(--verse-box-tx), -50%);
+        }
+        78% {
+          opacity: 1;
+          transform: translate(var(--verse-box-tx), -50%);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--verse-box-tx), -50%);
+        }
+      }
+    }
+
+    .puppy-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: var(--puppy-bottom);
+      width: var(--puppy-width);
+      z-index: 3;
+      line-height: 0;
+      transform: translate(
+          calc(-50% + var(--puppy-offset-x, 0px)),
+          var(--puppy-offset-y, 0px)
+        )
+        scale(var(--puppy-scale, 1));
+      transform-origin: center bottom;
+      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.28));
+      /* No pointer hit box — scaled dog overlaps the fairy door; hover via JS (.puppy-wrap--pointer-hover) */
+      pointer-events: none;
+      touch-action: manipulation;
+    }
+
+    .puppy-art {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: opacity 0.2s var(--ease-out);
+    }
+
+    .puppy-art--base {
+      pointer-events: none;
+    }
+
+    .puppy-art--hover {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: auto;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .puppy-wrap.puppy-wrap--pointer-hover .puppy-art--base {
+      opacity: 0;
+    }
+
+    .puppy-wrap.puppy-wrap--pointer-hover .puppy-art--hover {
+      opacity: 1;
+    }
+
+    .table-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: var(--table-bottom);
+      width: var(--table-width);
+      z-index: 2;
+      line-height: 0;
+      transform: translate(
+          calc(-50% + var(--table-offset-x, 0px)),
+          var(--table-offset-y, 0px)
+        )
+        scale(var(--table-scale, 1));
+      transform-origin: center bottom;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.3));
+      pointer-events: none;
+      touch-action: none;
+      isolation: isolate;
+      --remote-left: 49.83%;
+      --remote-bottom: 60.22%;
+      --remote-width: 12%;
+      --remote-height: 14%;
+    }
+
+    .table-art {
+      position: relative;
+      z-index: 0;
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .jukebox-wrap {
+      width: 100%;
+      pointer-events: auto;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .jukebox-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      line-height: 0;
+      border-radius: 24px;
+      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));
+      transition: transform 0.18s var(--ease-out);
+    }
+
+    .jukebox-btn:hover {
+      transform: scale(1.03);
+    }
+
+    .jukebox-btn:active {
+      transform: scale(0.97);
+    }
+
+    .jukebox-art {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      border-radius: 20px;
+    }
+
+    .notes-layer {
+      position: absolute;
+      left: 50%;
+      bottom: 58%;
+      width: 80%;
+      height: 200px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .music-note {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      font-size: clamp(1.5rem, 6vw, 2.25rem);
+      color: rgba(255, 245, 220, 0.95);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .jukebox-wrap.playing .music-note {
+      animation: noteRise 2.4s var(--ease-out) infinite;
+      animation-delay: var(--note-delay, 0s);
+    }
+
+    .jukebox-wrap:not(.playing) .music-note {
+      animation: none;
+      opacity: 0;
+    }
+
+    @keyframes noteRise {
+      0% {
+        transform: translate(-50%, 0) translateX(var(--note-x, 0)) rotate(-8deg) scale(0.65);
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -220px) translateX(calc(var(--note-x, 0) + 36px)) rotate(12deg) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    /* Tiny symbols tucked under the jukebox */
+    .juke-pop {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.32em;
+      margin-top: clamp(-0.85rem, -2.8vw, -0.4rem);
+      width: 100%;
+      font-size: clamp(0.52rem, 1.35vw, 0.68rem);
+      opacity: 0;
+      transform: translateY(3px);
+      transition:
+        opacity 0.28s var(--ease-out),
+        transform 0.28s var(--ease-out);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .juke-pop.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .juke-pop button {
+      margin: 0;
+      padding: 0.2em 0.45em 0.1em;
+      border: none;
+      background: none;
+      color: rgba(255, 248, 238, 0.88);
+      font: inherit;
+      line-height: 1;
+      letter-spacing: 0;
+      cursor: pointer;
+      text-shadow:
+        0 0 6px rgba(0, 0, 0, 0.85),
+        0 1px 2px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.15s ease, color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .juke-pop button:hover {
+      color: #fff;
+    }
+
+    .juke-pop button:active {
+      opacity: 0.65;
+    }
+
+    .juke-pop .juke-play {
+      font-size: 1.08em;
+      padding: 0.2em 0.4em 0.1em;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(
+        ellipse 88% 78% at 50% 45%,
+        transparent 28%,
+        rgba(10, 8, 6, 0.5) 100%
+      );
+    }
+
+    /* Full-viewport fairy dust (triggered from .scene-hotspot / fairy door) */
+    .fairy-dust-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      isolation: isolate;
+    }
+
+    .fairy-dust-layer.fairy-dust-layer--visible {
+      opacity: 1;
+      visibility: visible;
+      background: linear-gradient(
+        180deg,
+        rgba(18, 12, 28, 0.72) 0%,
+        rgba(26, 18, 36, 0.45) 35%,
+        rgba(14, 12, 22, 0.22) 65%,
+        rgba(8, 8, 12, 0.08) 100%
+      );
+    }
+
+    .fairy-dust-layer.fairy-dust-layer--blocking {
+      pointer-events: auto;
+    }
+
+    .fairy-dust-layer__glow {
+      position: absolute;
+      top: -12%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 0;
+      width: 150%;
+      max-width: 1600px;
+      height: 78%;
+      background: radial-gradient(
+        ellipse 48% 40% at 50% 0%,
+        rgba(255, 248, 220, 0.65) 0%,
+        rgba(255, 210, 190, 0.28) 42%,
+        rgba(200, 220, 255, 0.1) 62%,
+        transparent 78%
+      );
+      pointer-events: none;
+    }
+
+    .fairy-particle-field {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Second sheet stacked on top — interleaved timing + finer specks */
+    .fairy-particle-field--b {
+      z-index: 2;
+    }
+
+    .fairy-particle-field:not(.fairy-particle-field--b) {
+      z-index: 1;
+    }
+
+    @keyframes fairyParticleFall {
+      0% {
+        transform: translate3d(-50%, -10vh, 0) translateX(0) scale(var(--s, 1)) rotate(0deg);
+        opacity: 0;
+      }
+      7% {
+        opacity: 1;
+      }
+      88% {
+        opacity: 0.92;
+      }
+      100% {
+        transform: translate3d(-50%, 115vh, 0) translateX(var(--drift, 48px)) scale(var(--s, 1))
+          rotate(var(--rot, 220deg));
+        opacity: 0;
+      }
+    }
+
+    .fairy-particle {
+      position: absolute;
+      left: var(--left, 50%);
+      top: 0;
+      width: var(--dot, 5px);
+      height: var(--dot, 5px);
+      margin: 0;
+      padding: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 32% 32%,
+        #fffef8 0%,
+        #ffe9a8 42%,
+        rgba(255, 200, 140, 0.5) 68%,
+        transparent 82%
+      );
+      box-shadow:
+        0 0 6px 1px rgba(255, 235, 190, 0.85),
+        0 0 14px 2px rgba(255, 200, 160, 0.35);
+      animation: fairyParticleFall var(--dur, 2.1s) cubic-bezier(0.22, 0.65, 0.32, 0.98) var(--delay, 0s)
+        forwards;
+      will-change: transform, opacity;
+    }
+
+    .fairy-particle--pink {
+      background: radial-gradient(
+        circle at 32% 32%,
+        #fff8ff 0%,
+        #ffc8e8 45%,
+        rgba(255, 160, 200, 0.45) 70%,
+        transparent 82%
+      );
+      box-shadow:
+        0 0 6px 1px rgba(255, 200, 230, 0.9),
+        0 0 14px 2px rgba(255, 160, 200, 0.35);
+    }
+
+    .fairy-particle--glyph {
+      width: auto;
+      height: auto;
+      min-width: 0.5em;
+      background: none;
+      box-shadow: none;
+      border-radius: 0;
+      font-size: var(--glyph, 11px);
+      line-height: 1;
+      color: #fff9e8;
+      text-shadow:
+        0 0 10px rgba(255, 230, 180, 1),
+        0 0 22px rgba(255, 200, 150, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fairy-particle {
+        animation-duration: 0.95s !important;
+        animation-timing-function: ease-out !important;
+      }
+    }
+
+    /* Fairy door PNG — same anchor as .scene-hotspot; drawn behind the dog */
+    .fairy-door-art {
+      position: absolute;
+      left: var(--scene-hotspot-left);
+      top: var(--scene-hotspot-top);
+      width: var(--scene-hotspot-w);
+      max-width: 180px;
+      z-index: 1;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+      line-height: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.22));
+    }
+
+    .fairy-door-art img {
+      width: 100%;
+      max-height: 220px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .scene-hotspot {
+      position: absolute;
+      left: var(--scene-hotspot-left);
+      top: var(--scene-hotspot-top);
+      width: var(--scene-hotspot-w);
+      height: var(--scene-hotspot-h);
+      min-width: 56px;
+      min-height: 56px;
+      max-width: 180px;
+      max-height: 220px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      /* Above fairy-door-art + puppy so taps always hit the door */
+      z-index: 9999;
+      isolation: isolate;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+    }
+
+    .scene-hotspot:focus-visible {
+      outline: 2px solid rgba(120, 200, 220, 0.95);
+      outline-offset: 2px;
+    }
+
+    .scene-hotspot:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    @media (min-width: 768px) {
+      :root {
+        --room-zoom: 1.26;
+        --juke-left: 7%;
+        --juke-bottom: 18%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="window" id="window" aria-label="Look around the room">
+    <div class="room-stage" id="roomStage">
+      <img
+        class="room-img"
+        id="roomImg"
+        src="https://static.wixstatic.com/media/0caac7_0573552419cd4caaab4ba5f4845535e7~mv2.png"
+        alt="Room interior"
+        width="1920"
+        height="1080"
+        decoding="async"
+        fetchpriority="high"
+      />
+      <div class="room-twinkles" aria-hidden="true">
+        <!-- Back-wall garland: shallow inverted arc (center nearer ceiling); tweak --string-nudge-* on .room-twinkles if needed -->
+        <svg
+          class="room-string-wire"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          focusable="false"
+        >
+          <polyline
+            points="11,9.4 14.12,8.95 17.24,8.5 20.36,8.07 23.48,7.67 26.6,7.28 29.72,6.94 32.84,6.63 35.96,6.36 39.08,6.14 42.2,5.98 45.32,5.86 48.44,5.81 51.56,5.81 54.68,5.86 57.8,5.98 60.92,6.14 64.04,6.36 67.16,6.63 70.28,6.94 73.4,7.28 76.52,7.67 79.64,8.07 82.76,8.5 85.88,8.95 89,9.4"
+          />
+        </svg>
+        <span class="room-twinkle" style="--tx: 11%; --ty: 9.4%; --td: 0s; --tp: 2.15s; --tw: 3px; --tc: #fff4e6"></span>
+        <span class="room-twinkle" style="--tx: 14.12%; --ty: 8.95%; --td: 0.23s; --tp: 2.33s"></span>
+        <span class="room-twinkle" style="--tx: 17.24%; --ty: 8.5%; --td: 0.46s; --tp: 2.51s"></span>
+        <span class="room-twinkle" style="--tx: 20.36%; --ty: 8.07%; --td: 0.69s; --tp: 2.69s"></span>
+        <span class="room-twinkle" style="--tx: 23.48%; --ty: 7.67%; --td: 0.92s; --tp: 2.87s; --tw: 3px"></span>
+        <span class="room-twinkle" style="--tx: 26.6%; --ty: 7.28%; --td: 1.15s; --tp: 3.05s; --tc: #fff4e6"></span>
+        <span class="room-twinkle" style="--tx: 29.72%; --ty: 6.94%; --td: 1.38s; --tp: 3.23s"></span>
+        <span class="room-twinkle" style="--tx: 32.84%; --ty: 6.63%; --td: 1.61s; --tp: 2.15s"></span>
+        <span class="room-twinkle" style="--tx: 35.96%; --ty: 6.36%; --td: 1.84s; --tp: 2.33s; --tw: 3px"></span>
+        <span class="room-twinkle" style="--tx: 39.08%; --ty: 6.14%; --td: 2.07s; --tp: 2.51s"></span>
+        <span class="room-twinkle" style="--tx: 42.2%; --ty: 5.98%; --td: 2.3s; --tp: 2.69s; --tc: #fff4e6"></span>
+        <span class="room-twinkle" style="--tx: 45.32%; --ty: 5.86%; --td: 2.53s; --tp: 2.87s"></span>
+        <span class="room-twinkle" style="--tx: 48.44%; --ty: 5.81%; --td: 2.76s; --tp: 3.05s; --tw: 3px"></span>
+        <span class="room-twinkle" style="--tx: 51.56%; --ty: 5.81%; --td: 0.19s; --tp: 3.23s"></span>
+        <span class="room-twinkle" style="--tx: 54.68%; --ty: 5.86%; --td: 0.42s; --tp: 2.15s"></span>
+        <span class="room-twinkle" style="--tx: 57.8%; --ty: 5.98%; --td: 0.65s; --tp: 2.33s; --tc: #fff4e6"></span>
+        <span class="room-twinkle" style="--tx: 60.92%; --ty: 6.14%; --td: 0.88s; --tp: 2.51s; --tw: 3px"></span>
+        <span class="room-twinkle" style="--tx: 64.04%; --ty: 6.36%; --td: 1.11s; --tp: 2.69s"></span>
+        <span class="room-twinkle" style="--tx: 67.16%; --ty: 6.63%; --td: 1.34s; --tp: 2.87s"></span>
+        <span class="room-twinkle" style="--tx: 70.28%; --ty: 6.94%; --td: 1.57s; --tp: 3.05s"></span>
+        <span class="room-twinkle" style="--tx: 73.4%; --ty: 7.28%; --td: 1.8s; --tp: 3.23s; --tw: 3px; --tc: #fff4e6"></span>
+        <span class="room-twinkle" style="--tx: 76.52%; --ty: 7.67%; --td: 2.03s; --tp: 2.15s"></span>
+        <span class="room-twinkle" style="--tx: 79.64%; --ty: 8.07%; --td: 2.26s; --tp: 2.33s"></span>
+        <span class="room-twinkle" style="--tx: 82.76%; --ty: 8.5%; --td: 2.49s; --tp: 2.51s"></span>
+        <span class="room-twinkle" style="--tx: 85.88%; --ty: 8.95%; --td: 2.72s; --tp: 2.69s; --tw: 3px"></span>
+        <span class="room-twinkle" style="--tx: 89%; --ty: 9.4%; --td: 0.15s; --tp: 2.87s; --tc: #fff4e6"></span>
+      </div>
+      <div class="wall-stack">
+        <div class="tv-wrap tv-off" id="tvWrap">
+          <div class="tv-stack">
+            <img
+              class="tv-art"
+              src="https://static.wixstatic.com/media/0caac7_519d4533ecfd4366b0407c4ba68a540d~mv2.png"
+              alt="Television"
+              width="600"
+              height="400"
+              decoding="async"
+            />
+            <div class="tv-screen-overlay" aria-hidden="true">
+              <video
+                class="tv-screen-video"
+                id="tvScreenVideo"
+                playsinline
+                preload="metadata"
+                tabindex="-1"
+              ></video>
+              <button
+                type="button"
+                class="tv-screen-hit"
+                id="tvScreenHit"
+                aria-label=""
+                disabled
+              >
+                <span class="tv-channel-display" id="tvChannelDisplay"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="jukebox-wrap" id="jukeboxWrap">
+          <button type="button" class="jukebox-btn" id="jukeboxBtn" aria-label="Jukebox">
+            <img
+              class="jukebox-art"
+              src="https://static.wixstatic.com/media/0caac7_2da339dc116d495b943cc163188e8683~mv2.png"
+              alt=""
+              width="400"
+              height="400"
+              draggable="false"
+              decoding="async"
+            />
+            <div class="notes-layer" id="notesLayer" aria-hidden="true"></div>
+          </button>
+          <div class="juke-pop" id="jukePop" role="group" aria-label="Jukebox controls">
+            <button type="button" id="btnPrev" aria-label="Back to start">◀</button>
+            <button type="button" class="juke-play" id="btnPlay" aria-label="Play">▶</button>
+            <button type="button" id="btnNext" aria-label="Start over">▷</button>
+          </div>
+        </div>
+      </div>
+      <!-- Optional extra decor: Shift+P to move/resize; position saved in localStorage -->
+      <div class="room-placeable" id="roomPlaceable">
+        <img
+          src="https://static.wixstatic.com/media/0caac7_2e43656197854055baf1517e955a7de4~mv2.png"
+          alt=""
+          width="400"
+          height="400"
+          draggable="false"
+          decoding="async"
+        />
+      </div>
+      <div class="fairy-door-art" id="fairyDoorArt" aria-hidden="true">
+        <img
+          src="https://static.wixstatic.com/media/0caac7_ea59dc3d35bc44079c42b449d51857f7~mv2.png"
+          alt=""
+          width="400"
+          height="400"
+          decoding="async"
+          draggable="false"
+        />
+      </div>
+      <!-- Video URL: MP4/WebM or YouTube (set data-video-url on #roomPlaceableHotspot in markup if needed). -->
+      <button
+        type="button"
+        class="room-placeable-hit"
+        id="roomPlaceableHotspot"
+        aria-label="Open full screen video"
+        data-video-url=""
+      ></button>
+      <div class="back-wall-picture" id="backWallPicture">
+        <img
+          src="https://static.wixstatic.com/media/0caac7_dec5ceec54144c23a9524cd0f5b4aafd~mv2.png"
+          alt="Framed art on the wall"
+          width="480"
+          height="640"
+          decoding="async"
+        />
+        <button
+          type="button"
+          class="cross-hotspot"
+          id="crossHotspotBtn"
+          aria-label="Hear a Bible verse"
+        ></button>
+      </div>
+      <div
+        id="verseWhisperToast"
+        class="verse-box"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        aria-hidden="true"
+      ></div>
+      <div class="table-wrap">
+        <img
+          class="table-art"
+          src="https://static.wixstatic.com/media/0caac7_2a9484cdf1be4ec5b3431980207bf1f0~mv2.png"
+          alt="Table"
+          width="800"
+          height="600"
+          decoding="async"
+        />
+        <button
+          type="button"
+          class="tv-remote-btn"
+          id="tvRemoteBtn"
+          aria-label="TV remote — change channel"
+        ></button>
+      </div>
+      <div class="puppy-wrap" id="puppyWrap">
+        <img
+          class="puppy-art puppy-art--base"
+          src="https://static.wixstatic.com/media/0caac7_c6a14635b22749aaab30e3775581576e~mv2.png"
+          alt="Puppy"
+          width="500"
+          height="500"
+          decoding="async"
+        />
+        <img
+          class="puppy-art puppy-art--hover"
+          src="https://static.wixstatic.com/media/0caac7_964082a39e8043de8d349c9e146e8fd2~mv2.png"
+          alt=""
+          width="500"
+          height="500"
+          decoding="async"
+          aria-hidden="true"
+        />
+      </div>
+      <button
+        type="button"
+        class="scene-hotspot"
+        id="sceneHotspotBtn"
+        aria-label="Fairy door — enter the next room"
+        data-next-page="../index.html#work"
+        data-href=""
+      ></button>
+    </div>
+  </div>
+  <audio
+    id="jukeAudio"
+    preload="metadata"
+    src="https://static.wixstatic.com/mp3/0caac7_1b40b335ea3e4d9898a8222e17cce344.mp3"
+  ></audio>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="fairy-dust-layer" id="fairyDustLayer" aria-hidden="true">
+    <div class="fairy-dust-layer__glow" aria-hidden="true"></div>
+    <div class="fairy-particle-field" id="fairyParticleField" aria-hidden="true"></div>
+    <div
+      class="fairy-particle-field fairy-particle-field--b"
+      id="fairyParticleFieldB"
+      aria-hidden="true"
+    ></div>
+  </div>
+
+  <div
+    class="placeable-video-modal"
+    id="placeableVideoModal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Video"
+    aria-hidden="true"
+    hidden
+  >
+    <button
+      type="button"
+      class="placeable-video-modal__backdrop"
+      id="placeableVideoBackdrop"
+      tabindex="-1"
+      aria-label="Close video"
+    ></button>
+    <button type="button" class="placeable-video-modal__close" id="placeableVideoClose" aria-label="Close">
+      ×
+    </button>
+    <div class="placeable-video-modal__frame">
+      <video
+        id="placeableVideo"
+        class="placeable-video-el"
+        controls
+        playsinline
+        preload="metadata"
+      ></video>
+      <iframe
+        id="placeableVideoIframe"
+        title="Embedded video"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const roomStage = document.getElementById("roomStage");
+      const puppyWrap = document.getElementById("puppyWrap");
+      const winEl = document.getElementById("window");
+      const jukeboxWrap = document.getElementById("jukeboxWrap");
+      const jukeboxBtn = document.getElementById("jukeboxBtn");
+      const jukePop = document.getElementById("jukePop");
+      const notesLayer = document.getElementById("notesLayer");
+      const audio = document.getElementById("jukeAudio");
+      const btnPlay = document.getElementById("btnPlay");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const tvWrap = document.getElementById("tvWrap");
+      const tvChannelDisplay = document.getElementById("tvChannelDisplay");
+      const tvScreenHit = document.getElementById("tvScreenHit");
+      const tvScreenVideo = document.getElementById("tvScreenVideo");
+      const tvRemoteBtn = document.getElementById("tvRemoteBtn");
+      const sceneHotspotBtn = document.getElementById("sceneHotspotBtn");
+      const crossHotspotBtn = document.getElementById("crossHotspotBtn");
+      const verseWhisperToast = document.getElementById("verseWhisperToast");
+      const roomPlaceable = document.getElementById("roomPlaceable");
+      const roomPlaceableHotspot = document.getElementById("roomPlaceableHotspot");
+      const fairyDustLayer = document.getElementById("fairyDustLayer");
+      const fairyParticleField = document.getElementById("fairyParticleField");
+      const fairyParticleFieldB = document.getElementById("fairyParticleFieldB");
+      const placeableVideoModal = document.getElementById("placeableVideoModal");
+      const placeableVideoBackdrop = document.getElementById("placeableVideoBackdrop");
+      const placeableVideoClose = document.getElementById("placeableVideoClose");
+      const placeableVideo = document.getElementById("placeableVideo");
+      const placeableVideoIframe = document.getElementById("placeableVideoIframe");
+
+      /** Same-folder default if #sceneHotspotBtn has no data-next-page */
+      const FAIRY_DOOR_DEFAULT_PAGE = "../index.html#work";
+
+      let fairyNavTimer = null;
+      let fairyDoorTransitionActive = false;
+      const fairyReduceMotion =
+        typeof matchMedia !== "undefined" &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function resolveFairyDoorUrl() {
+        let raw = "";
+        if (sceneHotspotBtn)
+          raw = (sceneHotspotBtn.getAttribute("data-next-page") || "").trim();
+        if (!raw) raw = FAIRY_DOOR_DEFAULT_PAGE;
+        try {
+          return new URL(raw, window.location.href).href;
+        } catch (err) {
+          try {
+            return new URL(FAIRY_DOOR_DEFAULT_PAGE, window.location.href).href;
+          } catch (err2) {
+            return FAIRY_DOOR_DEFAULT_PAGE;
+          }
+        }
+      }
+
+      function clearFairyParticles() {
+        if (fairyParticleField) fairyParticleField.innerHTML = "";
+        if (fairyParticleFieldB) fairyParticleFieldB.innerHTML = "";
+      }
+
+      function spawnFairyParticles() {
+        if (!fairyParticleField && !fairyParticleFieldB) return;
+        clearFairyParticles();
+        const glyphs = ["✦", "✧", "⋆", "·"];
+        const rm = fairyReduceMotion;
+
+        function spawnInto(field, sheet) {
+          if (!field) return;
+          const count = sheet.count;
+          const glyphChance = sheet.glyphChance;
+          const delaySpread = sheet.delaySpread;
+          const delayOff = sheet.delayOffset || 0;
+          const driftMul = sheet.driftMul || 1;
+          const leftShift = sheet.leftShift != null ? sheet.leftShift : 0;
+          const leftSpan = sheet.leftSpan != null ? sheet.leftSpan : 100;
+          const fine = !!sheet.fine;
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < count; i++) {
+            const el = document.createElement("span");
+            const useGlyph = Math.random() < glyphChance;
+            const leftPct = (leftShift + Math.random() * leftSpan).toFixed(3) + "%";
+            const delayVal = (delayOff + Math.random() * delaySpread).toFixed(2) + "s";
+            if (useGlyph) {
+              el.className = "fairy-particle fairy-particle--glyph";
+              el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+              el.style.setProperty("--left", leftPct);
+              el.style.setProperty("--delay", delayVal);
+              el.style.setProperty(
+                "--dur",
+                (rm ? 0.85 : 1.25 + Math.random() * 1.5).toFixed(2) + "s"
+              );
+              el.style.setProperty(
+                "--drift",
+                ((Math.random() * 100 - 50) * driftMul).toFixed(1) + "px"
+              );
+              el.style.setProperty("--rot", (180 + Math.random() * 280).toFixed(0) + "deg");
+              el.style.setProperty("--s", (0.72 + Math.random() * 0.58).toFixed(2));
+              el.style.setProperty(
+                "--glyph",
+                (fine ? 5 + Math.random() * 8 : 7 + Math.random() * 11).toFixed(1) + "px"
+              );
+            } else {
+              el.className =
+                "fairy-particle" +
+                (Math.random() > (fine ? 0.62 : 0.72) ? " fairy-particle--pink" : "");
+              el.style.setProperty("--left", leftPct);
+              el.style.setProperty("--delay", delayVal);
+              el.style.setProperty(
+                "--dur",
+                (rm ? 0.92 : 1.35 + Math.random() * 1.65).toFixed(2) + "s"
+              );
+              el.style.setProperty(
+                "--drift",
+                ((Math.random() * 140 - 70) * driftMul).toFixed(1) + "px"
+              );
+              el.style.setProperty("--rot", (200 + Math.random() * 340).toFixed(0) + "deg");
+              el.style.setProperty(
+                "--s",
+                (fine
+                  ? 0.28 + Math.random() * 0.95
+                  : 0.32 + Math.random() * 1.12
+                ).toFixed(2)
+              );
+              el.style.setProperty(
+                "--dot",
+                (fine ? 1.2 + Math.random() * 3.6 : 2 + Math.random() * 6.5).toFixed(1) + "px"
+              );
+            }
+            frag.appendChild(el);
+          }
+          field.appendChild(frag);
+        }
+
+        /* Sheet A — primary sparkles */
+        spawnInto(fairyParticleField, {
+          count: rm ? 160 : 620,
+          glyphChance: rm ? 0.3 : 0.2,
+          delaySpread: rm ? 1.15 : 3.45,
+          delayOffset: 0,
+          driftMul: 1,
+          leftShift: -2,
+          leftSpan: 104,
+        });
+        /* Sheet B — finer mist, staggered, wider drift; bleeds past edges to fill viewport */
+        spawnInto(fairyParticleFieldB, {
+          count: rm ? 150 : 680,
+          glyphChance: rm ? 0.18 : 0.09,
+          delaySpread: rm ? 1.25 : 3.65,
+          delayOffset: rm ? 0.08 : 0.14,
+          driftMul: 1.75,
+          leftShift: -6,
+          leftSpan: 112,
+          fine: true,
+        });
+      }
+
+      function resetFairyDoorTransition() {
+        if (fairyNavTimer != null) {
+          clearTimeout(fairyNavTimer);
+          fairyNavTimer = null;
+        }
+        fairyDoorTransitionActive = false;
+        if (fairyDustLayer) {
+          fairyDustLayer.classList.remove(
+            "fairy-dust-layer--visible",
+            "fairy-dust-layer--blocking"
+          );
+          fairyDustLayer.setAttribute("aria-hidden", "true");
+        }
+        clearFairyParticles();
+      }
+
+      function startFairyDoorTransition() {
+        if (fairyDoorTransitionActive) return;
+        fairyDoorTransitionActive = true;
+        const targetUrl = resolveFairyDoorUrl();
+        const holdMs = fairyReduceMotion ? 1300 : 4300;
+        if (fairyDustLayer) {
+          fairyDustLayer.classList.add("fairy-dust-layer--visible", "fairy-dust-layer--blocking");
+          fairyDustLayer.setAttribute("aria-hidden", "false");
+        }
+        spawnFairyParticles();
+        fairyNavTimer = setTimeout(function () {
+          fairyNavTimer = null;
+          window.location.href = targetUrl;
+        }, holdMs);
+      }
+
+      /** Fallback if `data-video-url` on #roomPlaceableHotspot is empty */
+      const PLACEABLE_VIDEO_URL = "";
+
+      const CROSS_HOTSPOT_KEY = "refocusroomCrossHotspot";
+      const PLACEABLE_DECOR_KEY = "refocusroomPlaceableDecor";
+      const PLACEABLE_HIT_KEY = "refocusroomPlaceableHit";
+      const SCENE_HOTSPOT_KEY = "refocusroomSceneHotspot";
+      let placeablePlacingMode = false;
+      let placeableDragPointerId = null;
+      let hitPlacingMode = false;
+      let hitDragPointerId = null;
+      function youTubeEmbedFromUrl(url) {
+        const s = (url || "").trim();
+        if (!s) return null;
+        try {
+          const u = new URL(
+            s,
+            typeof location !== "undefined" ? location.href : "https://example.com"
+          );
+          const host = u.hostname.replace(/^www\./, "");
+          if (host === "youtu.be") {
+            const seg = u.pathname.replace(/^\//, "").split("/")[0];
+            if (seg && /^[\w-]{11}/.test(seg))
+              return (
+                "https://www.youtube.com/embed/" +
+                seg.slice(0, 11) +
+                "?autoplay=1&rel=0"
+              );
+          }
+          if (host === "youtube.com" || host === "m.youtube.com") {
+            if (u.pathname.indexOf("/embed/") === 0) {
+              const o = new URL("https://www.youtube.com" + u.pathname + u.search);
+              if (!o.searchParams.has("autoplay")) o.searchParams.set("autoplay", "1");
+              o.searchParams.set("rel", "0");
+              return o.toString();
+            }
+            const v = u.searchParams.get("v");
+            if (v && /^[\w-]{11}$/.test(v))
+              return (
+                "https://www.youtube.com/embed/" + v + "?autoplay=1&rel=0"
+              );
+            const shorts = u.pathname.match(/^\/shorts\/([\w-]{11})/);
+            if (shorts)
+              return (
+                "https://www.youtube.com/embed/" +
+                shorts[1] +
+                "?autoplay=1&rel=0"
+              );
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function resolvePlaceableVideoUrl() {
+        const fromBtn =
+          roomPlaceableHotspot &&
+          (roomPlaceableHotspot.getAttribute("data-video-url") || "").trim();
+        if (fromBtn) return fromBtn;
+        return (PLACEABLE_VIDEO_URL || "").trim();
+      }
+
+      function syncPlaceableHitPointerEvents() {
+        if (!roomPlaceableHotspot) return;
+        if (resolvePlaceableVideoUrl())
+          roomPlaceableHotspot.classList.add("room-placeable-hit--active");
+        else roomPlaceableHotspot.classList.remove("room-placeable-hit--active");
+      }
+
+      const FAIRY_DOOR_HIT_SLOP_PX = 18;
+
+      function fairyDoorExpandedScreenRect() {
+        if (!sceneHotspotBtn) return null;
+        const r = sceneHotspotBtn.getBoundingClientRect();
+        const p = FAIRY_DOOR_HIT_SLOP_PX;
+        return {
+          left: r.left - p,
+          right: r.right + p,
+          top: r.top - p,
+          bottom: r.bottom + p,
+        };
+      }
+
+      function pointInExpandedFairyDoor(clientX, clientY) {
+        const rect = fairyDoorExpandedScreenRect();
+        if (!rect) return false;
+        return (
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        );
+      }
+
+      function fairyDoorOtherControlAt(clientX, clientY) {
+        const list = [
+          jukeboxBtn,
+          tvRemoteBtn,
+          crossHotspotBtn,
+          btnPlay,
+          btnPrev,
+          btnNext,
+        ];
+        if (jukePop && jukePop.classList.contains("open")) list.push(jukePop);
+        if (tvScreenHit && !tvScreenHit.disabled) list.push(tvScreenHit);
+        if (roomPlaceableHotspot && resolvePlaceableVideoUrl()) list.push(roomPlaceableHotspot);
+        for (let i = 0; i < list.length; i++) {
+          const el = list[i];
+          if (!el) continue;
+          const br = el.getBoundingClientRect();
+          if (
+            clientX >= br.left &&
+            clientX <= br.right &&
+            clientY >= br.top &&
+            clientY <= br.bottom
+          )
+            return true;
+        }
+        return false;
+      }
+
+      function tryFairyDoorFromWindowCapture(e, clientX, clientY) {
+        if (!sceneHotspotBtn || fairyDoorTransitionActive) return;
+        if (
+          placeableVideoModal &&
+          placeableVideoModal.classList.contains("placeable-video-modal--open")
+        )
+          return;
+        if (!pointInExpandedFairyDoor(clientX, clientY)) return;
+        if (fairyDoorOtherControlAt(clientX, clientY)) return;
+        if ((sceneHotspotBtn.getAttribute("data-href") || "").trim()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        if (placeablePlacingMode) setPlaceablePlacingMode(false);
+        if (hitPlacingMode) setHitPlacingMode(false);
+        startFairyDoorTransition();
+      }
+
+      /* document capture: works even if another layer steals hit target or sits above #window */
+      document.addEventListener(
+        "pointerdown",
+        function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          tryFairyDoorFromWindowCapture(e, e.clientX, e.clientY);
+        },
+        true
+      );
+      document.addEventListener(
+        "click",
+        function (e) {
+          tryFairyDoorFromWindowCapture(e, e.clientX, e.clientY);
+        },
+        true
+      );
+
+      function openPlaceableVideoModal(rawUrl) {
+        if (!placeableVideoModal || !placeableVideo || !placeableVideoIframe) return;
+        const url = (rawUrl || "").trim();
+        if (!url) return;
+        stopTvScreenPlaylist();
+        const yt = youTubeEmbedFromUrl(url);
+        placeableVideoModal.classList.remove("placeable-video-modal--iframe");
+        placeableVideoModal.classList.add("placeable-video-modal--open");
+        placeableVideoModal.removeAttribute("hidden");
+        placeableVideoModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        if (yt) {
+          placeableVideoModal.classList.add("placeable-video-modal--iframe");
+          placeableVideo.pause();
+          placeableVideo.removeAttribute("src");
+          placeableVideo.load();
+          placeableVideoIframe.src = yt;
+        } else {
+          placeableVideoIframe.src = "";
+          placeableVideo.src = url;
+          placeableVideo.play().catch(function () {});
+        }
+        if (placeableVideoClose)
+          try {
+            placeableVideoClose.focus();
+          } catch (e) {}
+      }
+
+      function closePlaceableVideoModal() {
+        if (!placeableVideoModal) return;
+        placeableVideoModal.classList.remove(
+          "placeable-video-modal--open",
+          "placeable-video-modal--iframe"
+        );
+        placeableVideoModal.setAttribute("aria-hidden", "true");
+        placeableVideoModal.setAttribute("hidden", "");
+        document.body.style.overflow = "";
+        if (placeableVideo) {
+          placeableVideo.pause();
+          placeableVideo.removeAttribute("src");
+          placeableVideo.load();
+        }
+        if (placeableVideoIframe) placeableVideoIframe.src = "";
+      }
+
+      const BIBLE_VERSES = [
+        "The Lord bless you and keep you. — Numbers 6:24",
+        "Be strong and courageous. Do not be afraid. — Joshua 1:9",
+        "Cast all your anxiety on him, because he cares for you. — 1 Peter 5:7",
+        "Peace I leave with you; my peace I give you. — John 14:27",
+        "I am with you always. — Matthew 28:20",
+        "The Lord is my light and my salvation. — Psalm 27:1",
+        "Be still, and know that I am God. — Psalm 46:10",
+        "Taste and see that the Lord is good. — Psalm 34:8",
+        "We love because he first loved us. — 1 John 4:19",
+        "Rejoice in the Lord always; again I will say, rejoice. — Philippians 4:4",
+        "With God all things are possible. — Matthew 19:26",
+        "Love is patient, love is kind. — 1 Corinthians 13:4",
+        "Where you go I will go. — Ruth 1:16",
+        "The steadfast love of the Lord never ceases. — Lamentations 3:22",
+        "He heals the brokenhearted. — Psalm 147:3",
+        "Be kind to one another, tenderhearted, forgiving each other. — Ephesians 4:32",
+        "God is our refuge and strength, an ever-present help in trouble. — Psalm 46:1",
+        "Trust in the Lord with all your heart. — Proverbs 3:5",
+        "I have loved you with an everlasting love. — Jeremiah 31:3",
+        "Let the morning bring me word of your unfailing love. — Psalm 143:8",
+        "Create in me a pure heart, O God. — Psalm 51:10",
+        "Do not worry about tomorrow. — Matthew 6:34",
+      ];
+
+      let verseWhisperSeq = 0;
+
+      function showVerseWhisper(message) {
+        if (!verseWhisperToast) return;
+        verseWhisperSeq += 1;
+        const seq = verseWhisperSeq;
+        verseWhisperToast.classList.remove("verse-box--playing");
+        verseWhisperToast.textContent = message;
+        verseWhisperToast.setAttribute("aria-hidden", "false");
+        void verseWhisperToast.offsetWidth;
+        verseWhisperToast.classList.add("verse-box--playing");
+        verseWhisperToast.addEventListener(
+          "animationend",
+          function (e) {
+            if (seq !== verseWhisperSeq) return;
+            const n = e.animationName || "";
+            if (n !== "verseBoxShow" && n !== "verseBoxReduced") return;
+            verseWhisperToast.classList.remove("verse-box--playing");
+            verseWhisperToast.setAttribute("aria-hidden", "true");
+          },
+          { once: true }
+        );
+      }
+
+      function loadSceneHotspotFromStorage() {
+        const el = document.documentElement;
+        try {
+          const raw = localStorage.getItem(SCENE_HOTSPOT_KEY);
+          if (!raw) {
+            el.style.removeProperty("--scene-hotspot-left");
+            el.style.removeProperty("--scene-hotspot-top");
+            el.style.removeProperty("--scene-hotspot-w");
+            el.style.removeProperty("--scene-hotspot-h");
+            return;
+          }
+          const j = JSON.parse(raw);
+          if (typeof j.l === "number")
+            el.style.setProperty(
+              "--scene-hotspot-left",
+              Math.max(2, Math.min(98, j.l)).toFixed(2) + "%"
+            );
+          if (typeof j.t === "number")
+            el.style.setProperty(
+              "--scene-hotspot-top",
+              Math.max(2, Math.min(98, j.t)).toFixed(2) + "%"
+            );
+          if (typeof j.w === "number")
+            el.style.setProperty(
+              "--scene-hotspot-w",
+              Math.max(3, Math.min(18, j.w)).toFixed(2) + "%"
+            );
+          if (typeof j.h === "number")
+            el.style.setProperty(
+              "--scene-hotspot-h",
+              Math.max(4, Math.min(24, j.h)).toFixed(2) + "%"
+            );
+        } catch (err) {
+          el.style.removeProperty("--scene-hotspot-left");
+          el.style.removeProperty("--scene-hotspot-top");
+          el.style.removeProperty("--scene-hotspot-w");
+          el.style.removeProperty("--scene-hotspot-h");
+        }
+      }
+
+      function loadCrossHotspot() {
+        try {
+          const raw = localStorage.getItem(CROSS_HOTSPOT_KEY);
+          if (!raw) return;
+          const j = JSON.parse(raw);
+          const el = document.documentElement;
+          if (typeof j.l === "number")
+            el.style.setProperty("--cross-hotspot-left", j.l.toFixed(2) + "%");
+          if (typeof j.t === "number")
+            el.style.setProperty("--cross-hotspot-top", j.t.toFixed(2) + "%");
+          if (typeof j.w === "number")
+            el.style.setProperty("--cross-hotspot-w", j.w.toFixed(2) + "%");
+          if (typeof j.h === "number")
+            el.style.setProperty("--cross-hotspot-h", j.h.toFixed(2) + "%");
+        } catch (err) {}
+      }
+
+      function loadPlaceableDecor() {
+        try {
+          const raw = localStorage.getItem(PLACEABLE_DECOR_KEY);
+          if (!raw) return;
+          const j = JSON.parse(raw);
+          const el = document.documentElement;
+          if (typeof j.l === "number")
+            el.style.setProperty("--room-placeable-left", j.l.toFixed(2) + "%");
+          if (typeof j.t === "number")
+            el.style.setProperty("--room-placeable-top", j.t.toFixed(2) + "%");
+          if (typeof j.w === "number" && j.w > 0) {
+            const wp = Math.max(4, Math.min(45, j.w));
+            el.style.setProperty("--room-placeable-width-pct", String(wp));
+          }
+          if (typeof j.s === "number" && j.s > 0) {
+            const sc = Math.max(0.25, Math.min(3.5, j.s));
+            el.style.setProperty(
+              "--room-placeable-scale",
+              (Math.round(sc * 1000) / 1000).toString()
+            );
+          }
+        } catch (err) {}
+      }
+
+      function getPlaceableScale() {
+        const v = parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--room-placeable-scale"
+          )
+        );
+        return Number.isFinite(v) && v > 0 ? v : 1;
+      }
+
+      function setPlaceableScale(s) {
+        const c = Math.max(0.25, Math.min(3.5, s));
+        document.documentElement.style.setProperty(
+          "--room-placeable-scale",
+          (Math.round(c * 1000) / 1000).toString()
+        );
+      }
+
+      function savePlaceableDecor() {
+        try {
+          const s = getComputedStyle(document.documentElement);
+          const l = parseFloat(s.getPropertyValue("--room-placeable-left"));
+          const t = parseFloat(s.getPropertyValue("--room-placeable-top"));
+          const w = parseFloat(s.getPropertyValue("--room-placeable-width-pct"));
+          const sc = parseFloat(s.getPropertyValue("--room-placeable-scale"));
+          if (!Number.isFinite(l) || !Number.isFinite(t)) return;
+          const o = { l, t };
+          if (Number.isFinite(w)) o.w = w;
+          if (Number.isFinite(sc)) o.s = sc;
+          localStorage.setItem(PLACEABLE_DECOR_KEY, JSON.stringify(o));
+        } catch (err) {}
+      }
+
+      function loadPlaceableHit() {
+        try {
+          const raw = localStorage.getItem(PLACEABLE_HIT_KEY);
+          if (!raw) return;
+          const j = JSON.parse(raw);
+          const el = document.documentElement;
+          if (typeof j.l === "number")
+            el.style.setProperty("--placeable-hit-left", j.l.toFixed(2) + "%");
+          if (typeof j.t === "number")
+            el.style.setProperty("--placeable-hit-top", j.t.toFixed(2) + "%");
+          if (typeof j.w === "number")
+            el.style.setProperty(
+              "--placeable-hit-w",
+              Math.max(2, Math.min(8, j.w)).toFixed(2) + "%"
+            );
+          if (typeof j.h === "number")
+            el.style.setProperty(
+              "--placeable-hit-h",
+              Math.max(2.5, Math.min(11, j.h)).toFixed(2) + "%"
+            );
+        } catch (err) {}
+      }
+
+      function savePlaceableHit() {
+        try {
+          const s = getComputedStyle(document.documentElement);
+          const l = parseFloat(s.getPropertyValue("--placeable-hit-left"));
+          const t = parseFloat(s.getPropertyValue("--placeable-hit-top"));
+          const w = parseFloat(s.getPropertyValue("--placeable-hit-w"));
+          const h = parseFloat(s.getPropertyValue("--placeable-hit-h"));
+          if (!Number.isFinite(l) || !Number.isFinite(t)) return;
+          const o = { l, t };
+          if (Number.isFinite(w)) o.w = w;
+          if (Number.isFinite(h)) o.h = h;
+          localStorage.setItem(PLACEABLE_HIT_KEY, JSON.stringify(o));
+        } catch (err) {}
+      }
+
+      function setHitFromClient(clientX, clientY) {
+        const rect = roomStage.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return;
+        const l = ((clientX - rect.left) / rect.width) * 100;
+        const t = ((clientY - rect.top) / rect.height) * 100;
+        const cl = Math.max(2, Math.min(98, l));
+        const ct = Math.max(2, Math.min(98, t));
+        document.documentElement.style.setProperty(
+          "--placeable-hit-left",
+          cl.toFixed(2) + "%"
+        );
+        document.documentElement.style.setProperty(
+          "--placeable-hit-top",
+          ct.toFixed(2) + "%"
+        );
+      }
+
+      function bumpHitSizeFromWheel(deltaY) {
+        const s = getComputedStyle(document.documentElement);
+        let w = parseFloat(s.getPropertyValue("--placeable-hit-w"));
+        let h = parseFloat(s.getPropertyValue("--placeable-hit-h"));
+        if (!Number.isFinite(w)) w = 3.2;
+        if (!Number.isFinite(h)) h = 4.2;
+        const f = Math.exp(-deltaY * 0.002);
+        w = Math.max(2, Math.min(8, w * f));
+        h = Math.max(2.5, Math.min(11, h * f));
+        document.documentElement.style.setProperty(
+          "--placeable-hit-w",
+          w.toFixed(2) + "%"
+        );
+        document.documentElement.style.setProperty(
+          "--placeable-hit-h",
+          h.toFixed(2) + "%"
+        );
+        savePlaceableHit();
+      }
+
+      function syncHotspotPointerEvents() {
+        if (!roomPlaceableHotspot) return;
+        if (placeablePlacingMode)
+          roomPlaceableHotspot.style.pointerEvents = "none";
+        else {
+          roomPlaceableHotspot.style.pointerEvents = "";
+          syncPlaceableHitPointerEvents();
+        }
+      }
+
+      function setHitPlacingMode(on) {
+        if (on) {
+          if (placeablePlacingMode) setPlaceablePlacingMode(false);
+        }
+        hitPlacingMode = on;
+        if (roomPlaceableHotspot) {
+          roomPlaceableHotspot.classList.toggle("room-placeable-hit--placing", on);
+          roomPlaceableHotspot.title = on
+            ? "Drag to move. Scroll or pinch to resize the tap zone."
+            : "";
+          syncHotspotPointerEvents();
+        }
+        if (!on) savePlaceableHit();
+      }
+
+      function setPlaceableFromClient(clientX, clientY) {
+        const rect = roomStage.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return;
+        const l = ((clientX - rect.left) / rect.width) * 100;
+        const t = ((clientY - rect.top) / rect.height) * 100;
+        const cl = Math.max(2, Math.min(98, l));
+        const ct = Math.max(2, Math.min(98, t));
+        document.documentElement.style.setProperty(
+          "--room-placeable-left",
+          cl.toFixed(2) + "%"
+        );
+        document.documentElement.style.setProperty(
+          "--room-placeable-top",
+          ct.toFixed(2) + "%"
+        );
+      }
+
+      function setPlaceablePlacingMode(on) {
+        if (on) {
+          if (hitPlacingMode) setHitPlacingMode(false);
+        }
+        placeablePlacingMode = on;
+        if (roomPlaceable) {
+          roomPlaceable.classList.toggle("room-placeable--placing", on);
+          roomPlaceable.title = on
+            ? "Drag to move. Scroll wheel or two-finger pinch to resize."
+            : "";
+        }
+        syncHotspotPointerEvents();
+        if (!on) savePlaceableDecor();
+      }
+
+      if (roomPlaceable) {
+        let pinchBaseDist = 0;
+        let pinchBaseScale = 1;
+
+        function touchPairDistance(touches) {
+          const a = touches[0];
+          const b = touches[1];
+          return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        }
+
+        function releasePlaceablePointerCapture() {
+          if (placeableDragPointerId == null) return;
+          try {
+            roomPlaceable.releasePointerCapture(placeableDragPointerId);
+          } catch (err) {}
+          placeableDragPointerId = null;
+        }
+
+        roomPlaceable.addEventListener("pointerdown", function (e) {
+          if (!placeablePlacingMode) return;
+          e.preventDefault();
+          e.stopPropagation();
+          placeableDragPointerId = e.pointerId;
+          try {
+            roomPlaceable.setPointerCapture(e.pointerId);
+          } catch (err) {}
+          setPlaceableFromClient(e.clientX, e.clientY);
+        });
+        roomPlaceable.addEventListener("pointermove", function (e) {
+          if (!placeablePlacingMode || placeableDragPointerId !== e.pointerId)
+            return;
+          e.preventDefault();
+          setPlaceableFromClient(e.clientX, e.clientY);
+        });
+        function endPlaceableDrag(e) {
+          if (placeableDragPointerId !== e.pointerId) return;
+          releasePlaceablePointerCapture();
+          savePlaceableDecor();
+        }
+        roomPlaceable.addEventListener("pointerup", endPlaceableDrag);
+        roomPlaceable.addEventListener("pointercancel", endPlaceableDrag);
+
+        roomPlaceable.addEventListener(
+          "wheel",
+          function (e) {
+            if (!placeablePlacingMode) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const next = getPlaceableScale() * Math.exp(-e.deltaY * 0.002);
+            setPlaceableScale(next);
+            savePlaceableDecor();
+          },
+          { passive: false }
+        );
+
+        roomPlaceable.addEventListener(
+          "touchstart",
+          function (e) {
+            if (!placeablePlacingMode) return;
+            if (e.touches.length === 2) {
+              e.preventDefault();
+              releasePlaceablePointerCapture();
+              pinchBaseDist = touchPairDistance(e.touches);
+              pinchBaseScale = getPlaceableScale();
+              if (pinchBaseDist < 8) pinchBaseDist = 8;
+            }
+          },
+          { passive: false }
+        );
+
+        roomPlaceable.addEventListener(
+          "touchmove",
+          function (e) {
+            if (!placeablePlacingMode || e.touches.length !== 2) return;
+            e.preventDefault();
+            const d = touchPairDistance(e.touches);
+            if (pinchBaseDist < 1) return;
+            setPlaceableScale(pinchBaseScale * (d / pinchBaseDist));
+          },
+          { passive: false }
+        );
+
+        roomPlaceable.addEventListener("touchend", function (e) {
+          if (!placeablePlacingMode) return;
+          if (e.touches.length < 2) {
+            pinchBaseDist = 0;
+            savePlaceableDecor();
+          }
+        });
+
+        roomPlaceable.addEventListener("touchcancel", function (e) {
+          if (!placeablePlacingMode) return;
+          pinchBaseDist = 0;
+          savePlaceableDecor();
+        });
+      }
+
+      if (roomPlaceableHotspot) {
+        let hitPinchBaseDist = 0;
+        let hitPinchBaseW = 3.2;
+        let hitPinchBaseH = 4.2;
+
+        function hitTouchPairDistance(touches) {
+          const a = touches[0];
+          const b = touches[1];
+          return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        }
+
+        function releaseHitPointerCapture() {
+          if (hitDragPointerId == null) return;
+          try {
+            roomPlaceableHotspot.releasePointerCapture(hitDragPointerId);
+          } catch (err) {}
+          hitDragPointerId = null;
+        }
+
+        roomPlaceableHotspot.addEventListener("pointerdown", function (e) {
+          if (!hitPlacingMode) return;
+          e.preventDefault();
+          e.stopPropagation();
+          hitDragPointerId = e.pointerId;
+          try {
+            roomPlaceableHotspot.setPointerCapture(e.pointerId);
+          } catch (err) {}
+          setHitFromClient(e.clientX, e.clientY);
+        });
+        roomPlaceableHotspot.addEventListener("pointermove", function (e) {
+          if (!hitPlacingMode || hitDragPointerId !== e.pointerId) return;
+          e.preventDefault();
+          setHitFromClient(e.clientX, e.clientY);
+        });
+        function endHitDrag(e) {
+          if (hitDragPointerId !== e.pointerId) return;
+          releaseHitPointerCapture();
+          savePlaceableHit();
+        }
+        roomPlaceableHotspot.addEventListener("pointerup", endHitDrag);
+        roomPlaceableHotspot.addEventListener("pointercancel", endHitDrag);
+
+        roomPlaceableHotspot.addEventListener(
+          "wheel",
+          function (e) {
+            if (!hitPlacingMode) return;
+            e.preventDefault();
+            e.stopPropagation();
+            bumpHitSizeFromWheel(e.deltaY);
+          },
+          { passive: false }
+        );
+
+        roomPlaceableHotspot.addEventListener(
+          "touchstart",
+          function (e) {
+            if (!hitPlacingMode) return;
+            if (e.touches.length === 2) {
+              e.preventDefault();
+              releaseHitPointerCapture();
+              hitPinchBaseDist = hitTouchPairDistance(e.touches);
+              const s = getComputedStyle(document.documentElement);
+              hitPinchBaseW = parseFloat(s.getPropertyValue("--placeable-hit-w"));
+              hitPinchBaseH = parseFloat(s.getPropertyValue("--placeable-hit-h"));
+              if (!Number.isFinite(hitPinchBaseW)) hitPinchBaseW = 3.2;
+              if (!Number.isFinite(hitPinchBaseH)) hitPinchBaseH = 4.2;
+              if (hitPinchBaseDist < 8) hitPinchBaseDist = 8;
+            }
+          },
+          { passive: false }
+        );
+
+        roomPlaceableHotspot.addEventListener(
+          "touchmove",
+          function (e) {
+            if (!hitPlacingMode || e.touches.length !== 2) return;
+            e.preventDefault();
+            const d = hitTouchPairDistance(e.touches);
+            if (hitPinchBaseDist < 1) return;
+            const ratio = d / hitPinchBaseDist;
+            let w = hitPinchBaseW * ratio;
+            let h = hitPinchBaseH * ratio;
+            w = Math.max(2, Math.min(8, w));
+            h = Math.max(2.5, Math.min(11, h));
+            document.documentElement.style.setProperty(
+              "--placeable-hit-w",
+              w.toFixed(2) + "%"
+            );
+            document.documentElement.style.setProperty(
+              "--placeable-hit-h",
+              h.toFixed(2) + "%"
+            );
+          },
+          { passive: false }
+        );
+
+        roomPlaceableHotspot.addEventListener("touchend", function (e) {
+          if (!hitPlacingMode) return;
+          if (e.touches.length < 2) {
+            hitPinchBaseDist = 0;
+            savePlaceableHit();
+          }
+        });
+
+        roomPlaceableHotspot.addEventListener("touchcancel", function (e) {
+          if (!hitPlacingMode) return;
+          hitPinchBaseDist = 0;
+          savePlaceableHit();
+        });
+
+        roomPlaceableHotspot.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (placeablePlacingMode || hitPlacingMode) return;
+          hideHint();
+          const vurl = resolvePlaceableVideoUrl();
+          if (!vurl) return;
+          openPlaceableVideoModal(vurl);
+        });
+      }
+
+      if (placeableVideoBackdrop) {
+        placeableVideoBackdrop.addEventListener("click", function () {
+          closePlaceableVideoModal();
+        });
+      }
+      if (placeableVideoClose) {
+        placeableVideoClose.addEventListener("click", function () {
+          closePlaceableVideoModal();
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        const keyTarget = e.target;
+        const inField =
+          keyTarget &&
+          (keyTarget.tagName === "INPUT" ||
+            keyTarget.tagName === "TEXTAREA" ||
+            keyTarget.isContentEditable);
+        if (
+          !inField &&
+          (e.key === "p" || e.key === "P") &&
+          e.shiftKey &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey
+        ) {
+          if (
+            placeableVideoModal &&
+            placeableVideoModal.classList.contains("placeable-video-modal--open")
+          )
+            return;
+          e.preventDefault();
+          setPlaceablePlacingMode(!placeablePlacingMode);
+          return;
+        }
+        if (e.key !== "Escape") return;
+        if (tvWrap && tvWrap.classList.contains("tv-wrap--playlist")) {
+          stopTvScreenPlaylist();
+          return;
+        }
+        if (
+          placeableVideoModal &&
+          placeableVideoModal.classList.contains("placeable-video-modal--open")
+        ) {
+          closePlaceableVideoModal();
+          return;
+        }
+        if (fairyDoorTransitionActive) {
+          resetFairyDoorTransition();
+          return;
+        }
+        if (hitPlacingMode) {
+          setHitPlacingMode(false);
+          return;
+        }
+        if (placeablePlacingMode) setPlaceablePlacingMode(false);
+      });
+
+      function onFairyDoorActivate(e) {
+        if (!sceneHotspotBtn) return;
+        e.stopPropagation();
+        if (placeablePlacingMode) setPlaceablePlacingMode(false);
+        if (hitPlacingMode) setHitPlacingMode(false);
+        const legacyHref = (sceneHotspotBtn.getAttribute("data-href") || "").trim();
+        if (legacyHref) {
+          window.open(legacyHref, "_blank", "noopener,noreferrer");
+          return;
+        }
+        startFairyDoorTransition();
+      }
+
+      if (sceneHotspotBtn) {
+        sceneHotspotBtn.addEventListener(
+          "pointerdown",
+          function (e) {
+            if (e.pointerType === "mouse") return;
+            onFairyDoorActivate(e);
+          },
+          { passive: true }
+        );
+        sceneHotspotBtn.addEventListener("click", function (e) {
+          onFairyDoorActivate(e);
+        });
+      }
+
+      if (crossHotspotBtn) {
+        crossHotspotBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (placeablePlacingMode) setPlaceablePlacingMode(false);
+          if (hitPlacingMode) setHitPlacingMode(false);
+          const i = Math.floor(Math.random() * BIBLE_VERSES.length);
+          showVerseWhisper(BIBLE_VERSES[i]);
+        });
+      }
+
+      loadSceneHotspotFromStorage();
+      loadCrossHotspot();
+      loadPlaceableDecor();
+      loadPlaceableHit();
+      syncPlaceableHitPointerEvents();
+
+      /**
+       * TV channels: gradient + label. Optional playlist: MP4 URLs — tap the screen when the TV is on
+       * to play them inside the TV screen in order (add `playlist: [...]` to any channel).
+       */
+      const TV_CHANNELS = [
+        {
+          gradient:
+            "linear-gradient(145deg, #1a3358 0%, #2d5590 48%, #152a48 100%)",
+          label: "News",
+          playlist: [
+            "https://video.wixstatic.com/video/0caac7_9605361f25ca4704841957362c0ee514/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_448bf594730c4bb7a730b9e92bc6b9e8/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_b1fd1959b7b540aeb7b2bacba931ac16/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_c12b5a61efdd41bab5b75ea2826606fa/720p/mp4/file.mp4",
+            "https://video.wixstatic.com/video/0caac7_6e128e3a2e2c4792abff19551eeca767/720p/mp4/file.mp4",
+          ],
+        },
+        {
+          gradient:
+            "linear-gradient(145deg, #481a30 0%, #842d52 50%, #301020 100%)",
+          label: "Drama",
+          playlist: [
+            "https://video.wixstatic.com/video/0caac7_55935a2b3f984848b4965027ec3d3105/720p/mp4/file.mp4",
+          ],
+        },
+        {
+          gradient:
+            "linear-gradient(145deg, #1a4838 0%, #2d6b52 100%)",
+          label: "Nature",
+        },
+        {
+          gradient:
+            "linear-gradient(145deg, #3a3020 0%, #6b5a38 50%, #282010 100%)",
+          label: "Classic",
+        },
+      ];
+
+      let tvChannelIndex = -1;
+      let tvPlaylistQueue = [];
+      let tvPlaylistIndex = 0;
+
+      function syncTvScreenHit() {
+        if (!tvScreenHit) return;
+        if (tvChannelIndex < 0) {
+          tvScreenHit.disabled = true;
+          tvScreenHit.setAttribute("aria-label", "");
+          return;
+        }
+        const ch = TV_CHANNELS[tvChannelIndex];
+        const raw = ch.playlist;
+        const list =
+          raw && Array.isArray(raw)
+            ? raw.filter(function (u) {
+                return u && String(u).trim();
+              })
+            : [];
+        const has = list.length > 0;
+        tvScreenHit.disabled = !has;
+        if (has)
+          tvScreenHit.setAttribute(
+            "aria-label",
+            "Play " + (ch.label || "channel") + " videos on the TV"
+          );
+        else tvScreenHit.setAttribute("aria-label", "");
+      }
+
+      function renderTv() {
+        if (tvChannelIndex < 0) {
+          stopTvScreenPlaylist();
+          tvWrap.classList.remove("tv-on");
+          tvWrap.classList.add("tv-off");
+          tvChannelDisplay.textContent = "";
+          tvChannelDisplay.style.background = "";
+          tvChannelDisplay.style.backgroundImage = "";
+          tvChannelDisplay.style.backgroundSize = "";
+          tvChannelDisplay.style.backgroundPosition = "";
+          syncTvScreenHit();
+          return;
+        }
+        stopTvScreenPlaylist();
+        tvWrap.classList.remove("tv-off");
+        tvWrap.classList.add("tv-on");
+        const ch = TV_CHANNELS[tvChannelIndex];
+        tvChannelDisplay.textContent = ch.label || "";
+        if (ch.src) {
+          tvChannelDisplay.style.background = "#000";
+          tvChannelDisplay.style.backgroundImage = 'url("' + ch.src + '")';
+          tvChannelDisplay.style.backgroundSize = "cover";
+          tvChannelDisplay.style.backgroundPosition = "center";
+        } else {
+          tvChannelDisplay.style.backgroundImage = "none";
+          tvChannelDisplay.style.background = ch.gradient || "#222";
+        }
+        syncTvScreenHit();
+      }
+
+      function stopTvScreenPlaylist() {
+        if (tvWrap) tvWrap.classList.remove("tv-wrap--playlist");
+        if (tvScreenVideo) {
+          tvScreenVideo.pause();
+          tvScreenVideo.removeAttribute("src");
+          tvScreenVideo.load();
+        }
+        tvPlaylistQueue = [];
+        tvPlaylistIndex = 0;
+      }
+
+      function playTvPlaylistStep() {
+        if (!tvScreenVideo) return;
+        if (tvPlaylistIndex >= tvPlaylistQueue.length) {
+          stopTvScreenPlaylist();
+          return;
+        }
+        tvScreenVideo.src = tvPlaylistQueue[tvPlaylistIndex];
+        tvScreenVideo.play().catch(function () {});
+      }
+
+      function startTvScreenPlaylist(urls) {
+        if (!tvWrap || !tvScreenVideo) return;
+        const list = (urls || []).filter(function (u) {
+          return u && String(u).trim();
+        });
+        if (!list.length) return;
+        closePlaceableVideoModal();
+        stopTvScreenPlaylist();
+        tvPlaylistQueue = list;
+        tvPlaylistIndex = 0;
+        tvWrap.classList.add("tv-wrap--playlist");
+        playTvPlaylistStep();
+      }
+
+      if (tvScreenVideo) {
+        tvScreenVideo.addEventListener("ended", function () {
+          tvPlaylistIndex += 1;
+          playTvPlaylistStep();
+        });
+      }
+
+      function onRemoteClick() {
+        hideHint();
+        if (tvChannelIndex < 0) {
+          tvChannelIndex = 0;
+        } else if (tvChannelIndex < TV_CHANNELS.length - 1) {
+          tvChannelIndex++;
+        } else {
+          tvChannelIndex = -1;
+        }
+        renderTv();
+      }
+
+      tvRemoteBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        onRemoteClick();
+      });
+
+      if (tvScreenHit) {
+        tvScreenHit.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (tvScreenHit.disabled || tvChannelIndex < 0) return;
+          hideHint();
+          const ch = TV_CHANNELS[tvChannelIndex];
+          if (!ch || !ch.playlist || !ch.playlist.length) return;
+          startTvScreenPlaylist(ch.playlist);
+        });
+      }
+
+      const NOTE_CHARS = ["♪", "♫", "♪", "♬", "♫", "♪"];
+      NOTE_CHARS.forEach(function (ch, i) {
+        const span = document.createElement("span");
+        span.className = "music-note";
+        span.textContent = ch;
+        span.style.setProperty("--note-delay", (i * 0.38).toFixed(2) + "s");
+        span.style.setProperty("--note-x", (i - (NOTE_CHARS.length - 1) / 2) * 42 + "px");
+        notesLayer.appendChild(span);
+      });
+
+      function stopPropToAllowTap(e) {
+        e.stopPropagation();
+      }
+
+      [
+        jukeboxBtn,
+        jukePop,
+        btnPlay,
+        btnPrev,
+        btnNext,
+        tvRemoteBtn,
+        tvScreenHit,
+        sceneHotspotBtn,
+        crossHotspotBtn,
+        roomPlaceableHotspot,
+        verseWhisperToast,
+      ].forEach(function (el) {
+        if (el) el.addEventListener("pointerdown", stopPropToAllowTap);
+      });
+
+      function syncPlayLabel() {
+        btnPlay.textContent = audio.paused ? "▶" : "||";
+        btnPlay.setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+        jukeboxWrap.classList.toggle("playing", !audio.paused);
+      }
+
+      function openPop() {
+        jukePop.classList.add("open");
+      }
+
+      jukeboxBtn.addEventListener("click", function () {
+        hideHint();
+        openPop();
+        if (audio.paused) {
+          audio.play().catch(function () {});
+        } else {
+          audio.pause();
+        }
+        syncPlayLabel();
+      });
+
+      btnPlay.addEventListener("click", function () {
+        if (audio.paused) {
+          audio.play().catch(function () {});
+        } else {
+          audio.pause();
+        }
+        syncPlayLabel();
+      });
+
+      btnPrev.addEventListener("click", function () {
+        audio.currentTime = 0;
+        if (audio.paused) audio.play().catch(function () {});
+        syncPlayLabel();
+      });
+
+      btnNext.addEventListener("click", function () {
+        audio.currentTime = 0;
+        if (audio.paused) audio.play().catch(function () {});
+        syncPlayLabel();
+      });
+
+      audio.addEventListener("play", syncPlayLabel);
+      audio.addEventListener("pause", syncPlayLabel);
+      audio.addEventListener("ended", syncPlayLabel);
+      syncPlayLabel();
+
+      function zoom() {
+        const s = getComputedStyle(document.documentElement);
+        const v = parseFloat(s.getPropertyValue("--room-zoom").trim());
+        return Number.isFinite(v) ? v : 1.32;
+      }
+
+      function panLimits() {
+        const z = zoom();
+        const slack = (z - 1) / 2;
+        return {
+          maxX: slack * window.innerWidth,
+          maxY: slack * window.innerHeight,
+        };
+      }
+
+      let targetTx = 0;
+      let targetTy = 0;
+      let curTx = 0;
+      let curTy = 0;
+      let animId = null;
+      const smoothing = 0.16;
+
+      function clampPan(tx, ty) {
+        const { maxX, maxY } = panLimits();
+        return {
+          tx: Math.max(-maxX, Math.min(maxX, tx)),
+          ty: Math.max(-maxY, Math.min(maxY, ty)),
+        };
+      }
+
+      function setLookFromNormalized(nx, ny) {
+        const { maxX, maxY } = panLimits();
+        targetTx = -nx * maxX;
+        targetTy = -ny * maxY;
+      }
+
+      function updatePointerClient(clientX, clientY) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const nx = (clientX / w) * 2 - 1;
+        const ny = (clientY / h) * 2 - 1;
+        setLookFromNormalized(
+          Math.max(-1, Math.min(1, nx)),
+          Math.max(-1, Math.min(1, ny))
+        );
+      }
+
+      function hideHint() {}
+
+      function applyVars(tx, ty) {
+        roomStage.style.setProperty("--tx", tx.toFixed(2) + "px");
+        roomStage.style.setProperty("--ty", ty.toFixed(2) + "px");
+      }
+
+      function tick() {
+        curTx += (targetTx - curTx) * smoothing;
+        curTy += (targetTy - curTy) * smoothing;
+        const c = clampPan(curTx, curTy);
+        curTx = c.tx;
+        curTy = c.ty;
+        applyVars(curTx, curTy);
+        if (
+          Math.abs(targetTx - curTx) > 0.25 ||
+          Math.abs(targetTy - curTy) > 0.25
+        ) {
+          animId = requestAnimationFrame(tick);
+        } else {
+          applyVars(targetTx, targetTy);
+          curTx = targetTx;
+          curTy = targetTy;
+          animId = null;
+        }
+      }
+
+      function ensureTick() {
+        if (!animId) animId = requestAnimationFrame(tick);
+      }
+
+      function recenter() {
+        targetTx = 0;
+        targetTy = 0;
+        ensureTick();
+      }
+
+      function blocksTouchPan(t) {
+        if (
+          placeablePlacingMode &&
+          t &&
+          t.closest &&
+          t.closest(".room-placeable")
+        )
+          return true;
+        if (
+          hitPlacingMode &&
+          t &&
+          t.closest &&
+          t.closest(".room-placeable-hit")
+        )
+          return true;
+        return !!(
+          t &&
+          t.closest &&
+          (t.closest(".wall-stack") ||
+            t.closest(".tv-remote-btn") ||
+            t.closest(".tv-screen-hit") ||
+            t.closest(".scene-hotspot") ||
+            t.closest(".cross-hotspot") ||
+            t.closest(".room-placeable-hit"))
+        );
+      }
+
+      function syncPuppyPointerHover(clientX, clientY) {
+        if (!puppyWrap) return;
+        const pr = puppyWrap.getBoundingClientRect();
+        let over =
+          clientX >= pr.left &&
+          clientX <= pr.right &&
+          clientY >= pr.top &&
+          clientY <= pr.bottom;
+        if (over && sceneHotspotBtn) {
+          const sr = sceneHotspotBtn.getBoundingClientRect();
+          if (
+            clientX >= sr.left &&
+            clientX <= sr.right &&
+            clientY >= sr.top &&
+            clientY <= sr.bottom
+          )
+            over = false;
+        }
+        puppyWrap.classList.toggle("puppy-wrap--pointer-hover", over);
+      }
+
+      winEl.addEventListener(
+        "pointermove",
+        function (e) {
+          if (e.pointerType === "touch") return;
+          syncPuppyPointerHover(e.clientX, e.clientY);
+          if (placeablePlacingMode || hitPlacingMode) return;
+          updatePointerClient(e.clientX, e.clientY);
+          hideHint();
+          ensureTick();
+        },
+        { passive: true }
+      );
+
+      winEl.addEventListener("pointerleave", function () {
+        if (puppyWrap) puppyWrap.classList.remove("puppy-wrap--pointer-hover");
+        recenter();
+      });
+
+      let touchActive = false;
+      let touchOriginX = 0;
+      let touchOriginY = 0;
+      let startTx = 0;
+      let startTy = 0;
+
+      function tryRequestOrientationPermission() {
+        if (typeof DeviceOrientationEvent === "undefined") return;
+        if (typeof DeviceOrientationEvent.requestPermission !== "function") return;
+        DeviceOrientationEvent.requestPermission()
+          .then(function (state) {
+            if (state === "granted") enableOrientation();
+          })
+          .catch(function () {});
+      }
+
+      winEl.addEventListener(
+        "pointerdown",
+        function (e) {
+          if (e.pointerType !== "touch") return;
+          if (blocksTouchPan(e.target)) return;
+          tryRequestOrientationPermission();
+          touchActive = true;
+          touchOriginX = e.clientX;
+          touchOriginY = e.clientY;
+          startTx = targetTx;
+          startTy = targetTy;
+          hideHint();
+          winEl.setPointerCapture(e.pointerId);
+        },
+        { passive: true }
+      );
+
+      winEl.addEventListener(
+        "pointermove",
+        function (e) {
+          if (!touchActive || e.pointerType !== "touch") return;
+          const dx = e.clientX - touchOriginX;
+          const dy = e.clientY - touchOriginY;
+          const next = clampPan(startTx - dx, startTy - dy);
+          targetTx = next.tx;
+          targetTy = next.ty;
+          ensureTick();
+        },
+        { passive: true }
+      );
+
+      function endTouch(e) {
+        if (e.pointerType !== "touch") return;
+        touchActive = false;
+        try {
+          winEl.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+
+      winEl.addEventListener("pointerup", endTouch);
+      winEl.addEventListener("pointercancel", endTouch);
+
+      let orientListener = null;
+      function enableOrientation() {
+        if (orientListener) return;
+        orientListener = function (ev) {
+          if (touchActive) return;
+          const beta = ev.beta;
+          const gamma = ev.gamma;
+          if (beta == null || gamma == null) return;
+          const nx = Math.max(-1, Math.min(1, gamma / 35));
+          const ny = Math.max(-1, Math.min(1, (beta - 45) / 35));
+          setLookFromNormalized(nx, ny);
+          hideHint();
+          ensureTick();
+        };
+        window.addEventListener("deviceorientation", orientListener, true);
+      }
+
+      if (
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission !== "function"
+      ) {
+        enableOrientation();
+      }
+
+      window.addEventListener("resize", function () {
+        const c = clampPan(targetTx, targetTy);
+        targetTx = c.tx;
+        targetTy = c.ty;
+        curTx = c.tx;
+        curTy = c.ty;
+        applyVars(curTx, curTy);
+        ensureTick();
+      });
+
+    })();
+  </script>
+</body>
+</html>
