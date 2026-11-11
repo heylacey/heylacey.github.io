@@ -152,6 +152,11 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,6vw,4.2rem);l
 .meet .body p{color:var(--mute);margin-bottom:18px;font-size:.98rem}
 .meet .body p:first-child{color:var(--cream)}
 @media (max-width:820px){.meet{grid-template-columns:1fr}}
+.corner{display:inline-block;margin-top:10px;font-family:var(--serif);font-style:italic;font-size:1.25rem;color:#cfeccd;border-bottom:1px solid rgba(207,236,205,.3);padding-bottom:2px;transition:border-color .4s}
+.corner b{font-family:var(--sans);font-style:normal;font-weight:300;letter-spacing:-.03em}
+.corner:hover{border-color:#cfeccd}
+.also{margin-top:28px;text-align:center;font-family:var(--serif);font-style:italic;font-size:1.2rem;color:var(--mute)}
+.also a{color:var(--gold-hi);border-bottom:1px solid var(--line)}
 
 /* ── Soon & Hello ── */
 .soon{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,30px);margin-top:44px}
@@ -245,6 +250,7 @@ footer{text-align:center;padding:50px 16px 60px;font-family:var(--serif);font-st
       <div class="offer"><div class="n">v.</div><h3>Your story, told <em>right</em></h3><p>Memories, tributes, the people who matter. The stuff you don't want to lose.</p><div class="eg">Like Little Bears, Sandwiches?</div></div>
       <div class="offer"><div class="n">vi.</div><h3>Something <em>weird</em></h3><p>Doesn't fit in a box? Good. Me neither.</p><div class="eg">Like Max Retro TV, Voodoo Pin Lab</div></div>
     </div>
+    <p class="also reveal">I teach guitar and coding too. <a href="https://www.iamlaceydaisy.com/terms-conditions" target="_top">Interested in both?</a></p>
   </section>
 
   <div class="rule"></div>
@@ -259,6 +265,7 @@ footer{text-align:center;padding:50px 16px 60px;font-family:var(--serif);font-st
         <p>I take everyday things and give them a little wonder. Websites, games, music, stories. Whatever I can't stop thinking about.</p>
         <p>I wander a lot. I always find my way back.</p>
         <p>God gave me a head full of wonder. I'm just trying to use it right.</p>
+        <a class="corner" href="https://www.iamlaceydaisy.com/home" target="_top">step into <b>me.yea</b> →</a>
       </div>
     </div>
   </section>
@@ -280,7 +287,7 @@ footer{text-align:center;padding:50px 16px 60px;font-family:var(--serif);font-st
     <div class="eyebrow reveal">Say hello</div>
     <h2 class="reveal">Have a space in <em>mind</em>?</h2>
     <p class="lede reveal">Wanna build something together? Or just wanna say hi? Either way, I'd love to hear from you.</p>
-    <a class="btn reveal" href="#hello" id="mail">Say hi</a>
+    <a class="btn reveal" href="https://www.iamlaceydaisy.com/home#comp-lugmgp9y" target="_top" id="mail">Say hi</a>
   </section>
 </main>
 
@@ -334,8 +341,7 @@ ROOMS.forEach(([kind, title, line, href, thumb]) => {
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-/* Email goes here once Lacey picks the address */
-document.getElementById('mail').onclick = e => { e.preventDefault(); };
+/* Say hi opens the contract form on me.yea */
 </script>
 </body>
 </html>
