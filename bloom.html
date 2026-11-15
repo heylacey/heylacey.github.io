@@ -68,6 +68,14 @@ section.experience{height:360vh;position:relative}
 .final .name{font-family:var(--serif);font-weight:300;font-size:clamp(3.2rem,9vw,7rem);line-height:1;color:var(--cream);white-space:nowrap}
 .final .name em{font-style:italic;font-weight:400;color:var(--gold-hi)}
 .final .name .ch{display:inline-block;opacity:0;will-change:transform,opacity,filter}
+/* the name has a little glass to it: light from above, a bright top edge, a soft shadow underneath */
+.final .name .ch{color:transparent;background:linear-gradient(180deg,#fffaf0 0%,#f0ebe0 45%,#d9d1c1 100%);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 -.5px 0 rgba(255,255,255,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.55));
+  transition:translate .55s cubic-bezier(.3,1.5,.4,1),rotate .55s cubic-bezier(.3,1.5,.4,1),filter .55s ease}
+.final .name em .ch{background:linear-gradient(180deg,#f6e3b4 0%,#dab978 45%,#b89452 100%);-webkit-background-clip:text;background-clip:text}
+.final .name .ch.lit{filter:drop-shadow(0 -.5px 0 rgba(255,255,255,.55)) drop-shadow(0 10px 14px rgba(0,0,0,.6)) brightness(1.08)}
+/* hover over the name and the letters near the cursor lean away a little */
+@media (hover:hover){.final .name{pointer-events:auto}}
 .final .tag{margin-top:1rem;font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem,2.6vw,1.55rem);color:var(--mute);opacity:0}
 .wander{display:inline-flex;flex-direction:column;align-items:center;gap:.4rem;margin-top:.8rem;text-decoration:none;opacity:0;pointer-events:none;-webkit-tap-highlight-color:transparent}
 .wander.live{pointer-events:auto}
@@ -756,6 +764,19 @@ addEventListener('pageshow', e=>{ if (e.persisted){ document.querySelectorAll('.
   n.innerHTML = wrap('Lacey') + ' <em>' + wrap('Daisy') + '</em>';
 })();
 const chars=[...document.querySelectorAll('#finalName .ch')];
+/* the tilt: letters near the cursor lift a little and lean away, then settle back.
+   It uses translate/rotate, which stack on top of the reveal's transform instead of replacing it. */
+(function(){
+  const n=$('finalName');
+  if (!matchMedia('(hover:hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  n.addEventListener('pointermove', e=>chars.forEach(c=>{
+    const r=c.getBoundingClientRect(), dx=r.left+r.width/2-e.clientX, dy=r.top+r.height/2-e.clientY, p=Math.max(0,1-Math.hypot(dx,dy)/150);
+    c.style.translate = p ? `0 ${(-10*p).toFixed(2)}px` : '';
+    c.style.rotate = p ? `${((dx>0?1:-1)*7*p).toFixed(2)}deg` : '';
+    c.classList.toggle('lit', p>.35);
+  }));
+  n.addEventListener('pointerleave', ()=>chars.forEach(c=>{ c.style.translate=''; c.style.rotate=''; c.classList.remove('lit'); }));
+})();
 
 /* THE DOOR: it rises softly into focus with a moment of warm glow, the words float in after it,
    and the doorknob gives one small twinkle. */
@@ -828,7 +849,7 @@ function frame(){
     const t = span(p, .38 + i*.022, .5 + i*.022);
     c.style.opacity = t;
     c.style.transform = `translateY(${(1-t)*18}px)`;
-    c.style.filter = `blur(${(1-t)*6}px)`;
+    c.style.filter = t<1 ? `blur(${(1-t)*6}px)` : '';   /* once it's in, the glass shadow takes over */
   });
   tag.style.opacity = span(p,.68,.78);
 
