@@ -32,7 +32,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .quill-wrap{position:relative;width:min(92vw,780px);margin:0 auto 1.2rem}
 .quill{display:block;width:100%;height:auto;overflow:visible}
 #magic{position:absolute;left:-10%;top:-40%;width:120%;height:180%;pointer-events:none}
-.quill .ink{fill:var(--cream)}
+.quill .ink{fill:url(#inkGold);filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}   /* the same gold as Daisy in the name */
 .quill .glow{fill:#ffe7a6}
 #glowG{filter:url(#bloomBlur);transition:opacity .4s}
 #glowG .crisp{fill:#fff3d0;filter:none}
@@ -122,8 +122,8 @@ section.experience{height:360vh;position:relative}
 .leaving{position:fixed;inset:0;z-index:200;background:#0d0c0b;opacity:0;transition:opacity .9s ease;pointer-events:none}
 .leaving.on{opacity:1}
 #arrive{display:none;position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
-#arrive .cream{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, #fffaf0, #f6e3b4 70%)}
-#arrive .gold{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at 50% 45%, rgba(255,226,170,.85) 0%, rgba(232,182,110,.55) 40%, rgba(120,80,35,.35) 75%, rgba(13,12,11,0) 100%)}
+#arrive .cream{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, #1c1813, #0d0c0b 70%)}
+#arrive .gold{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at 50% 45%, rgba(120,98,62,.28) 0%, rgba(60,46,28,.2) 45%, rgba(13,12,11,0) 100%)}
 .arriving #arrive{display:block}
 </style>
 </head>
@@ -143,6 +143,7 @@ section.experience{height:360vh;position:relative}
     <div class="quill-wrap" id="quillWrap">
     <svg class="quill" id="quill" viewBox="0 0 1000 200" role="img" aria-label="Ready to Explore?">
       <defs>
+        <linearGradient id="inkGold" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="30" y2="185"><stop offset="0" stop-color="#f6e3b4"/><stop offset=".45" stop-color="#dab978"/><stop offset="1" stop-color="#b89452"/></linearGradient>
         <linearGradient id="revealEdge" gradientUnits="userSpaceOnUse" x1="-300" x2="-220" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
         <linearGradient id="glowBand" gradientUnits="userSpaceOnUse" x1="-500" x2="-300" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
         <filter id="wisp" x="-300" y="-300" width="1600" height="800" filterUnits="userSpaceOnUse">

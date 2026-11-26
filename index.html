@@ -85,6 +85,11 @@ em{font-style:italic;color:var(--gold-hi)}
 nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px clamp(16px,4vw,48px);
   background:linear-gradient(var(--ink) 55%, transparent)}
 nav .mark{font-family:var(--serif);font-size:1.45rem;font-weight:400}
+/* the dot on the i in Daisy is a little daisy, the same one that blooms */
+.ci{position:relative;display:inline-block}
+.ci .dd{position:absolute;left:50%;top:.12em;width:.42em;height:.42em;translate:-95% 0;pointer-events:none;
+  background:url(bloom/daisy-dot.png) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+
 nav ul{display:flex;gap:clamp(14px,2.6vw,34px);list-style:none}
 nav ul a{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--mute);transition:color .3s}
 nav ul a:hover{color:var(--gold-hi)}
@@ -201,7 +206,7 @@ footer{text-align:center;padding:50px 16px 60px;font-family:var(--serif);font-st
 
 <!-- The front door -->
 <nav>
-  <a href="#welcome" class="mark">Lacey <em>Daisy</em></a>
+  <a href="#welcome" class="mark" aria-label="Lacey Daisy">Lacey <em>Da<span class="ci">ı<i class="dd"></i></span>sy</em></a>
   <button class="menu" type="button" aria-expanded="false" aria-label="Menu">menu</button>
   <ul>
     <li><a href="#work">The Spaces</a></li>
