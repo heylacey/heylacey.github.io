@@ -12,7 +12,7 @@ try{ if (sessionStorage.getItem('ld-through')){ sessionStorage.removeItem('ld-th
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 /* Lacey's Name Emergence, re-told as the Lacey Daisy story, in the dark studio look.
-   Structure, pacing, stem, scrubbed bloom video and bloom sound are hers. */
+   Structure, pacing, stem and scrubbed bloom video are hers. */
 :root{
   --ink:#0d0c0b; --cream:#f0ebe0; --mute:#a39a89; --dim:#6e644f;
   --gold:#c9a86c; --gold-hi:#dab978; --gold-deep:#8a6424;
@@ -218,25 +218,6 @@ const cover=$('cover'), section=$('experience'),
 const clamp = (v,a=0,b=1) => Math.min(Math.max(v,a),b);
 const span = (p,a,b) => clamp((p-a)/(b-a));
 
-/* SOUND (hers) */
-const bloomSound = new Audio("sound/harp-strum.mp3");
-bloomSound.preload="auto"; bloomSound.volume=0; let soundPlayed=false;
-let soundRaf=0;
-function rampSound(to, ms, then){
-  cancelAnimationFrame(soundRaf);
-  const from=bloomSound.volume, t0=performance.now();
-  const step=now=>{ const k=Math.min((now-t0)/ms,1), e=k*k*(3-2*k);
-    bloomSound.volume=Math.max(0,Math.min(1, from+(to-from)*e));
-    if (k<1) soundRaf=requestAnimationFrame(step); else if (then) then(); };
-  soundRaf=requestAnimationFrame(step);
-}
-/* a single soft harp strum as the flower opens; it rings out on its own */
-function playBloomSound(){
-  cancelAnimationFrame(soundRaf);
-  bloomSound.pause(); bloomSound.currentTime=0; bloomSound.volume=0.4;
-  bloomSound.play().catch(()=>{});
-}
-function fadeBloomSound(){ if (!bloomSound.paused) rampSound(0, 700, ()=>bloomSound.pause()); }
 
 /* THE TITLE: a wand of light dances through the words, over and under each letter, trailing a comet tail
    and starry dust. The words emerge through a wispy edge in its wake, glowing gold before settling into cream;
@@ -761,7 +742,6 @@ function frame(){
   /* 4. come in: the little light brings the door */
   if (p>.8) doorMagic.start(); else if (p<.7) doorMagic.reset();
 
-  if (p<.06 && soundPlayed){ soundPlayed=false; fadeBloomSound(); }
 }
 addEventListener('scroll', frame, {passive:true});
 addEventListener('resize', frame);
