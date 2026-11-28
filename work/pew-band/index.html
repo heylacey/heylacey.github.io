@@ -218,7 +218,7 @@ function ks(midi,dur,damp,bright){          // Karplus-Strong plucked string
   const buf=ctx.createBuffer(1,n,sr), d=buf.getChannelData(0);
   let prev=0;
   for(let i=0;i<N;i++){const w=Math.random()*2-1; prev=prev+(w-prev)*bright; d[i]=prev;}
-  for(let i=N;i<n;i++) d[i]=damp*0.5*(d[i-N]+d[i-N-1]);
+  for(let i=N;i<n;i++){ const b=(i-N-1>=0)?d[i-N-1]:d[i-N]; d[i]=damp*0.5*(d[i-N]+b); }
   for(let i=0;i<n;i++) d[i]*=Math.min(1,(n-i)/(sr*0.06));
   ksCache[key]=buf; return buf;
 }
