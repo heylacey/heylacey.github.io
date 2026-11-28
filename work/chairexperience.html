@@ -227,6 +227,22 @@
         cursor: inherit;
     }
 
+    .btn-band {
+        display: inline-block;
+        text-decoration: none;
+        padding: 1.1rem 3.5rem;
+        border: 1px solid #D4AF37;
+        background: transparent;
+        color: #8a7227;
+        font-family: "Outfit", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.25em;
+        font-size: 0.85rem;
+        cursor: inherit;
+        transition: 0.4s;
+    }
+    .btn-band:hover { background: #D4AF37; color: #fff; }
+
     /* --- SPARKLES --- */
     .stars-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
     .star { position: absolute; background: rgba(255, 248, 230, 0.9); border-radius: 50%; }
@@ -267,6 +283,7 @@
 
     <div class="controls-footer">
         <button id="btnPlaySymphony" class="btn-symphony">Enter the Symphony</button>
+        <a class="btn-band" href="pew-band/">Play the Pew Band</a>
         <button class="btn-leave" onclick="location.reload()">Leave the Sanctuary</button>
     </div>
   </section>
