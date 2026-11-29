@@ -28,15 +28,15 @@ header p{color:var(--dim);font-size:.88rem;max-width:56ch;margin:0 auto}
 @media (max-width:1000px){.pews{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.pews{grid-template-columns:repeat(2,1fr)}}
 .pew{min-width:0;cursor:pointer;border:none;background:none;padding:0;text-align:center;display:block;width:100%}
-.stage{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;transition:transform .35s cubic-bezier(.23,1,.32,1)}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:0;transition:opacity .09s ease}
+.stage{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;mix-blend-mode:multiply}
+.stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;opacity:0;transition:opacity .12s ease}
 .stage .on{opacity:1}
-.pew.live .stage{transform:translateY(-7px) scale(1.03)}
+.pew.live .stage{transform:none}
 .plabel{display:flex;align-items:center;justify-content:center;gap:.4rem;font-family:var(--serif);font-style:italic;font-size:.92rem;color:#c6c0b8;transition:color .25s;margin-top:-.1rem}
 .pew.live .plabel,.pew.armed .plabel{color:var(--ink)}
 .dot{width:7px;height:7px;border-radius:50%;background:#ddd8d1;transition:.25s;flex:none}
-.pew.on .dot{background:var(--c)}
-.pew.live .dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.pew.live .dot{background:var(--c)}
+.pew.live .dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 40%,transparent)}
 .pew.armed{outline:1px solid var(--gold);outline-offset:4px}
 .pew[data-k="gtr"]{--c:var(--red)} .pew[data-k="hrp"]{--c:var(--orange)} .pew[data-k="pno"]{--c:var(--yellow)}
 .pew[data-k="djm"]{--c:var(--green)} .pew[data-k="flt"]{--c:var(--blue)} .pew[data-k="cel"]{--c:var(--indigo)}
@@ -113,7 +113,7 @@ p.hint{color:var(--dim);font-size:.8rem;margin-bottom:.7rem}
 
   <div class="row">
     <button class="btn go" id="play">Play</button>
-    <button class="btn" id="stopb">Stop</button>
+    <button class="btn" id="stopb">Back to the top</button>
     <span class="pos">Bar <b id="posbar">&ndash;</b> &middot; Beat <b id="posbeat">&ndash;</b> &middot; <b id="poscount">0</b> playing</span>
     <span style="flex:1"></span>
     <span class="field">Key
@@ -156,24 +156,24 @@ p.hint{color:var(--dim);font-size:.8rem;margin-bottom:.7rem}
 <script>
 /* ============ band ============ */
 const BAND=[
- {k:'gtr',name:'Guitar', rest:'gtr_rest.mp4',hold:'gtr_hold.mp4',play:'gtr_play.mp4',c:'--red',
+ {k:'gtr',name:'Guitar', empty:'gtr_empty.jpg',rest:'gtr_rest.mp4',hold:'gtr_hold.mp4',play:'gtr_play.mp4',c:'--red',
   parts:{silent:'silent',strum4:'strum on the beat',strum8:'driving eighths',swell:'one big strum a bar'},
-  vis:{silent:'rest',strum4:'play',strum8:'play',swell:'hold'}},
- {k:'hrp',name:'Harp',   rest:'hrp_rest.mp4',hold:'hrp_hold.mp4',play:'hrp_play.mp4',c:'--orange',
+  vis:{silent:'empty',strum4:'play',strum8:'play',swell:'hold'}},
+ {k:'hrp',name:'Harp',   empty:'hrp_empty.jpg',rest:'hrp_rest.mp4',hold:'hrp_hold.mp4',play:'hrp_play.mp4',c:'--orange',
   parts:{silent:'silent',arp:'arpeggio up',sparkle:'sparkle',roll:'rolled chord'},
-  vis:{silent:'rest',arp:'play',sparkle:'play',roll:'hold'}},
- {k:'pno',name:'Piano',  rest:'pno_rest.mp4',hold:'pno_hold.mp4',play:'pno_play.mp4',c:'--yellow',
+  vis:{silent:'empty',arp:'play',sparkle:'play',roll:'hold'}},
+ {k:'pno',name:'Piano',  empty:'pno_empty.jpg',rest:'pno_rest.mp4',hold:'pno_hold.mp4',play:'pno_play.mp4',c:'--yellow',
   parts:{silent:'silent',pad:'held chord',chords:'chords on 1 and 3',quarters:'chords on every beat'},
-  vis:{silent:'rest',pad:'hold',chords:'play',quarters:'play'}},
- {k:'djm',name:'Djembe', rest:'djm_rest.mp4',hold:'djm_hold.mp4',play:'djm_play.mp4',c:'--green',
+  vis:{silent:'empty',pad:'hold',chords:'play',quarters:'play'}},
+ {k:'djm',name:'Djembe', empty:'djm_empty.jpg',rest:'djm_rest.mp4',hold:'djm_hold.mp4',play:'djm_play.mp4',c:'--green',
   parts:{silent:'silent',heart:'heartbeat',drive:'eighths',downbeat:'downbeat only'},
-  vis:{silent:'rest',heart:'play',drive:'play',downbeat:'hold'}},
- {k:'flt',name:'Flute',  rest:'flt_rest.mp4',hold:'flt_hold.mp4',play:'flt_play.mp4',c:'--blue',
+  vis:{silent:'empty',heart:'play',drive:'play',downbeat:'hold'}},
+ {k:'flt',name:'Flute',  empty:'flt_empty.jpg',rest:'flt_rest.mp4',hold:'flt_hold.mp4',play:'flt_play.mp4',c:'--blue',
   parts:{silent:'silent',air:'long tone',melody:'simple melody'},
-  vis:{silent:'rest',air:'hold',melody:'play'}},
- {k:'cel',name:'Cello',  rest:'cel_rest.mp4',hold:'cel_hold.mp4',play:'cel_play.mp4',c:'--indigo',
+  vis:{silent:'empty',air:'hold',melody:'play'}},
+ {k:'cel',name:'Cello',  empty:'cel_empty.jpg',rest:'cel_rest.mp4',hold:'cel_hold.mp4',play:'cel_play.mp4',c:'--indigo',
   parts:{silent:'silent',root:'root, held',walk:'root and fifth',pulse:'pulse on the beat'},
-  vis:{silent:'rest',root:'hold',walk:'play',pulse:'play'}}
+  vis:{silent:'empty',root:'hold',walk:'play',pulse:'play'}}
 ];
 const DEF={gtr:'strum4',hrp:'silent',pno:'pad',djm:'silent',flt:'silent',cel:'root'};
 
@@ -196,11 +196,11 @@ function chordName(deg){
 const f=m=>440*Math.pow(2,(m-69)/12);
 
 /* ============ audio ============ */
-let ctx=null,bus=null,verb=null,ksCache={};
+let ctx=null,bus=null,verb=null,lim=null,ksCache={};
 function audio(){
   if(ctx) return ctx;
   ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const lim=ctx.createDynamicsCompressor();
+  lim=ctx.createDynamicsCompressor();
   lim.threshold.value=-6; lim.knee.value=6; lim.ratio.value=8;
   lim.attack.value=0.003; lim.release.value=0.25; lim.connect(ctx.destination);
   bus=ctx.createGain(); bus.gain.value=.85; bus.connect(lim);
@@ -215,7 +215,7 @@ function audio(){
   return ctx;
 }
 function ks(midi,dur,damp,bright){          // Karplus-Strong plucked string
-  const key=midi+'|'+dur.toFixed(2)+'|'+damp+'|'+bright;
+  const key=midi+'|'+dur.toFixed(2)+'|'+damp+'|'+bright+'|'+((Math.random()*4)|0);  // a player never repeats exactly
   if(ksCache[key]) return ksCache[key];
   const sr=ctx.sampleRate, n=Math.max(1,Math.floor(sr*dur)), N=Math.max(2,Math.round(sr/f(midi)));
   const buf=ctx.createBuffer(1,n,sr), d=buf.getChannelData(0);
@@ -238,6 +238,13 @@ function key_(midi,t,dur,vol){              // piano-ish
   lp.type='lowpass'; lp.frequency.setValueAtTime(3600,t); lp.frequency.exponentialRampToValueAtTime(600,t+dur*.9);
   g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.008);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  const hn=ctx.createBufferSource(), hb=ctx.createBuffer(1,1200,ctx.sampleRate), hd=hb.getChannelData(0);
+  for(let i=0;i<1200;i++) hd[i]=(Math.random()*2-1)*Math.pow(1-i/1200,5);
+  hb && (hn.buffer=hb);
+  const hg=ctx.createGain(); hg.gain.value=vol*0.35; hn.connect(hg).connect(lp); hn.start(t);
+  const o3=ctx.createOscillator(), g3=ctx.createGain();   // real strings stretch sharp
+  o3.type='sine'; o3.frequency.value=f(midi)*4.02; g3.gain.value=.07;
+  o3.connect(g3).connect(lp); o3.start(t); o3.stop(t+dur+.05);
   o.connect(lp); g2.connect(lp); lp.connect(g).connect(bus);
   o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
 }
@@ -245,9 +252,9 @@ function bow(midi,t,dur,vol){               // cello
   const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter(),v=ctx.createOscillator(),vg=ctx.createGain();
   o.type='sawtooth';o2.type='sawtooth';
   o.frequency.value=f(midi);o2.frequency.value=f(midi)*1.005;
-  v.frequency.value=5.2; vg.gain.value=1.9; v.connect(vg); vg.connect(o.frequency);
+  v.frequency.value=5.2; vg.gain.setValueAtTime(0.1,t); vg.gain.linearRampToValueAtTime(1.9,t+0.35); v.connect(vg); vg.connect(o.frequency);
   lp.type='lowpass'; lp.frequency.value=1250; lp.Q.value=.6;
-  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+.17);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+Math.min(0.06,dur*0.12));
   g.gain.setValueAtTime(vol,Math.max(t+.18,t+dur-.22));
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(lp);o2.connect(lp);lp.connect(g).connect(bus);
@@ -256,17 +263,23 @@ function bow(midi,t,dur,vol){               // cello
 function air(midi,t,dur,vol){               // flute
   const o=ctx.createOscillator(),g=ctx.createGain();
   o.type='sine'; o.frequency.value=f(midi);
+  const h2=ctx.createOscillator(),h2g=ctx.createGain();   // a sine alone is a test tone, not a flute
+  h2.type='sine'; h2.frequency.value=f(midi)*2; h2g.gain.value=vol*0.18;
+  const h3=ctx.createOscillator(),h3g=ctx.createGain();
+  h3.type='sine'; h3.frequency.value=f(midi)*3; h3g.gain.value=vol*0.06;
   const v=ctx.createOscillator(),vg=ctx.createGain(); v.frequency.value=4.6; vg.gain.value=1.3; v.connect(vg); vg.connect(o.frequency);
   const n=ctx.createBufferSource(),nb=ctx.createBuffer(1,4096,ctx.sampleRate),nd=nb.getChannelData(0);
   for(let i=0;i<4096;i++) nd[i]=Math.random()*2-1;
   n.buffer=nb; n.loop=true;
   const nf=ctx.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=f(midi)*2.2; nf.Q.value=2.2;
-  const ng=ctx.createGain(); ng.gain.value=vol*.055;
-  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+.08);
+  const ng=ctx.createGain(); ng.gain.value=vol*.13;
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+Math.min(0.045,dur*0.10));
   g.gain.setValueAtTime(vol,Math.max(t+.09,t+dur-.14));
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(bus); n.connect(nf).connect(ng).connect(g);
-  o.start(t);n.start(t);v.start(t);o.stop(t+dur+.05);n.stop(t+dur+.05);v.stop(t+dur+.05);
+  h2.connect(h2g).connect(g); h3.connect(h3g).connect(g);
+  o.start(t);n.start(t);v.start(t);h2.start(t);h3.start(t);
+  o.stop(t+dur+.05);n.stop(t+dur+.05);v.stop(t+dur+.05);h2.stop(t+dur+.05);h3.stop(t+dur+.05);
 }
 function hit(t,low,vol){                    // djembe
   const o=ctx.createOscillator(),g=ctx.createGain();
@@ -282,7 +295,7 @@ function hit(t,low,vol){                    // djembe
   n.connect(hp).connect(ng).connect(bus); n.start(t);
 }
 function ksHarp(midi,dur,damp,bright){        // gut string: soft fleshy pluck, very long ring
-  const key='h|'+midi+'|'+dur.toFixed(2)+'|'+damp+'|'+bright;
+  const key='h|'+midi+'|'+dur.toFixed(2)+'|'+damp+'|'+bright+'|'+((Math.random()*4)|0);
   if(ksCache[key]) return ksCache[key];
   const sr=ctx.sampleRate, n=Math.max(1,Math.floor(sr*dur)), N=Math.max(2,Math.round(sr/f(midi)));
   const buf=ctx.createBuffer(1,n,sr), d=buf.getChannelData(0);
@@ -322,19 +335,30 @@ function harp(midi,t,dur,vol){
 // Raw voices ran 8.9x apart; these sit 1.26x, melody forward, harp back as decoration.
 // The Vol slider on each lane multiplies on top, so nothing is taken away.
 const TRIM={gtr:1.99,hrp:3.91,pno:1.48,djm:1.00,flt:0.78,cel:0.42};
+const DJM_SPLIT=60, DJM_LOW=48, DJM_HIGH=72;   // one split, used everywhere
 const VOICE={
   gtr:(m,t,d,v)=>pluck(m,t,Math.max(d,.9),v,.994,.55),
   hrp:(m,t,d,v)=>harp(m,t,d,v),
   pno:(m,t,d,v)=>key_(m,t,Math.max(d,.5),v),
   cel:(m,t,d,v)=>bow(m,t,Math.max(d,.3),v),
   flt:(m,t,d,v)=>air(m,t,Math.max(d,.25),v),
-  djm:(m,t,d,v)=>hit(t,m<64,v)
+  djm:(m,t,d,v)=>hit(t,m<DJM_SPLIT,v)
 };
 
 /* ============ arrangement ============ */
 // returns [{beat,midi,dur,vol}] for one bar (4 beats) of chord `deg`
+function voiced(deg,centre){                 // nearest inversion to a fixed centre: no fifth leaps
+  const T=triad(deg); let best=T,bd=1e9;
+  for(const sh of [-12,0,12]) for(let inv=0;inv<3;inv++){
+    const c=T.map((m,i)=>m+sh+(i<inv?12:0)).sort((a,b)=>a-b);
+    const d=Math.abs((c[0]+c[2])/2-(centre||67));
+    if(d<bd){bd=d;best=c;}
+  }
+  return best;
+}
+const near=(m,target)=>{ while(m-(target||74)>6) m-=12; while((target||74)-m>6) m+=12; return m; };
 function partNotes(k,part,deg){
-  const T=triad(deg), out=[];
+  const T=(k==='cel'||k==='djm') ? triad(deg) : voiced(deg), out=[];
   const add=(b,m,d,v)=>out.push({beat:b,midi:m,dur:d,vol:v});
   if(part==='silent') return out;
   if(k==='gtr'){
@@ -355,13 +379,13 @@ function partNotes(k,part,deg){
     if(part==='quarters') for(let b=0;b<4;b++) T.forEach(m=>add(b,m,.85,.085));
   }
   if(k==='djm'){
-    if(part==='heart'){ add(0,48,.4,.5); add(2,72,.25,.3); }
-    if(part==='drive'){ for(let i=0;i<8;i++) add(i*.5,(i%4===0)?48:72,.22,(i%4===0)?.5:.22); }
-    if(part==='downbeat') add(0,48,.5,.55);
+    if(part==='heart'){ add(0,DJM_LOW,.4,.5); add(2,DJM_HIGH,.25,.3); }
+    if(part==='drive'){ for(let i=0;i<8;i++) add(i*.5,(i%4===0)?DJM_LOW:DJM_HIGH,.22,(i%4===0)?.5:.22); }
+    if(part==='downbeat') add(0,DJM_LOW,.5,.55);
   }
   if(k==='flt'){
-    if(part==='air') add(0,T[2]+12,3.7,.17);
-    if(part==='melody'){ add(0,T[2]+12,1.9,.18); add(2,T[1]+12,1,.16); add(3,T[0]+12,.9,.15); }
+    if(part==='air') add(0,near(T[2]),3.7,.17);
+    if(part==='melody'){ add(0,near(T[2]),1.4,.18); add(1.5,near(T[2])-2,.5,.14); add(2,near(T[1]),1,.16); add(3,near(T[0]),.9,.15); }
   }
   if(k==='cel'){
     if(part==='root') add(0,T[0]-24,3.8,.2);
@@ -386,35 +410,43 @@ BAND.forEach(b=>{
   const d=document.createElement('button');
   d.className='pew'; d.dataset.k=b.k; d.type='button';
   d.innerHTML=`<div class="stage">
-      <video class="v-rest on" src="${b.rest}" muted loop playsinline preload="auto"></video>
+      <img class="v-empty on" src="${b.empty}" alt="the ${b.name} pew, empty">
+      <video class="v-rest" src="${b.rest}" muted loop playsinline preload="auto"></video>
       <video class="v-hold" src="${b.hold}" muted loop playsinline preload="auto"></video>
       <video class="v-play" src="${b.play}" muted loop playsinline preload="auto"></video>
     </div>
     <div class="plabel"><span class="dot"></span>${b.name}</div>`;
   d.onclick=()=>{armed=b.k;paintArm();};
   el('pews').appendChild(d);
-  pewEls[b.k]={root:d,
+  pewEls[b.k]={root:d, empty:d.querySelector('.v-empty'),
     rest:d.querySelector('.v-rest'), hold:d.querySelector('.v-hold'), play:d.querySelector('.v-play'),
-    cur:'rest', timer:null};
+    cur:'empty', timer:null};
 });
 function paintArm(){ BAND.forEach(b=>pewEls[b.k].root.classList.toggle('armed',b.k===armed)); }
 function setVis(k,which){
   const e=pewEls[k]; if(!e||e.cur===which) return;
-  e.cur=which;
-  ['rest','hold','play'].forEach(n=>{
-    const v=e[n], on=(n===which);
-    v.classList.toggle('on',on);
-    if(on){ v.play().catch(()=>{}); } else { v.pause(); }
-  });
-  e.root.classList.toggle('live',which!=='rest');
+  const from=e.cur; e.cur=which;
+  const inc=e[which], outg=e[from];
+  if(outg){ outg.style.zIndex=1; outg.style.opacity=1; }     // stays solid underneath
+  inc.style.zIndex=2; inc.classList.add('on');
+  if(inc.tagName==='VIDEO') inc.play().catch(()=>{});
+  clearTimeout(e.fade);
+  e.fade=setTimeout(()=>{                                     // hide it only once covered
+    ['empty','rest','hold','play'].forEach(n=>{
+      if(n===e.cur) return;
+      const v=e[n]; v.classList.remove('on'); v.style.opacity=''; v.style.zIndex='';
+      if(v.tagName==='VIDEO') v.pause();
+    });
+  },140);
+  e.root.classList.toggle('live',which!=='empty');
 }
-const setLive=(k,on)=>setVis(k,on?'play':'rest');
+const idle=k=>parts[k]==='silent'?'empty':'rest';   // silent pew is empty; a playing part keeps Him seated
 function flash(k,ms){
   const e=pewEls[k]; setVis(k,'play');
   clearTimeout(e.timer);
   e.timer=setTimeout(()=>{
     const b=BAND.find(x=>x.k===k);
-    setVis(k, playing ? (b.vis[parts[k]]||'rest') : 'rest');
+    setVis(k, playing ? (b.vis[parts[k]]||'rest') : 'empty');
   }, ms);
 }
 
@@ -439,7 +471,10 @@ function buildLanes(){
     const L=document.createElement('div'); L.className='lane'; L.dataset.k=b.k;
     const sel=document.createElement('select');
     Object.entries(b.parts).forEach(([v,label])=>{const o=document.createElement('option');o.value=v;o.textContent=label;if(parts[b.k]===v)o.selected=true;sel.appendChild(o);});
-    sel.onchange=()=>{parts[b.k]=sel.value;L.classList.toggle('off',sel.value==='silent');setVis(b.k, playing ? (b.vis[sel.value]||'rest') : 'rest');};
+    sel.onchange=()=>{ parts[b.k]=sel.value;
+      L.classList.toggle('off',sel.value==='silent');
+      if(sel.value==='silent'){ VMODE[b.k]='empty'; clearTimeout(pewEls[b.k].settle); }
+      setVis(b.k, playing ? (sel.value==='silent'?'empty':(b.vis[sel.value]||'rest')) : 'empty'); };
     L.innerHTML=`<div class="who"><span class="sw" style="background:var(${b.c})"></span><b>${b.name}</b></div>`;
     const wrap=document.createElement('div'); wrap.appendChild(sel); L.appendChild(wrap);
     const v=document.createElement('div'); v.className='vol';
@@ -471,8 +506,8 @@ function buildKeys(){
 function hitNote(m,node){
   audio(); if(ctx.state==='suspended')ctx.resume();
   const k=armed, spb=60/bpm;
-  fireGesture(k,'play',LEAD);
-  let n=m; if(k==='cel')n-=24; if(k==='gtr')n-=12; if(k==='flt')n+=12; if(k==='djm')n=m<66?48:72;
+  fireGesture(k,'play',ctx.currentTime+LEAD);
+  let n=m; if(k==='cel')n-=24; if(k==='gtr')n-=12; if(k==='flt')n+=12; if(k==='djm')n=m<DJM_SPLIT?DJM_LOW:DJM_HIGH;
   VOICE[k](n,ctx.currentTime+.02,spb*1.6,(k==='djm'?.5:.26)*vols[k]*TRIM[k]);
   if(node){node.classList.add('hit');setTimeout(()=>node.classList.remove('hit'),120);}
 }
@@ -487,34 +522,41 @@ window.addEventListener('keydown',e=>{
 });
 
 /* ============ one note, one gesture ============ */
-// Each clip holds several gestures. These are the measured times (seconds into the clip) of
-// the ones that are cleanly isolated - enough stillness either side to show exactly one.
+// Each clip holds several gestures. These are the measured times (seconds into the clip) of the
+// ones that survive a direct test: slice LEAD before to TAIL after, and the motion peak must land
+// exactly on the note, with a quiet run-up. Picking by 'isolation' alone was not enough - it let
+// windows open on the tail of the previous gesture, putting the movement up to 170ms early.
 const GEST={
-  cel_hold:[0.333,0.625,1.792,2.375,4.042,5.542,6.167],
-  cel_play:[0.208,0.5,0.833,2.208,2.542,5.333,6.5],
-  djm_hold:[0.208,0.833,2.0,3.958,6.125,6.458],
-  djm_play:[1.667,2.0,3.875,4.5,5.667,6.375],
-  flt_hold:[0.375,6.917],
-  flt_play:[0.542,1.167,7.667],
-  gtr_hold:[0.458,0.75,1.083,2.042,2.375,4.125,4.458],
-  gtr_play:[1.625,2.125,3.458,4.5,5.0,5.75,6.583,7.125,7.625],
-  hrp_hold:[1.292,2.042,2.333,3.208,4.25,6.25,7.25],
-  hrp_play:[0.625,1.333,2.917,3.333,4.0,4.292,4.75,5.417,5.792,7.042,7.333],
-  pno_hold:[0.958,1.5,2.0,2.292,3.25,4.25,5.167,6.208,7.333],
-  pno_play:[0.542,1.542,1.875,2.208,2.917,3.917,5.333,6.208,7.458],
+  cel_hold:[0.208,0.708,1.458,2.458,2.958,3.958,4.458,4.958],
+  cel_play:[0.958,2.458,2.958,3.458,4.208,4.958,5.708,7.458],
+  djm_hold:[0.208,1.208,2.208,2.958,3.958,4.708,5.208,6.458],
+  djm_play:[0.208,1.208,1.708,2.958,3.458,4.708,5.958,6.708],
+  flt_hold:[1.208,1.708,2.208,2.958,3.458,3.958,4.958,5.458],
+  flt_play:[1.458,1.958,2.708,3.208,3.708,4.208,4.958,5.458],
+  gtr_hold:[0.708,1.208,1.958,2.458,3.208,4.458,4.958,5.458],
+  gtr_play:[0.208,0.958,2.458,3.708,5.708],
+  hrp_hold:[0.208,1.958,2.458,3.208,4.458,4.958,5.458,6.958],
+  hrp_play:[0.208,0.708,1.458,2.208,2.708,3.458,3.958,4.458],
+  pno_hold:[0.208,1.208,1.958,3.208,4.208,4.708,5.208,6.208],
+  pno_play:[0.208,0.708,1.458,2.208,2.958,3.958,4.458,4.958],
 };
 const LEAD=0.17, TAIL=0.26;   // wind-up shown before the impact, follow-through after
-const DENSE=0.42;             // notes closer together than this already read as continuous
+// Measured gesture period of each clip. Without this a clip loops at its own rate: at 76 BPM the
+// guitar strummed 40% faster than the music it was playing.
+const CLIPGAP={gtr_play:0.282,hrp_play:0.447,pno_play:0.494,djm_play:0.292,cel_play:0.517,
+               gtr_hold:0.667,hrp_hold:0.478,pno_hold:0.455,djm_hold:0.625,cel_hold:0.530};
+const DENSE_BEATS=0.6;        // eighths and faster read as continuous - in BEATS, so tempo never flips it
 
 const SAME=0.1;   // notes within a tenth of a beat are one musical event, not several:
                   // a strum sweeps its strings 12ms apart, a rolled chord 55ms, but they are one gesture
 function onsets(k,part,deg){      // note starts in a bar, clustered, with the longest duration at each
   const ns=partNotes(k,part,deg).slice().sort((a,b)=>a.beat-b.beat);
-  const out=[];
+  const out=[]; let prev=-99;
   ns.forEach(n=>{
     const last=out[out.length-1];
-    if(last && n.beat-last[0]<=SAME) last[1]=Math.max(last[1],n.dur);
-    else out.push([n.beat,n.dur]);
+    if(last && n.beat-prev<=SAME) last[1]=Math.max(last[1],n.dur);   // gap to the PREVIOUS note:
+    else out.push([n.beat,n.dur]);                                   // a 5-string strum is one event
+    prev=n.beat;
   });
   return out;
 }
@@ -524,34 +566,48 @@ function tightest(list){                     // smallest gap between onsets, in 
   return g;
 }
 let gestTimers=[];
-function fireGesture(k,which,inSeconds){
+function fireGesture(k,which,atAudio){            // atAudio is an absolute ctx time
   const e=pewEls[k], v=e[which], list=GEST[k+'_'+which];
-  if(!list||!list.length) return;
-  e.gi=((e.gi|0)+1)%list.length;
-  const imp=list[e.gi];
+  if(!list||!list.length||!ctx) return;
+  e.gi=e.gi||{}; e.gi[which]=((e.gi[which]|0)+1)%list.length;   // a cursor per clip, not shared
+  const imp=list[e.gi[which]], wantPart=parts[k];
   const t1=setTimeout(()=>{
-    setVis(k,which);
-    try{ v.currentTime=Math.max(0,imp-LEAD); }catch(err){}
-    v.play().catch(()=>{});
+    const ix=gestTimers.indexOf(t1); if(ix>=0) gestTimers.splice(ix,1);
+    if(!ctx||!playing||parts[k]!==wantPart) return;   // she changed this lane, or we stopped
+    const late=ctx.currentTime-(atAudio-LEAD);        // timers drift; the audio clock does not
+    if(late>0.25) return;                             // too stale to read as a strike
+    v.playbackRate=1;
+    const show=()=>{ v.removeEventListener('seeked',show); setVis(k,which); v.play().catch(()=>{}); };
+    v.addEventListener('seeked',show);               // never reveal a stale frame mid-seek
+    try{ v.currentTime=Math.max(0,imp-LEAD+Math.max(0,late)); }catch(err){ show(); }
+    setTimeout(()=>{ if(e.cur!==which) show(); },60);
     clearTimeout(e.settle);
-    e.settle=setTimeout(()=>{ if(playing) setVis(k,'rest'); }, (LEAD+TAIL)*1000);
-  }, Math.max(0,(inSeconds-LEAD)*1000));
+    e.settle=setTimeout(()=>{ setVis(k, playing?idle(k):'empty'); }, (LEAD+TAIL)*1000);
+  }, Math.max(0,(atAudio-ctx.currentTime-LEAD)*1000));
   gestTimers.push(t1);
+}
+
+function cutSound(){            // orphan every note already scheduled, instantly, keeping the context
+  if(!ctx||!bus) return;
+  try{ bus.disconnect(); }catch(e){}
+  bus=ctx.createGain(); bus.gain.value=.85;
+  bus.connect(lim); bus.connect(verb);
 }
 
 /* ============ transport ============ */
 function start(){
   audio(); if(ctx.state==='suspended')ctx.resume();
   playing=true; startT=ctx.currentTime+.12; schedTo=0;
-  el('play').textContent='Pause'; el('play').classList.add('playing');
+  el('play').textContent='Stop'; el('play').classList.add('playing');
   lookahead=setInterval(pump,25); pump(); draw();
 }
 function stop(){
   playing=false; clearInterval(lookahead); lookahead=null;
   if(raf)cancelAnimationFrame(raf);
   gestTimers.forEach(clearTimeout); gestTimers=[];
-  BAND.forEach(b=>{ clearTimeout(pewEls[b.k].settle); VMODE[b.k]='rest'; });
-  BAND.forEach(b=>setVis(b.k,'rest'));
+  cutSound();   // notes are scheduled ahead on the audio clock; only cutting the bus kills them
+  BAND.forEach(b=>{ clearTimeout(pewEls[b.k].settle); VMODE[b.k]='empty'; });
+  BAND.forEach(b=>setVis(b.k,'empty'));
   el('play').textContent='Play'; el('play').classList.remove('playing');
   el('posbar').textContent='-'; el('posbeat').textContent='-'; el('poscount').textContent='0';
   document.querySelectorAll('.slot').forEach(s=>s.classList.remove('now'));
@@ -571,12 +627,17 @@ function pump(){                                  // schedule bars ahead of the 
       });
       // the picture follows the notes, not the clock
       const os=onsets(b.k,part,deg);
-      if(part==='silent'||!os.length){ VMODE[b.k]='rest'; return; }
-      if(tightest(os)*spb < DENSE){ VMODE[b.k]=b.vis[part]||'play'; return; }  // already continuous
+      if(part==='silent'||!os.length){ VMODE[b.k]='empty'; return; }
+      if(tightest(os) < DENSE_BEATS){                       // already continuous
+        const clip=b.vis[part]||'play', v=pewEls[b.k][clip];
+        const want=CLIPGAP[b.k+'_'+clip];                     // run the clip at the music's rate
+        if(want) v.playbackRate=Math.max(0.5,Math.min(2, want/(tightest(os)*spb)));
+        VMODE[b.k]=clip; return;
+      }
       VMODE[b.k]='gest';
       os.forEach(([beat,dur])=>{
         const t=t0+beat*spb;
-        if(t>ctx.currentTime+LEAD) fireGesture(b.k, dur*spb>=1.2?'hold':'play', t-ctx.currentTime);
+        if(t>ctx.currentTime+LEAD) fireGesture(b.k, dur*spb>=1.2?'hold':'play', t);
       });
     });
     schedTo++;
@@ -593,8 +654,8 @@ function draw(){
     let n=0;
     BAND.forEach(b=>{
       const m=VMODE[b.k];
-      if(m && m!=='gest' && m!=='rest') setVis(b.k,m);        // continuous parts run free
-      else if(m==='rest') setVis(b.k,'rest');
+      if(m && m!=='gest' && m!=='empty') setVis(b.k,m);       // continuous parts run free
+      else if(m==='empty') setVis(b.k,'empty');
       if(parts[b.k]!=='silent') n++;
     });
     el('poscount').textContent=n;
@@ -603,7 +664,15 @@ function draw(){
 }
 el('play').onclick=()=>playing?stop():start();
 el('stopb').onclick=stop;
-el('bpm').oninput=e=>{bpm=+e.target.value;el('bpmv').textContent=bpm;if(playing){const was=true;stop();start();}};
+el('bpm').oninput=e=>{
+  const old=bpm; bpm=+e.target.value; el('bpmv').textContent=bpm;
+  if(playing&&ctx){                                  // hold the musical position, change the rate
+    const now=ctx.currentTime, beats=(now-startT)/(60/old);
+    startT = now - beats*(60/bpm);
+    schedTo = Math.ceil((now-startT)/(4*60/bpm));
+    gestTimers.forEach(clearTimeout); gestTimers=[];
+  }
+};
 el('key').onchange=e=>{KEY=+e.target.value;buildProg();buildKeys();};
 el('mode').onchange=e=>{MODE=e.target.value;buildProg();buildKeys();};
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{prog=b.dataset.preset.split(',').map(Number);buildProg();});
@@ -611,11 +680,19 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{prog=b.data
 /* ============ save / share ============ */
 function say(m){const t=el('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('show'),1700);}
 el('save').onclick=()=>{try{localStorage.setItem('pewband.song',JSON.stringify({KEY,MODE,prog,parts,vols,bpm}));say('Song saved');}catch(e){say('Could not save here');}};
-el('load').onclick=()=>{try{const s=JSON.parse(localStorage.getItem('pewband.song')||'null');
-  if(!s){say('Nothing saved yet');return;}
-  KEY=s.KEY;MODE=s.MODE;prog=s.prog;parts=s.parts;vols=s.vols;bpm=s.bpm;
-  el('key').value=KEY;el('mode').value=MODE;el('bpm').value=bpm;el('bpmv').textContent=bpm;
-  buildProg();buildLanes();buildKeys();say('Song loaded');}catch(e){say('Could not load');}};
+el('load').onclick=()=>{
+  let v; try{ v=JSON.parse(localStorage.getItem('pewband.song')||'null'); }catch(e){ v=null; }
+  if(!v){ say('Nothing saved yet'); return; }
+  const okProg = Array.isArray(v.prog)&&v.prog.length&&v.prog.every(d=>d>=1&&d<=7);
+  const okParts= v.parts&&BAND.every(b=>typeof v.parts[b.k]==='string'&&b.parts[v.parts[b.k]]);
+  const okVols = v.vols &&BAND.every(b=>Number.isFinite(+v.vols[b.k]));
+  const okKey  = Number.isInteger(v.KEY)&&v.KEY>=0&&v.KEY<12&&(v.MODE==='major'||v.MODE==='minor');
+  const okBpm  = Number.isFinite(+v.bpm)&&v.bpm>=54&&v.bpm<=140;
+  if(!(okProg&&okParts&&okVols&&okKey&&okBpm)){ say('That saved song is from an older version'); return; }
+  KEY=v.KEY; MODE=v.MODE; prog=v.prog.slice(); parts={...v.parts}; vols={...v.vols}; bpm=+v.bpm;
+  el('key').value=KEY; el('mode').value=MODE; el('bpm').value=bpm; el('bpmv').textContent=bpm;
+  buildProg(); buildLanes(); buildKeys(); say('Song loaded');
+};
 el('copy').onclick=()=>{
   const txt=prog.map((d,i)=>`${i+1}. ${chordName(d)} (${ROMAN[MODE][d-1]})`).join('\n');
   const full=`${NOTES[KEY]} ${MODE} · ${bpm} BPM\n`+txt;
@@ -626,6 +703,6 @@ el('copy').onclick=()=>{
 
 /* ============ go ============ */
 buildProg(); buildLanes(); buildKeys(); paintArm();
-window.addEventListener('load',()=>{BAND.forEach(b=>{pewEls[b.k].rest.play().catch(()=>{});});});
+window.addEventListener('load',()=>{BAND.forEach(b=>setVis(b.k,'empty'));});
 try{if(localStorage.getItem('pewband.song')) say('You have a saved song - press Load');}catch(e){}
 </script>
