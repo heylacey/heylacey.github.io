@@ -29,7 +29,7 @@ header p{color:var(--dim);font-size:.88rem;max-width:56ch;margin:0 auto}
 @media (max-width:560px){.pews{grid-template-columns:repeat(2,1fr)}}
 .pew{min-width:0;cursor:pointer;border:none;background:none;padding:0;text-align:center;display:block;width:100%}
 .stage{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;transition:transform .35s cubic-bezier(.23,1,.32,1)}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:0;transition:opacity .22s ease}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:0;transition:opacity .09s ease}
 .stage .on{opacity:1}
 .pew.live .stage{transform:translateY(-7px) scale(1.03)}
 .plabel{display:flex;align-items:center;justify-content:center;gap:.4rem;font-family:var(--serif);font-style:italic;font-size:.92rem;color:#c6c0b8;transition:color .25s;margin-top:-.1rem}
@@ -373,6 +373,7 @@ function partNotes(k,part,deg){
 
 /* ============ state ============ */
 let prog=[1,5,6,4,1,5,6,4];
+const VMODE={};   // per pew: 'rest' | a clip name (continuous) | 'gest' (one gesture per note)
 let parts=Object.assign({},DEF);
 let vols={}; BAND.forEach(b=>vols[b.k]=1);
 let armed='flt';
@@ -470,9 +471,9 @@ function buildKeys(){
 function hitNote(m,node){
   audio(); if(ctx.state==='suspended')ctx.resume();
   const k=armed, spb=60/bpm;
+  fireGesture(k,'play',LEAD);
   let n=m; if(k==='cel')n-=24; if(k==='gtr')n-=12; if(k==='flt')n+=12; if(k==='djm')n=m<66?48:72;
   VOICE[k](n,ctx.currentTime+.02,spb*1.6,(k==='djm'?.5:.26)*vols[k]*TRIM[k]);
-  flash(k,650);
   if(node){node.classList.add('hit');setTimeout(()=>node.classList.remove('hit'),120);}
 }
 window.addEventListener('keydown',e=>{
@@ -485,6 +486,59 @@ window.addEventListener('keydown',e=>{
   if(node) hitNote(+node.dataset.m,node);
 });
 
+/* ============ one note, one gesture ============ */
+// Each clip holds several gestures. These are the measured times (seconds into the clip) of
+// the ones that are cleanly isolated - enough stillness either side to show exactly one.
+const GEST={
+  cel_hold:[0.333,0.625,1.792,2.375,4.042,5.542,6.167],
+  cel_play:[0.208,0.5,0.833,2.208,2.542,5.333,6.5],
+  djm_hold:[0.208,0.833,2.0,3.958,6.125,6.458],
+  djm_play:[1.667,2.0,3.875,4.5,5.667,6.375],
+  flt_hold:[0.375,6.917],
+  flt_play:[0.542,1.167,7.667],
+  gtr_hold:[0.458,0.75,1.083,2.042,2.375,4.125,4.458],
+  gtr_play:[1.625,2.125,3.458,4.5,5.0,5.75,6.583,7.125,7.625],
+  hrp_hold:[1.292,2.042,2.333,3.208,4.25,6.25,7.25],
+  hrp_play:[0.625,1.333,2.917,3.333,4.0,4.292,4.75,5.417,5.792,7.042,7.333],
+  pno_hold:[0.958,1.5,2.0,2.292,3.25,4.25,5.167,6.208,7.333],
+  pno_play:[0.542,1.542,1.875,2.208,2.917,3.917,5.333,6.208,7.458],
+};
+const LEAD=0.17, TAIL=0.26;   // wind-up shown before the impact, follow-through after
+const DENSE=0.42;             // notes closer together than this already read as continuous
+
+const SAME=0.1;   // notes within a tenth of a beat are one musical event, not several:
+                  // a strum sweeps its strings 12ms apart, a rolled chord 55ms, but they are one gesture
+function onsets(k,part,deg){      // note starts in a bar, clustered, with the longest duration at each
+  const ns=partNotes(k,part,deg).slice().sort((a,b)=>a.beat-b.beat);
+  const out=[];
+  ns.forEach(n=>{
+    const last=out[out.length-1];
+    if(last && n.beat-last[0]<=SAME) last[1]=Math.max(last[1],n.dur);
+    else out.push([n.beat,n.dur]);
+  });
+  return out;
+}
+function tightest(list){                     // smallest gap between onsets, in beats
+  if(list.length<2) return 99;
+  let g=99; for(let i=1;i<list.length;i++) g=Math.min(g,list[i][0]-list[i-1][0]);
+  return g;
+}
+let gestTimers=[];
+function fireGesture(k,which,inSeconds){
+  const e=pewEls[k], v=e[which], list=GEST[k+'_'+which];
+  if(!list||!list.length) return;
+  e.gi=((e.gi|0)+1)%list.length;
+  const imp=list[e.gi];
+  const t1=setTimeout(()=>{
+    setVis(k,which);
+    try{ v.currentTime=Math.max(0,imp-LEAD); }catch(err){}
+    v.play().catch(()=>{});
+    clearTimeout(e.settle);
+    e.settle=setTimeout(()=>{ if(playing) setVis(k,'rest'); }, (LEAD+TAIL)*1000);
+  }, Math.max(0,(inSeconds-LEAD)*1000));
+  gestTimers.push(t1);
+}
+
 /* ============ transport ============ */
 function start(){
   audio(); if(ctx.state==='suspended')ctx.resume();
@@ -495,6 +549,8 @@ function start(){
 function stop(){
   playing=false; clearInterval(lookahead); lookahead=null;
   if(raf)cancelAnimationFrame(raf);
+  gestTimers.forEach(clearTimeout); gestTimers=[];
+  BAND.forEach(b=>{ clearTimeout(pewEls[b.k].settle); VMODE[b.k]='rest'; });
   BAND.forEach(b=>setVis(b.k,'rest'));
   el('play').textContent='Play'; el('play').classList.remove('playing');
   el('posbar').textContent='-'; el('posbeat').textContent='-'; el('poscount').textContent='0';
@@ -508,9 +564,19 @@ function pump(){                                  // schedule bars ahead of the 
     const bar=schedTo, deg=prog[((bar%prog.length)+prog.length)%prog.length];
     const t0=startT+bar*barDur;
     BAND.forEach(b=>{
-      partNotes(b.k,parts[b.k],deg).forEach(n=>{
+      const part=parts[b.k];
+      partNotes(b.k,part,deg).forEach(n=>{
         const t=t0+n.beat*spb;
         if(t>ctx.currentTime-.02) VOICE[b.k](n.midi,t,n.dur*spb,n.vol*vols[b.k]*TRIM[b.k]);
+      });
+      // the picture follows the notes, not the clock
+      const os=onsets(b.k,part,deg);
+      if(part==='silent'||!os.length){ VMODE[b.k]='rest'; return; }
+      if(tightest(os)*spb < DENSE){ VMODE[b.k]=b.vis[part]||'play'; return; }  // already continuous
+      VMODE[b.k]='gest';
+      os.forEach(([beat,dur])=>{
+        const t=t0+beat*spb;
+        if(t>ctx.currentTime+LEAD) fireGesture(b.k, dur*spb>=1.2?'hold':'play', t-ctx.currentTime);
       });
     });
     schedTo++;
@@ -525,7 +591,12 @@ function draw(){
     el('posbar').textContent=bar+1; el('posbeat').textContent=beat;
     document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('now',+s.dataset.i===slot));
     let n=0;
-    BAND.forEach(b=>{const w=b.vis[parts[b.k]]||'rest'; setVis(b.k,w); if(w!=='rest')n++;});
+    BAND.forEach(b=>{
+      const m=VMODE[b.k];
+      if(m && m!=='gest' && m!=='rest') setVis(b.k,m);        // continuous parts run free
+      else if(m==='rest') setVis(b.k,'rest');
+      if(parts[b.k]!=='silent') n++;
+    });
     el('poscount').textContent=n;
   }
   raf=requestAnimationFrame(draw);
