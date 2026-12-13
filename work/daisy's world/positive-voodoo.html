@@ -62,7 +62,8 @@ main{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax
 .win{position:relative;flex:0 1 calc(var(--row) * 5);min-height:calc(var(--row) * 1.5);height:calc(var(--row) * 5);overflow:hidden;touch-action:none;cursor:grab;
   -webkit-mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
 .win.grabbing{cursor:grabbing}
-.hl{position:absolute;left:0;right:0;top:50%;height:var(--row);translate:0 -50%;border-radius:12px;background:rgba(201,168,108,.08);pointer-events:none}
+.guide:not(.picked) .hl{opacity:0}
+.hl{transition:opacity .6s ease;position:absolute;left:0;right:0;top:50%;height:var(--row);translate:0 -50%;border-radius:12px;background:rgba(201,168,108,.08);pointer-events:none}
 .row{position:absolute;left:0;right:0;top:50%;height:var(--row);margin-top:calc(var(--row) / -2);display:flex;align-items:center;gap:12px;
   padding:6px 10px 6px 6px;text-align:left;color:var(--mute);will-change:transform,opacity;transition:color .5s ease}
 .row img{flex:none;width:38px;height:50px;object-fit:contain;pointer-events:none;-webkit-user-drag:none;filter:saturate(var(--sat,.6));opacity:var(--io,.6)}
@@ -310,8 +311,10 @@ const wix = code => `https://static.wixstatic.com/media/0caac7_${code}~mv2.png`;
 const CELEBRATION = 'https://video.wixstatic.com/video/0caac7_a440a0791c5c464f97c0ab2f8701c687/1080p/mp4/file.mp4';
 
 const BACKDROP = { src: wix('9e190e4432fa4862aa13127bd2dfcd1d'), w: 1672, h: 941, TABLE_EDGE: .655 };
+/* The doll that greets people when the page opens. It is not in the list below. */
+const OPENING_DOLL = { name: 'The Original', src: wix('81c058182642490b97db744e197aa517') };
+
 const DOLLS = [
-  { name: 'The Original',         src: wix('81c058182642490b97db744e197aa517') },   // first doll = the one the page opens on
   { name: 'Porcelain Undertaker', src: wix('e37b6f505f0f431881abdf2a2f6fa883') },
   { name: 'Cherry Diner Ghost',   src: wix('adb45fc334fe45f2af4293a600e32d3a') },
   { name: 'Desert Roadrunner',    src: wix('baa439faa1b747f5a09ea1437c2262bc') },
@@ -368,7 +371,7 @@ const stage=$('stage'), frame=$('frame'), rig=$('rig'), img=$('dollImg'), pinsEl
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-DOLLS.forEach(d => d.id = slug(d.name));
+DOLLS.forEach(d => d.id = slug(d.name)); OPENING_DOLL.id = 'opening';
 const fruitById = Object.fromEntries(FRUITS.map(f=>[f.id,f]));
 function shade(hex, k){ // k<0 darker, k>0 lighter
   const n=parseInt(hex.slice(1),16), r=n>>16, g=n>>8&255, b=n&255;
@@ -457,7 +460,8 @@ $('cushion').innerHTML = FRUITS.map(f=>
 $('dots').innerHTML = FRUITS.map(f=>`<i style="--c:${f.color}" title="${f.name}"></i>`).join('');
 
 /* ---------- state ---------- */
-let cur = 0;                       // which doll
+let cur = -1;                      // which doll (-1 = the opening doll)
+const doll = () => cur<0 ? OPENING_DOLL : DOLLS[cur];
 const placed = {};                 // doll id -> [{f,u,v,a,el}]
 const order = {};                  // fruit id -> shuffled curse order
 const spent = {};                  // fruit id -> how many read so far
@@ -527,19 +531,20 @@ function randomSpot(){
 /* ---------- choose a doll ---------- */
 let swapT=0;
 function showDoll(i, first){
-  cur = (i+DOLLS.length)%DOLLS.length;
-  const d = DOLLS[cur];
+  cur = i<0 ? -1 : (i+DOLLS.length)%DOLLS.length;
+  const d = doll();
+  $('guide').classList.toggle('picked', cur>=0);
   rows.forEach((h,k)=>h.setAttribute('aria-current', k===cur));
   rig.classList.remove('ready'); $('caption').style.opacity=0; $('say').classList.remove('on');
   clearTimeout(swapT);
   swapT=setTimeout(()=>{
     pinsEl.innerHTML=''; img.src=d.src; $('caption').textContent=d.name;
   }, first?0:650);
-  if(!first) history.replaceState(null,'','#'+d.id);
+  if(!first && cur>=0) history.replaceState(null,'','#'+d.id);
 }
 img.addEventListener('load',()=>{
   readMask(); layout();
-  (placed[DOLLS[cur].id]||[]).forEach(p=>{ p.el=makeStuck(p,true) });
+  (placed[doll().id]||[]).forEach(p=>{ p.el=makeStuck(p,true) });
   requestAnimationFrame(()=>{ rig.classList.add('ready'); $('caption').style.opacity=1; });
   tally();
   if(!used) setTimeout(()=>{ if(used) return; stage.classList.add('hinting'); $('hint').classList.add('on'); }, 1600);
@@ -571,13 +576,14 @@ function guideFrame(now){
     el.style.visibility = ad>half ? 'hidden' : 'visible';
     const near=clamp(1-ad,0,1);
     el.style.setProperty('--io',(.55+.45*near).toFixed(2)); el.style.setProperty('--sat',(.6+.4*near).toFixed(2));
-    el.classList.toggle('on', ad<.5);
+    el.classList.toggle('on', ad<.5 && cur>=0);
   });
   requestAnimationFrame(guideFrame);
 }
 requestAnimationFrame(guideFrame);
-$('up').addEventListener('click',()=>goDoll(gtgt-1));
-$('down').addEventListener('click',()=>goDoll(gtgt+1));
+// from the opening doll, the first arrow press picks the doll already in the slot
+$('up').addEventListener('click',()=>goDoll(cur<0?gtgt:gtgt-1));
+$('down').addEventListener('click',()=>goDoll(cur<0?gtgt:gtgt+1));
 win.addEventListener('pointerdown',e=>{
   gdrag={x:e.clientX,y:e.clientY,p0:gpos,t:performance.now(),v:0,l:0,moved:false,row:e.target.closest('.row')};
   win.setPointerCapture(e.pointerId);
@@ -713,7 +719,7 @@ function showTip(t){
   setTimeout(()=>{ h.classList.remove('on'); setTimeout(()=>stage.classList.remove('hinting'),900); }, 4200);
 }
 function stick(f,u,v,a){
-  const list = placed[DOLLS[cur].id] ||= [];
+  const list = placed[doll().id] ||= [];
   const p={f:f.id,u,v,a}; p.el=makeStuck(p,false); list.push(p);
   requestAnimationFrame(()=>requestAnimationFrame(()=>p.el.classList.add('sunk')));
   setTimeout(()=>{
@@ -721,7 +727,7 @@ function stick(f,u,v,a){
     pinsEl.appendChild(r); setTimeout(()=>r.remove(),1200);
     react(f,u,v);
     // the ninth pin: no curse this time, straight to the celebration
-    if(tally() && !celebrated[DOLLS[cur].id]){ celebrated[DOLLS[cur].id]=true; setTimeout(celebrate,350); }
+    if(tally() && !celebrated[doll().id]){ celebrated[doll().id]=true; setTimeout(celebrate,350); }
     else speak(f);
     Snd.poke(FRUITS.indexOf(f)); Snd.move(f.move);
     if(!tipShown){ tipShown=true; setTimeout(()=>showTip('Drag a pin’s head to twist it'), 2600); }
@@ -748,13 +754,13 @@ function speak(f, text){
   return text;
 }
 function tally(){
-  const list=placed[DOLLS[cur].id]||[], have=new Set(list.map(p=>p.f));
+  const list=placed[doll().id]||[], have=new Set(list.map(p=>p.f));
   [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',have.has(FRUITS[i].id)));
   $('tallyText').textContent=`${have.size} of 9 fruits on this doll`;
   const all=have.size===FRUITS.length;
   $('glow').classList.toggle('on',all);
   if(have.size>=7) warmVideo();
-  if(!all) celebrated[DOLLS[cur].id]=false;
+  if(!all) celebrated[doll().id]=false;
   return all;
 }
 
@@ -881,12 +887,12 @@ stage.addEventListener('pointerup',e=>{
 
 /* ---------- pulling pins out ---------- */
 function pullOne(p, instant){
-  const list=placed[DOLLS[cur].id]||[]; const i=list.indexOf(p); if(i>-1) list.splice(i,1);
+  const list=placed[doll().id]||[]; const i=list.indexOf(p); if(i>-1) list.splice(i,1);
   if(instant){ p.el.remove(); } else { p.el.classList.add('out'); setTimeout(()=>p.el.remove(),400); Snd.pop(.7); }
   tally();
 }
 $('pull').addEventListener('click',()=>{
-  const list=[...(placed[DOLLS[cur].id]||[])]; if(!list.length) return;
+  const list=[...(placed[doll().id]||[])]; if(!list.length) return;
   list.forEach((p,i)=>setTimeout(()=>pullOne(p),i*70));
   setTimeout(()=>{ if(!reduce){ gigUntil=performance.now()+700; gigAmp=4*fh/600; } SC.vel+=1.2; }, list.length*70+150);
   setTimeout(()=>{ const q=$('quote'); q.classList.add('leave'); $('who').style.opacity=0; $('tint').classList.remove('on');
@@ -901,8 +907,8 @@ paintSnd();
 
 /* ---------- start ---------- */
 const fromHash=DOLLS.findIndex(d=>d.id===location.hash.slice(1));
-const start=fromHash>-1?fromHash:0;
-gpos=gtgt=glast=start;
+const start=fromHash;              // -1 = open on the opening doll
+gpos=gtgt=glast=Math.max(0,start);
 showDoll(start, true);
 }
 </script>
