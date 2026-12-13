@@ -28,6 +28,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* ---------- the room ---------- */
 .room{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse 60% 62% at 50% 50%,#211b13 0%,#15120d 45%,var(--ink) 82%)}
+.backdrop{position:absolute;inset:0;background-repeat:no-repeat;background-size:cover;background-position:center 70%;opacity:0;transition:opacity 1.8s ease}
+.backdrop.on{opacity:1}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,12,11,.55) 0%,rgba(13,12,11,.1) 30%,rgba(13,12,11,.1) 68%,rgba(13,12,11,.5) 100%),linear-gradient(rgba(13,12,11,.35),rgba(13,12,11,0) 30%,rgba(13,12,11,0) 70%,rgba(13,12,11,.55))}
 .candle{position:absolute;left:50%;top:48%;width:90vmin;height:90vmin;translate:-50% -50%;border-radius:50%;
   background:radial-gradient(circle,rgba(218,185,120,.12) 0%,rgba(218,185,120,.04) 38%,transparent 62%);animation:flicker 9s ease-in-out infinite}
 .tint{position:absolute;left:50%;top:48%;width:80vmin;height:80vmin;translate:-50% -50%;border-radius:50%;
@@ -195,7 +198,7 @@ main{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax
 </style>
 </head>
 <body>
-<div class="room" aria-hidden="true"><div class="candle"></div><div class="tint" id="tint"></div><div class="vignette"></div></div>
+<div class="room" aria-hidden="true"><div class="backdrop" id="backdrop"></div><div class="shade"></div><div class="candle"></div><div class="tint" id="tint"></div><div class="vignette"></div></div>
 <div class="grain" aria-hidden="true"></div>
 
 <!-- pin colours live here, one gradient per fruit, made by the script -->
@@ -264,6 +267,11 @@ main{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax
    the Wix image code (the part between "0caac7_" and "~mv2").
    ========================================================= */
 const wix = code => `https://static.wixstatic.com/media/0caac7_${code}~mv2.png`;
+
+/* The room behind everything: the workshop table. TABLE_EDGE is how far down
+   the picture the front edge of the tabletop sits (0 = top, 1 = bottom),
+   so the doll can stand right on it. */
+const BACKDROP = { src: wix('9e190e4432fa4862aa13127bd2dfcd1d'), w: 1672, h: 941, TABLE_EDGE: .655 };
 const DOLLS = [
   { name: 'Porcelain Undertaker', src: wix('e37b6f505f0f431881abdf2a2f6fa883') },
   { name: 'Cherry Diner Ghost',   src: wix('adb45fc334fe45f2af4293a600e32d3a') },
@@ -436,9 +444,23 @@ function layout(){
   const fw = fh*aspect;
   Object.assign(frame.style,{width:fw+'px',height:fh+'px',left:(r.width-fw)/2+'px',top:Math.max(6,(r.height-cap-fh)/2)+'px'});
   L = clamp(fh*.2, 54, 124);
+  placeBackdrop();
   document.documentElement.style.setProperty('--L', L+'px');
 }
 new ResizeObserver(layout).observe(stage);
+
+/* size the backdrop so the doll's feet land on the tabletop */
+const bd=$('backdrop');
+function placeBackdrop(){
+  const vw=innerWidth, vh=innerHeight, B=BACKDROP, fr=frame.getBoundingClientRect();
+  const feet=clamp(fr.top+fr.height*.95, vh*.3, vh*.92);
+  const want=feet+ (vh-feet)*.12;            // table edge a touch below the feet
+  const s=Math.max(vw/B.w, vh/B.h, want/(B.TABLE_EDGE*B.h), (vh-want)/((1-B.TABLE_EDGE)*B.h));
+  const W=B.w*s, H=B.h*s, top=clamp(want-B.TABLE_EDGE*H, vh-H, 0);
+  bd.style.backgroundSize=`${W}px ${H}px`;
+  bd.style.backgroundPosition=`${(vw-W)/2}px ${top}px`;
+}
+{ const im=new Image(); im.onload=()=>{ bd.style.backgroundImage=`url("${BACKDROP.src}")`; placeBackdrop(); requestAnimationFrame(()=>bd.classList.add('on')); }; im.src=BACKDROP.src; }
 
 /* ---------- read the doll's outline so pins only stick to the doll ---------- */
 function readMask(){
