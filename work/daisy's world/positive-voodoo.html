@@ -689,8 +689,10 @@ function stick(f,u,v,a){
   setTimeout(()=>{
     const r=document.createElement('div'); r.className='ripple'; r.style.cssText=`left:${u*100}%;top:${v*100}%;--c:${f.color}`;
     pinsEl.appendChild(r); setTimeout(()=>r.remove(),1200);
-    react(f,u,v); speak(f);
-    if(tally() && !celebrated[DOLLS[cur].id]){ celebrated[DOLLS[cur].id]=true; setTimeout(celebrate,1600); }
+    react(f,u,v);
+    // the ninth pin: no curse this time, straight to the celebration
+    if(tally() && !celebrated[DOLLS[cur].id]){ celebrated[DOLLS[cur].id]=true; setTimeout(celebrate,350); }
+    else speak(f);
     Snd.poke(FRUITS.indexOf(f)); Snd.move(f.move);
     if(!tipShown){ tipShown=true; setTimeout(()=>showTip('Drag a pin’s head to twist it'), 2600); }
   },140);
@@ -721,7 +723,6 @@ function tally(){
   $('tallyText').textContent=`${have.size} of 9 fruits on this doll`;
   const all=have.size===FRUITS.length;
   $('blessed').innerHTML= all ? `Fully cursed with the fruit of the Spirit. There is no law against such things.<small>Galatians 5:22–23</small>` : '';
-  if(all && !$('blessed').classList.contains('on')) Snd.blessed();
   $('blessed').classList.toggle('on',all); $('glow').classList.toggle('on',all);
   if(have.size>=7) warmVideo();
   if(!all) celebrated[DOLLS[cur].id]=false;
