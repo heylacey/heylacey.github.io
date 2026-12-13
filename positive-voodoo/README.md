@@ -1,4 +1,4 @@
-# Positive Voodoo
+# All New VooDoo
 
 Pin a fruit of the Spirit into a hand-stitched doll and get cursed with something kind.
 

@@ -1,5 +1,5 @@
 /*
-  Positive Voodoo — Wix custom element
+  All New VooDoo — Wix custom element
   In Wix: Add > Embed Code > Custom Element, then "Choose Source":
     Server URL: https://heylacey.github.io/positive-voodoo/positive-voodoo.js
     Tag name:   positive-voodoo
@@ -21,7 +21,7 @@
           ':host{display:block;width:100%;height:100%;min-height:520px;background:#0d0c0b;overflow:hidden}' +
           'iframe{display:block;width:100%;height:100%;border:0}' +
         '</style>' +
-        '<iframe src="' + src + '" title="Positive Voodoo" ' +
+        '<iframe src="' + src + '" title="All New VooDoo" ' +
           'allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>';
     }
   }
