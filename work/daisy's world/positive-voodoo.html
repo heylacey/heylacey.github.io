@@ -107,6 +107,15 @@ main{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax
 @keyframes eq{50%{transform:scaleY(.4)}}
 .htop{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 
+.party{position:fixed;inset:0;z-index:80;background:#000;opacity:0;pointer-events:none;transition:opacity .7s ease;display:grid;place-items:center}
+.party.on{opacity:1;pointer-events:auto}
+.party video{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .9s ease}
+.party.play video{opacity:1}
+.party .skip{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));font-family:var(--serif);font-style:italic;font-size:1.05rem;
+  color:var(--mute);padding:10px 16px;border-radius:999px;border:1px solid rgba(201,168,108,.25);background:rgba(0,0,0,.4);opacity:0;transition:opacity .6s ease 1.2s,color .4s ease}
+.party.play .skip{opacity:1}
+.party .skip:hover{color:var(--gold-hi)}
+
 /* ---------- pins ---------- */
 .pin{position:absolute;width:0;height:0;transform:rotate(var(--a,0deg));pointer-events:none}
 .sheath{position:absolute;bottom:0;left:calc(var(--L) * -.25);width:calc(var(--L) * .5);height:var(--L);overflow:hidden;pointer-events:auto;cursor:grab}
@@ -258,6 +267,7 @@ main{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax
 </div>
 
 <div class="float" id="float" aria-hidden="true"></div>
+<div class="party" id="party" aria-hidden="true"><video id="partyVid" playsinline preload="none"></video><button class="skip" id="skip" type="button">Skip</button></div>
 
 <script>
 {
@@ -271,6 +281,9 @@ const wix = code => `https://static.wixstatic.com/media/0caac7_${code}~mv2.png`;
 /* The room behind everything: the workshop table. TABLE_EDGE is how far down
    the picture the front edge of the tabletop sits (0 = top, 1 = bottom),
    so the doll can stand right on it. */
+/* The celebration video that plays when all nine pins are in one doll */
+const CELEBRATION = 'https://video.wixstatic.com/video/0caac7_a440a0791c5c464f97c0ab2f8701c687/1080p/mp4/file.mp4';
+
 const BACKDROP = { src: wix('9e190e4432fa4862aa13127bd2dfcd1d'), w: 1672, h: 941, TABLE_EDGE: .655 };
 const DOLLS = [
   { name: 'Porcelain Undertaker', src: wix('e37b6f505f0f431881abdf2a2f6fa883') },
@@ -676,7 +689,8 @@ function stick(f,u,v,a){
   setTimeout(()=>{
     const r=document.createElement('div'); r.className='ripple'; r.style.cssText=`left:${u*100}%;top:${v*100}%;--c:${f.color}`;
     pinsEl.appendChild(r); setTimeout(()=>r.remove(),1200);
-    react(f,u,v); speak(f); tally();
+    react(f,u,v); speak(f);
+    if(tally() && !celebrated[DOLLS[cur].id]){ celebrated[DOLLS[cur].id]=true; setTimeout(celebrate,1600); }
     Snd.poke(FRUITS.indexOf(f)); Snd.move(f.move);
     if(!tipShown){ tipShown=true; setTimeout(()=>showTip('Drag a pin’s head to twist it'), 2600); }
   },140);
@@ -709,7 +723,32 @@ function tally(){
   $('blessed').innerHTML= all ? `Fully cursed with the fruit of the Spirit. There is no law against such things.<small>Galatians 5:22–23</small>` : '';
   if(all && !$('blessed').classList.contains('on')) Snd.blessed();
   $('blessed').classList.toggle('on',all); $('glow').classList.toggle('on',all);
+  if(have.size>=7) warmVideo();
+  if(!all) celebrated[DOLLS[cur].id]=false;
+  return all;
 }
+
+/* ---------- the celebration: fade to black, play the video, fade back ---------- */
+const celebrated={}, party=$('party'), vid=$('partyVid');
+function warmVideo(){ if(!vid.src){ vid.preload='auto'; vid.src=CELEBRATION; vid.load(); } }
+function celebrate(){
+  warmVideo();
+  party.setAttribute('aria-hidden','false'); party.classList.add('on');
+  setTimeout(()=>{
+    vid.currentTime=0; vid.muted=false;
+    const go=vid.play();
+    if(go && go.catch) go.catch(()=>{ vid.muted=true; vid.play().catch(()=>{}); });
+    party.classList.add('play');
+  },750);
+}
+function endParty(){
+  if(!party.classList.contains('on')) return;
+  party.classList.remove('play');
+  setTimeout(()=>{ vid.pause(); party.classList.remove('on'); party.setAttribute('aria-hidden','true'); SC.vel+=1.5; },900);
+}
+vid.addEventListener('ended',endParty);
+$('skip').addEventListener('click',endParty);
+addEventListener('keydown',e=>{ if(e.key==='Escape') endParty(); });
 
 /* ---------- dragging ---------- */
 let drag=null;
