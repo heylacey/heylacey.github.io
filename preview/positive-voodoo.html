@@ -106,8 +106,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,340px);grid-t
 
 /* ---------- pins ---------- */
 .pin{position:absolute;width:0;height:0;transform:rotate(var(--a,0deg));pointer-events:none}
-.sheath{position:absolute;bottom:0;left:calc(var(--L) * -.14);width:calc(var(--L) * .28);height:var(--L);overflow:hidden;pointer-events:auto;cursor:grab}
-.pin svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;
+.sheath{position:absolute;bottom:0;left:calc(var(--L) * -.25);width:calc(var(--L) * .5);height:var(--L);overflow:hidden;pointer-events:auto;cursor:grab}
+.pin svg{position:absolute;left:22%;top:0;width:56%;height:100%;display:block;overflow:visible;
   transition:transform .16s cubic-bezier(.55,0,.95,.45);filter:drop-shadow(2px 5px 4px rgba(0,0,0,.55))}
 .pin.sunk svg{transform:translateY(calc(var(--L) * .22))}
 .pin.out svg{transition:transform .35s cubic-bezier(.2,.7,.3,1),opacity .35s ease;transform:translateY(calc(var(--L) * -.25));opacity:0}
