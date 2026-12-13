@@ -652,7 +652,7 @@ function sass(u,v){
 /* ---------- doll physics: springs, so every move eases out ---------- */
 const S = (k,c,rest=0)=>({v:rest,vel:0,k,c,rest,k0:k,c0:c});
 const R=S(170,9), X=S(170,11), SX=S(260,13,1), SY=S(260,13,1), SC=S(300,14,1);
-let hopY=0, hopV=0, gigUntil=0, gigAmp=0, tuneUntil=0, last=performance.now();
+let floatK=0, hopY=0, hopV=0, gigUntil=0, gigAmp=0, tuneUntil=0, last=performance.now();
 function tune(s,k,c,ms){ s.k=k; s.c=c; tuneUntil=Math.max(tuneUntil,performance.now()+ms); }
 function tick(now){
   const dt=Math.min(.033,(now-last)/1000); last=now;
@@ -661,10 +661,14 @@ function tick(now){
   if(hopY<0||hopV<0){ hopV+=fh*7*dt; hopY+=hopV*dt; if(hopY>=0){ SY.vel-=Math.min(5,hopV/fh*2.2); SX.vel+=Math.min(3.5,hopV/fh*1.4); hopY=0; hopV=0; } }
   let gx=0, gr=0;
   if(now<gigUntil){ const k=(gigUntil-now)/700; gx=Math.sin(now/22)*gigAmp*k; gr=Math.sin(now/31)*gigAmp*.35*k; }
+  // the idle float: drifts up and down while the doll is calm, settles when a pin goes in
+  const calm = Math.abs(R.vel)<6 && Math.abs(X.vel)<8 && Math.abs(SY.vel)<.08 && Math.abs(SC.vel)<.08 && hopY===0 && now>gigUntil;
+  floatK += ((calm && !reduce ? 1 : 0) - floatK) * Math.min(1, dt*(calm ? .7 : 7));
+  const floatY = -(Math.sin(now/1000*1.25 - Math.PI/2)*.5+.5) * fh*.018 * floatK;
   const t=now/1000, breath = reduce?0:Math.sin(t*1.7)*.006, idle = reduce?0:Math.sin(t*.6)*.5;
   const sx=SX.v*SC.v*(1-breath*.5), sy=SY.v*SC.v*(1+breath);
-  rig.style.transform=`translate(${X.v+gx}px,${hopY}px) rotate(${R.v+gr+idle}deg) scale(${sx},${sy})`;
-  const lift=clamp(-hopY/fh*3,0,.6);
+  rig.style.transform=`translate(${X.v+gx}px,${hopY+floatY}px) rotate(${R.v+gr+idle}deg) scale(${sx},${sy})`;
+  const lift=clamp(-(hopY+floatY)/fh*3,0,.6);
   $('shadow').style.transform=`translateX(${X.v*.6}px) scale(${(1-lift*.5)*sx},${1-lift*.4})`;
   $('shadow').style.opacity=1-lift*.8;
   requestAnimationFrame(tick);
