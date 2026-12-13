@@ -78,17 +78,17 @@ main{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr) minmax
 .glow.on{opacity:1}
 .pins{position:absolute;inset:0}
 .caption{position:absolute;left:0;right:0;bottom:0;text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(1.05rem,1.8vw,1.3rem);color:var(--mute);transition:opacity .5s ease}
-.hint{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;text-align:center;font-family:var(--serif);font-style:italic;
+.hint{position:absolute;left:50%;bottom:-4px;translate:-50% 0;pointer-events:none;text-align:center;font-family:var(--serif);font-style:italic;
   font-size:clamp(1.1rem,2vw,1.4rem);color:var(--cream);text-shadow:0 2px 18px #000,0 0 4px #000;opacity:0;transition:opacity 1.2s ease;white-space:nowrap}
 .hint.on{opacity:.9}
-.hint small{display:block;font-family:var(--sans);font-style:normal;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:8px}
+.hint small{display:none;font-family:var(--sans);font-style:normal;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:8px}
 
 /* ---------- pins ---------- */
 .pin{position:absolute;width:0;height:0;transform:rotate(var(--a,0deg));pointer-events:none}
 .sheath{position:absolute;bottom:0;left:calc(var(--L) * -.14);width:calc(var(--L) * .28);height:var(--L);overflow:hidden;pointer-events:auto;cursor:grab}
 .pin svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;
   transition:transform .16s cubic-bezier(.55,0,.95,.45);filter:drop-shadow(2px 5px 4px rgba(0,0,0,.55))}
-.pin.sunk svg{transform:translateY(calc(var(--L) * .3))}
+.pin.sunk svg{transform:translateY(calc(var(--L) * .22))}
 .pin.out svg{transition:transform .35s cubic-bezier(.2,.7,.3,1),opacity .35s ease;transform:translateY(calc(var(--L) * -.25));opacity:0}
 .pin.tap svg{animation:wig .5s ease}
 @keyframes wig{0%,100%{rotate:0deg}25%{rotate:-6deg}60%{rotate:4deg}}
@@ -127,11 +127,11 @@ main{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr) minmax
 .tray{max-width:1240px;width:100%;margin:8px auto 0;display:flex;align-items:flex-end;gap:16px}
 .cushion{position:relative;flex:1;display:flex;justify-content:center;gap:clamp(4px,1.2vw,16px);padding:0 14px;overflow-x:auto;scrollbar-width:none}
 .cushion::-webkit-scrollbar{display:none}
-.cushion::after{content:'';position:absolute;left:0;right:0;bottom:22px;height:34px;border-radius:17px;z-index:0;pointer-events:none;
+.cushion::after{content:'';position:absolute;left:0;right:0;bottom:22px;height:40px;border-radius:20px;z-index:0;pointer-events:none;
   background:linear-gradient(180deg,#3a1f22 0%,#24130f 55%,#160c0a 100%);box-shadow:inset 0 1px 0 rgba(255,220,180,.12),0 12px 26px rgba(0,0,0,.5);
   outline:1px dashed rgba(201,168,108,.35);outline-offset:-6px}
 .slot{position:relative;z-index:1;flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;touch-action:pan-x;cursor:grab}
-.slot .stand{position:relative;width:24px;height:68px;transition:transform .4s cubic-bezier(.3,.7,.2,1)}
+.slot .stand{position:relative;width:30px;height:84px;transition:transform .4s cubic-bezier(.3,.7,.2,1)}
 .slot .stand svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 4px 3px rgba(0,0,0,.6))}
 .slot:hover .stand{transform:translateY(-5px)}
 .slot.sel .stand{transform:translateY(-9px)}
@@ -302,7 +302,8 @@ $('defs').insertAdjacentHTML('beforeend', FRUITS.map(f=>`
 
 /* one pin drawing: head on top, needle tip at the very bottom */
 const pinSVG = f => `<svg viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M13.1 24 L14.9 24 L14.5 95 L14 100 L13.5 95 Z" fill="url(#steel)"/>
+  <path d="M12.4 24 L15.6 24 L15.1 93 L14 100 L12.9 93 Z" fill="url(#steel)"/>
+  <path d="M13.6 26 L14.3 26 L14.1 92 Z" fill="#fff" opacity=".5"/>
   <ellipse cx="14" cy="24.5" rx="3.6" ry="1.6" fill="${shade(f.color,-.6)}" opacity=".8"/>
   <circle cx="14" cy="13" r="11.5" fill="url(#h-${f.id})"/>
   <ellipse cx="10" cy="8.5" rx="4" ry="2.8" fill="#fff" opacity=".55" transform="rotate(-30 10 8.5)"/>
@@ -344,7 +345,7 @@ function layout(){
   fh = Math.max(120, Math.min(r.height - cap - 16, (r.width*.92)/aspect));
   const fw = fh*aspect;
   Object.assign(frame.style,{width:fw+'px',height:fh+'px',left:(r.width-fw)/2+'px',top:Math.max(6,(r.height-cap-fh)/2)+'px'});
-  L = clamp(fh*.17, 46, 112);
+  L = clamp(fh*.2, 54, 124);
   document.documentElement.style.setProperty('--L', L+'px');
 }
 new ResizeObserver(layout).observe(stage);
@@ -388,7 +389,7 @@ img.addEventListener('load',()=>{
   (placed[DOLLS[cur].id]||[]).forEach(p=>{ p.el=makeStuck(p,true) });
   requestAnimationFrame(()=>{ rig.classList.add('ready'); $('caption').style.opacity=1; });
   tally();
-  if(!used) setTimeout(()=>!used && $('hint').classList.add('on'), 1400);
+  if(!used) setTimeout(()=>{ if(used) return; $('caption').style.opacity=0; $('hint').classList.add('on'); }, 1600);
 });
 $('dolls').addEventListener('click',e=>{const b=e.target.closest('.doll-btn'); if(b && +b.dataset.i!==cur) showDoll(+b.dataset.i)});
 
@@ -422,8 +423,8 @@ function react(f,u,v){
   if(reduce) return;
   switch(f.move){
     case 'heartbeat': SC.vel+=2.4; setTimeout(()=>SC.vel+=2,230); setTimeout(()=>SC.vel+=1.1,900); setTimeout(()=>SC.vel+=.9,1130); break;
-    case 'hop':       hopV=-fh*1.75; SY.vel+=2.5; R.vel+=(Math.random()<.5?-1:1)*140; break;
-    case 'bounce':    hopV=-fh*1.05; break;
+    case 'hop':       hopV=-fh*1.2; SY.vel+=2.5; R.vel+=(Math.random()<.5?-1:1)*140; break;
+    case 'bounce':    hopV=-fh*.8; break;
     case 'sway':      tune(R,30,1.3,3200); R.vel+=(side>=0?-1:1)*120; break;
     case 'slow':      tune(R,14,.9,4200); tune(X,20,2,4200); R.vel+=(side>=0?-1:1)*60; X.vel+=-side*60*s; break;
     case 'soft':      tune(R,42,3,2600); tune(SY,60,4,2600); SY.vel-=1.2; R.vel+=(side>=0?-1:1)*50; break;
@@ -452,7 +453,7 @@ function stick(f,u,v,a){
     pinsEl.appendChild(r); setTimeout(()=>r.remove(),1200);
     react(f,u,v); speak(f); tally();
   },140);
-  if(!used){ used=true; $('hint').classList.remove('on'); }
+  if(!used){ used=true; hideHint(); }
 }
 
 /* ---------- the curse card ---------- */
@@ -490,8 +491,9 @@ function startDrag(f, x, y, touch, from){
   floatEl.appendChild(el);
   drag={f,el,x,y,lean:0,ox:touch?0:0,oy:touch?-44:0,from};
   movePin(x,y,0);
-  $('hint').classList.remove('on');
+  hideHint();
 }
+function hideHint(){ if(!$('hint').classList.contains('on')) return; $('hint').classList.remove('on'); setTimeout(()=>$('caption').style.opacity=1,900); }
 function movePin(x,y,dx){
   const d=drag; d.lean=clamp(d.lean*.8+dx*.9,-28,28);
   const fr=frame.getBoundingClientRect(), side=(x-(fr.left+fr.width/2))/fr.width;
