@@ -845,7 +845,10 @@ video.addEventListener('loadedmetadata', frame);
 /* the bloom: a true cutout everywhere. Chrome, Edge and Firefox play the VP9 with alpha;
    Safari and iPhone play the HEVC with alpha. */
 const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
-const bloomSrc = isSafari ? 'bloom/twirl-hevc.mov' : 'bloom/twirl.webm';
+/* phones get a lighter copy; everyone sees the bud right away while the bloom loads */
+const isPhone = Math.min(screen.width, screen.height) < 600;
+const bloomSrc = isSafari ? 'bloom/twirl-hevc.mov' : (isPhone ? 'bloom/twirl-phone.webm' : 'bloom/twirl.webm');
+video.poster = isPhone ? 'bloom/twirl-poster-phone.webp' : 'bloom/twirl-poster.webp';
 portal.style.mixBlendMode = 'normal';
 /* load it whole up front so scrolling can scrub it on any host */
 fetch(bloomSrc).then(r=>r.blob()).then(b=>{ video.src = URL.createObjectURL(b); video.load(); }).catch(()=>{ video.src = bloomSrc; });
