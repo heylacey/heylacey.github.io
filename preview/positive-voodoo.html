@@ -54,13 +54,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,340px);grid-t
   gap:20px;max-width:1240px;width:100%;margin:0 auto;min-height:0;padding-top:10px}
 
 /* ---------- doll carousel ---------- */
-.ring{grid-area:ring;position:relative;height:clamp(104px,16vh,140px);touch-action:pan-y;cursor:grab;overflow:hidden;
+.ring{grid-area:ring;position:relative;height:clamp(118px,19vh,168px);touch-action:pan-y;cursor:grab;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .ring.grabbing{cursor:grabbing}
 .canopy{position:absolute;left:50%;top:4px;height:16px;translate:-50% 0;width:var(--rw,520px);border-radius:50%;border-top:1px solid rgba(201,168,108,.35)}
 .floor{position:absolute;left:50%;bottom:4px;height:34px;translate:-50% 0;width:var(--rw,520px);border-radius:50%;
   border:1px solid rgba(201,168,108,.3);background:radial-gradient(ellipse,rgba(201,168,108,.1),transparent 70%);box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.horse{position:absolute;left:50%;bottom:20px;width:62px;height:82px;margin-left:-31px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;will-change:transform,opacity}
+.horse{position:absolute;left:50%;bottom:20px;width:76px;height:100px;margin-left:-38px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;will-change:transform,opacity}
 .horse::before{content:'';position:absolute;left:50%;top:-60px;bottom:55%;width:1.5px;translate:-50% 0;background:linear-gradient(rgba(201,168,108,0),rgba(218,185,120,.75));border-radius:1px}
 .horse img{position:relative;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6)) brightness(var(--lit,1))}
 .arrow{position:absolute;top:50%;translate:0 -50%;z-index:300;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(13,12,11,.7);
@@ -86,6 +86,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,340px);grid-t
 .hint{position:absolute;left:50%;bottom:-4px;translate:-50% 0;pointer-events:none;text-align:center;font-family:var(--serif);font-style:italic;
   font-size:clamp(1.1rem,2vw,1.4rem);color:var(--cream);text-shadow:0 2px 18px #000,0 0 4px #000;opacity:0;transition:opacity 1.2s ease;white-space:nowrap}
 .hint.on{opacity:.9}
+.stage.hinting .caption{opacity:0 !important}
 .hint small{display:none;font-family:var(--sans);font-style:normal;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:8px}
 
 .say{position:absolute;left:50%;z-index:20;max-width:min(92%,340px);width:max-content;padding:10px 16px 11px;border-radius:16px;border:1px solid rgba(201,168,108,.35);
@@ -478,7 +479,7 @@ img.addEventListener('load',()=>{
   (placed[DOLLS[cur].id]||[]).forEach(p=>{ p.el=makeStuck(p,true) });
   requestAnimationFrame(()=>{ rig.classList.add('ready'); $('caption').style.opacity=1; });
   tally();
-  if(!used) setTimeout(()=>{ if(used) return; $('caption').style.opacity=0; $('hint').classList.add('on'); }, 1600);
+  if(!used) setTimeout(()=>{ if(used) return; stage.classList.add('hinting'); $('hint').classList.add('on'); }, 1600);
 });
 
 /* =========================================================
@@ -492,7 +493,7 @@ const wrapIdx=n=>((n%N)+N)%N;
 let rpos=0, rtgt=0, rvel=0, rdrag=null, rlast=0, Rx=200, rstep=1;
 function ringSize(){
   const W=ring.clientWidth;
-  Rx=clamp(N*86/(2*Math.PI), Math.min(150,W*.3), W*.4);
+  Rx=clamp(N*96/(2*Math.PI), Math.min(170,W*.32), W*.4);
   rstep=2*Math.PI/Math.max(N,8);
   ring.style.setProperty('--rw', Rx*2+70+'px');
 }
@@ -643,8 +644,9 @@ function makeStuck(p, quiet){
 }
 let tipShown=false;
 function showTip(t){
-  const h=$('hint'); h.firstChild.textContent=t; $('caption').style.opacity=0; h.classList.add('on');
-  setTimeout(()=>{ h.classList.remove('on'); setTimeout(()=>$('caption').style.opacity=1,900); }, 3400);
+  const h=$('hint'); stage.classList.add('hinting');
+  setTimeout(()=>{ h.firstChild.textContent=t; h.classList.add('on'); }, 500);
+  setTimeout(()=>{ h.classList.remove('on'); setTimeout(()=>stage.classList.remove('hinting'),900); }, 4200);
 }
 function stick(f,u,v,a){
   const list = placed[DOLLS[cur].id] ||= [];
@@ -699,7 +701,7 @@ function startDrag(f, x, y, touch, from){
   movePin(x,y,0);
   hideHint();
 }
-function hideHint(){ if(!$('hint').classList.contains('on')) return; $('hint').classList.remove('on'); setTimeout(()=>$('caption').style.opacity=1,900); }
+function hideHint(){ if(!$('hint').classList.contains('on')) return; $('hint').classList.remove('on'); setTimeout(()=>stage.classList.remove('hinting'),900); }
 function movePin(x,y,dx){
   const d=drag; d.lean=clamp(d.lean*.8+dx*.9,-28,28);
   const fr=frame.getBoundingClientRect(), side=(x-(fr.left+fr.width/2))/fr.width;
