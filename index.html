@@ -303,28 +303,29 @@ footer{text-align:center;padding:50px 16px 60px;font-family:var(--serif);font-st
 const DP = "work/", DW = DP + "daisy's%20world/", NL = "trail/";
 const T = "thumbs/";
 const ROOMS = [
-  ["Worlds", "Inside Her <em>Head</em>", "Same street, headphones on. What she hears, you hear.", "https://heylacey.github.io/inside-her-head/walk/", "DP_dw_insideherhead"],
-  ["Worlds", "Refocus <em>Room</em>", "A quiet room with a jukebox, a dog and nowhere to be.", "https://heylacey.github.io/refocus-room/walk/", "DP_refocusroom"],
-  ["Worlds", "The Garden <em>Society</em>", "A cast of characters who live in the garden.", DW+"garden.html", "DP_dw_garden"],
-  ["Worlds", "One Night <em>Only</em>", "Take your seat. The house goes dark when you enter.", DP+"blues.html", "DP_blues"],
-  ["Worlds", "The <em>Pew</em>", "A rainbow experience, one seat at a time.", DP+"chairexperience.html", "DP_chairexperience"],
-  ["Worlds", "The <em>Ark</em>", "", DW+"ark2.html", "DP_dw_ark2"],
-  ["Games", "Sunrise <em>Meadowlark</em>", "Wander the stalls, gather what you love, choose when to fight.", DW+"laceydaisygame.html", "DP_dw_laceydaisygame"],
-  ["Games", "The <em>Meadow</em>", "A stroll through tall grass, ending at the ice-cream cart.", DW+"grassy-field-game.html", "DP_dw_grassy-field-game"],
-  ["Games", "Butterfly <em>Flight</em>", "Float, drift, and don't look down.", DW+"butterflygame.html", "DP_dw_butterflygame"],
-  ["Games", "Puzzle <em>Gallery</em>", "Pieces of Daisy's world, waiting to be put back.", DW+"puzzle_hub.html", "DP_dw_puzzle_hub"],
-  ["Games", "Easter Bunny <em>Experience</em>", "", DP+"easterbunny2.html", "DP_easterbunny2"],
-  ["Games", "Oregon <em>Trail</em>", "", NL+"oregontrail.html", "NL_oregontrail"],
-  ["Learning", "Read a Book with <em>Benji Bear</em>", "Story time, page by page.", DP+"read-a-book-with-benji-bear.html", "DP_read-a-book-with-benji-bear"],
-  ["Learning", "The 52-Week <em>Journey</em>", "A year of Sunday school, one week at a time.", DP+"sundayschool.html", "DP_sundayschool"],
-  ["Music", "Well Ain't That A <em>Daisy</em>", "My radio. Press play and summon the visuals.", DW+"myradio.html", "DP_dw_myradio"],
-  ["Music", "<em>Résumé</em>", "", DW+"resume.html", "DP_dw_resume"],
-  ["Stories", "<em>Sandwiches?</em>", "A diner story.", DW+"sandwiches.html", "DP_dw_sandwiches"],
-  ["Stories", "Little <em>Bears</em>", "", DW+"goodnight-prayers.html", "DP_dw_goodnight-prayers"],
-  ["For business", "Sandy <em>Paws</em>", "Winthrop's premier dog atelier.", DP+"sandypaws.html", "DP_sandypaws"],
-  ["For business", "Pig <em>Project</em>", "", DP+"Work%20for%20P/pigproject.html", "DP_Work_for_P_pigproject"],
-  ["Experiments", "Max Retro <em>TV</em>", "Change the channel. Then change it again.", DW+"daisybox2.html", "DP_dw_daisybox2"],
-  ["Experiments", "All New <em>VooDoo</em>", "Nine pins, nine fruits of the Spirit. Every curse is a blessing.", "https://heylacey.github.io/positive-voodoo/walk/", "positive-voodoo"],
+  ["Worlds", "Inside Her <em>Head</em>", "Same street, headphones on. What she hears, you hear.", "spaces/inside-her-head/", "DP_dw_insideherhead"],
+  ["Worlds", "Refocus <em>Room</em>", "A quiet room with a jukebox, a dog and nowhere to be.", "spaces/refocus-room/", "DP_refocusroom"],
+  ["Worlds", "The Garden <em>Society</em>", "A cast of characters who live in the garden.", "spaces/garden-society/", "DP_dw_garden"],
+  ["Worlds", "One Night <em>Only</em>", "Take your seat. The house goes dark when you enter.", "spaces/one-night-only/", "DP_blues"],
+  ["Worlds", "The <em>Pew</em>", "A rainbow experience, one seat at a time.", "spaces/the-pew/", "DP_chairexperience"],
+  ["Worlds", "The <em>Ark</em>", "Two by two, and a gift shop at the end.", "spaces/the-ark/", "DP_dw_ark2"],
+  ["Worlds", "The Pew <em>Band</em>", "Six pews, six players. Tap a seat and it plays.", "spaces/pew-band/", "DP_chairexperience"],
+  ["Games", "Sunrise <em>Meadowlark</em>", "Wander the stalls, gather what you love, choose when to fight.", "spaces/sunrise-meadowlark/", "DP_dw_laceydaisygame"],
+  ["Games", "The <em>Meadow</em>", "A stroll through tall grass, ending at the ice-cream cart.", "spaces/the-meadow/", "DP_dw_grassy-field-game"],
+  ["Games", "Butterfly <em>Flight</em>", "Float, drift, and don't look down.", "spaces/butterfly-flight/", "DP_dw_butterflygame"],
+  ["Games", "Puzzle <em>Gallery</em>", "Pieces of Daisy's world, waiting to be put back.", "spaces/puzzle-gallery/", "DP_dw_puzzle_hub"],
+  ["Games", "Easter Bunny <em>Experience</em>", "Follow the ears. Mind the eggs.", "spaces/easter-bunny/", "DP_easterbunny2"],
+  ["Games", "Oregon <em>Trail</em>", "The long haul, the way it was played on a school computer.", "spaces/oregon-trail/", "NL_oregontrail"],
+  ["Learning", "Read a Book with <em>Benji Bear</em>", "Story time, page by page.", "spaces/benji-bear/", "DP_read-a-book-with-benji-bear"],
+  ["Learning", "The 52-Week <em>Journey</em>", "A year of Sunday school, one week at a time.", "spaces/52-week-journey/", "DP_sundayschool"],
+  ["Music", "Well Ain't That A <em>Daisy</em>", "My radio. Press play and summon the visuals.", "spaces/aint-that-a-daisy/", "DP_dw_myradio"],
+  ["Music", "<em>Résumé</em>", "Everything I've done, laid out like a record sleeve.", "spaces/resume/", "DP_dw_resume"],
+  ["Stories", "<em>Sandwiches?</em>", "A diner story.", "spaces/sandwiches/", "DP_dw_sandwiches"],
+  ["Stories", "Little <em>Bears</em>", "Goodnight prayers, said small.", "spaces/little-bears/", "DP_dw_goodnight-prayers"],
+  ["For business", "Sandy <em>Paws</em>", "Winthrop's premier dog atelier.", "spaces/sandy-paws/", "DP_sandypaws"],
+  ["For business", "Pig <em>Project</em>", "A whole brand, built for a client, start to finish.", "spaces/pig-project/", "DP_Work_for_P_pigproject"],
+  ["Experiments", "Max Retro <em>TV</em>", "Change the channel. Then change it again.", "spaces/max-retro-tv/", "DP_dw_daisybox2"],
+  ["Experiments", "All New <em>VooDoo</em>", "Nine pins, nine fruits of the Spirit. Every curse is a blessing.", "spaces/all-new-voodoo/", "positive-voodoo"],
 ];
 
 const grid = document.getElementById('grid'), filters = document.getElementById('filters');
@@ -336,7 +337,7 @@ kinds.forEach((k, i) => {
   filters.appendChild(b);
 });
 ROOMS.forEach(([kind, title, line, href, thumb]) => {
-  const a = document.createElement('a'); a.className = 'room reveal'; a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.dataset.kind = kind;
+  const a = document.createElement('a'); a.className = 'room reveal'; a.href = href; a.dataset.kind = kind;
   a.innerHTML = `<div class="pic"><img loading="lazy" alt="" src="${T}${encodeURIComponent(thumb)}.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'a space'}))"></div>
     <div class="txt"><h3>${title}</h3></div>`;
   grid.appendChild(a);

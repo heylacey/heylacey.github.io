@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Night Only · Lacey Daisy</title>
+<meta name="description" content="Take your seat. The house goes dark when you enter.">
+<link rel="canonical" href="https://heylacey.github.io/spaces/one-night-only/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One Night Only · Lacey Daisy">
+<meta property="og:description" content="Take your seat. The house goes dark when you enter.">
+<meta property="og:url" content="https://heylacey.github.io/spaces/one-night-only/">
+<meta property="og:image" content="https://heylacey.github.io/thumbs/DP_blues.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0d0c0b;color:#f0ebe0;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+  /* the way back. it gets out of your way. */
+  #bar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;padding:10px clamp(12px,3vw,26px);
+    padding-top:max(10px,env(safe-area-inset-top));
+    font-family:'DM Sans',system-ui,sans-serif;font-weight:300;
+    background:linear-gradient(rgba(13,12,11,.92),rgba(13,12,11,0));
+    opacity:1;transition:opacity .5s ease;pointer-events:none}
+  #bar.away{opacity:0}
+  #bar a{pointer-events:auto;color:#a39a89;text-decoration:none;font-size:.68rem;
+    letter-spacing:.26em;text-transform:uppercase;transition:color .3s;
+    padding:6px 2px;-webkit-tap-highlight-color:transparent}
+  #bar a:hover,#bar a:focus-visible{color:#dab978}
+  #bar .who{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.05rem;
+    letter-spacing:0;text-transform:none;color:#c9a86c}
+  #bar .name{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.05rem;
+    color:#f0ebe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    pointer-events:none;opacity:.85}
+  @media (max-width:560px){ #bar .name{display:none} }
+  /* a sliver at the top you can always reach for */
+  #reach{position:fixed;top:0;left:0;right:0;height:64px;z-index:9}
+</style>
+</head>
+<body>
+<iframe src="/work/blues.html" title="One Night Only"
+  allow="autoplay; fullscreen; microphone; camera; gamepad; accelerometer; gyroscope; xr-spatial-tracking; clipboard-write"
+  allowfullscreen></iframe>
+
+<div id="reach"></div>
+<div id="bar">
+  <a href="../../#work">&larr; Where to?</a>
+  <span class="name">One Night Only</span>
+  <a href="../../" class="who">Lacey Daisy</a>
+</div>
+
+<script>
+/* The bar waits a moment, then leaves you to it. Reach for the top and it's there. */
+(function(){
+  var bar = document.getElementById('bar'), reach = document.getElementById('reach'), t;
+  function hide(){ bar.classList.add('away'); }
+  function show(){ bar.classList.remove('away'); clearTimeout(t); t = setTimeout(hide, 2600); }
+  t = setTimeout(hide, 3200);
+  reach.addEventListener('mouseenter', show);
+  reach.addEventListener('touchstart', show, {passive:true});
+  bar.addEventListener('mouseenter', function(){ clearTimeout(t); bar.classList.remove('away'); });
+  bar.addEventListener('mouseleave', show);
+  addEventListener('keydown', function(ev){ if (ev.key === 'Escape') show(); });
+})();
+</script>
+</body>
+</html>
