@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daisy Ledger — every shift, every dollar</title>
+<meta name="claude:search" content="A personal income tracker for gig and hourly work. You log each shift — source, date, amount earned, hours, miles — and it totals the week, shows your real hourly rate, the mileage write-off and what to set aside for taxes, with an eight-week bar chart and a breakdown by income source. Warm cream-and-ink design, like a tidy paper ledger. Also called an earnings log, shift tracker or side-hustle dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* surfaces + ink */
+  --cream:#FFFBF2;
+  --surface:#FFFFFF;
+  --surface-2:#FAF5EA;
+  --ink:#1D1B16;
+  --ink-2:#6B6559;
+  --ink-3:#9A9387;
+  --line:#EDE5D5;
+  --daisy:#FFC93C;
+  --leaf:#2E5E4E;
+
+  /* validated categorical series (all-pairs pass, light, surface #FFFBF2) */
+  --dd:#f47230;      /* DoorDash   */
+  --care:#00b894;    /* Care.com   */
+  --sub:#6a4ce2;     /* Substitute */
+
+  --dd-soft:#FDEBE0;
+  --care-soft:#DEF5EE;
+  --sub-soft:#EAE5FC;
+
+  --radius:18px;
+  --shadow:0 1px 2px rgba(29,27,22,.04), 0 8px 24px rgba(29,27,22,.06);
+  --shadow-lift:0 2px 4px rgba(29,27,22,.06), 0 18px 40px rgba(29,27,22,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom));
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+}
+h1,h2,h3,.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.micro{
+  font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
+}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+header.top{padding:28px 0 18px}
+.brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mark{width:42px;height:42px;flex:0 0 auto}
+.brandrow h1{font-size:27px;line-height:1.05}
+.brandrow .tag{font-size:13px;color:var(--ink-2);margin-top:2px}
+.today{margin-left:auto;text-align:right}
+.today .d{font-size:13px;color:var(--ink-2);font-weight:600}
+
+/* ---------- hero ---------- */
+.hero{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px;display:grid;gap:22px;
+  grid-template-columns:minmax(230px,1fr) 2fr;align-items:center;
+}
+.bignum{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:48px;line-height:1;letter-spacing:-.02em}
+.bigsub{font-size:13px;color:var(--ink-2);margin-top:6px}
+.goalwrap{margin-top:14px}
+.goalbar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.goalfill{height:100%;background:var(--leaf);border-radius:999px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.goalmeta{display:flex;justify-content:space-between;margin-top:7px;font-size:12px;color:var(--ink-2);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile .v{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:23px;line-height:1.1;margin-top:8px}
+.tile .n{font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.3}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px;margin-top:20px;
+}
+.cardhead{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cardhead h2{font-size:19px}
+.cardhead .hint{font-size:12.5px;color:var(--ink-2)}
+.cardhead .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- log form ---------- */
+.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.srcbtn{
+  border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:13px 12px;
+  cursor:pointer;text-align:left;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);
+  display:flex;align-items:center;gap:10px;transition:border-color .15s,background .15s,transform .1s;
+}
+.srcbtn:hover{transform:translateY(-1px)}
+.srcbtn .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.srcbtn .sub{display:block;font-weight:500;font-size:11.5px;color:var(--ink-2)}
+.srcbtn[aria-pressed="true"][data-src="doordash"]{border-color:var(--dd);background:var(--dd-soft)}
+.srcbtn[aria-pressed="true"][data-src="care"]{border-color:var(--care);background:var(--care-soft)}
+.srcbtn[aria-pressed="true"][data-src="sub"]{border-color:var(--sub);background:var(--sub-soft)}
+
+.fields{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:16px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.f input,.f select,.f textarea{
+  font-family:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);
+  border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;width:100%;
+  font-variant-numeric:tabular-nums;
+}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--ink);background:var(--surface)}
+.f .help{font-size:11px;color:var(--ink-3)}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}
+.span5{grid-column:span 5}.span6{grid-column:span 6}.span12{grid-column:span 12}
+
+.seg{display:flex;gap:6px}
+.seg button{
+  flex:1;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink-2);cursor:pointer;
+  background:var(--surface-2);border:1.5px solid var(--line);border-radius:11px;padding:11px 8px;
+}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.btn{
+  font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;border-radius:12px;
+  padding:13px 22px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;transition:transform .1s,box-shadow .15s;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-lift)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.soft{background:var(--surface-2);border-color:var(--line);color:var(--ink-2)}
+.btn.daisy{background:var(--daisy);border-color:var(--daisy);color:var(--ink)}
+.btn.sm{padding:8px 14px;font-size:12.5px;border-radius:10px}
+.saved{font-size:13px;font-weight:700;color:var(--leaf);opacity:0;transition:opacity .25s}
+.saved.show{opacity:1}
+
+/* timer */
+.timer{
+  display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px dashed var(--line);
+  border-radius:12px;padding:10px 14px;margin-top:16px;flex-wrap:wrap;
+}
+.timer .clock{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+.timer .lbl{font-size:12px;color:var(--ink-2)}
+
+/* ---------- charts ---------- */
+.chartgrid{display:grid;grid-template-columns:1.45fr 1fr;gap:20px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+.legend span{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.legend i{width:10px;height:10px;border-radius:3px;display:block}
+
+.bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;align-items:end;height:210px;margin-top:10px}
+.barlabels{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.barcol{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.barval{font-size:11.5px;font-weight:700;text-align:center;color:var(--ink-2);margin-bottom:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barstack{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%}
+.seg-fill{width:100%;border-radius:2px;transition:filter .12s}
+.barcol:hover .seg-fill{filter:brightness(1.06)}
+.barcol.empty .barstack::after{content:"";display:block;height:3px;background:var(--line);border-radius:2px}
+.barlabel{font-size:11px;color:var(--ink-3);text-align:center;margin-top:8px;font-weight:600}
+.axisline{height:1px;background:var(--line);margin-top:0}
+
+.shares{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+.share .top{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700}
+.share .top .amt{margin-left:auto;font-variant-numeric:tabular-nums}
+.share .top .pct{font-size:11.5px;color:var(--ink-3);font-weight:600}
+.share .track{height:12px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin-top:7px}
+.share .fill{height:100%;border-radius:4px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.share .meta{font-size:11.5px;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums}
+
+#tip{
+  position:fixed;z-index:50;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:var(--ink);color:#fff;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.5;
+  box-shadow:var(--shadow-lift);max-width:220px;
+}
+#tip b{font-size:13px}
+#tip .row{display:flex;gap:8px;align-items:center}
+#tip .row i{width:8px;height:8px;border-radius:2px;display:block;flex:0 0 auto}
+#tip .row span{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* ---------- table / list ---------- */
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{
+  font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border-radius:999px;padding:7px 13px;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);
+}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.daygroup{border-top:1px solid var(--line);padding:14px 0 6px}
+.dayhead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.dayhead .dd{font-size:13px;font-weight:700}
+.dayhead .dt{margin-left:auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.row{
+  display:grid;grid-template-columns:12px 1fr auto auto;gap:12px;align-items:center;
+  padding:9px 10px;border-radius:11px;
+}
+.row:hover{background:var(--surface-2)}
+.row .bar{width:4px;height:26px;border-radius:2px}
+.row .who{font-size:14px;font-weight:600}
+.row .det{font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.row .amt{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.row .tools{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.row:hover .tools,.row:focus-within .tools{opacity:1}
+.iconbtn{
+  border:1px solid var(--line);background:var(--surface);border-radius:8px;width:30px;height:30px;
+  cursor:pointer;font-size:13px;color:var(--ink-2);line-height:1;
+}
+.iconbtn:hover{border-color:var(--ink);color:var(--ink)}
+
+table.data{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.data th,table.data td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+
+.empty{text-align:center;padding:34px 18px;color:var(--ink-2)}
+.empty .display{font-size:20px;color:var(--ink);margin-bottom:8px}
+.note{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.6}
+.settings{display:none;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:4px}
+.settings.open{display:grid}
+footer{text-align:center;font-size:12px;color:var(--ink-3);padding:30px 0 10px}
+#embedbar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;
+  background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;padding:9px 16px;text-align:center}
+#embedbar a{color:var(--daisy);text-decoration:none;border-bottom:1px solid rgba(255,201,60,.5);white-space:nowrap}
+#embedbar.warn{background:#8c2f1a}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(29,27,22,.42);display:flex;align-items:center;justify-content:center;padding:20px}
+.sheet{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lift);padding:22px;max-width:460px;width:100%}
+.sheet h3{font-size:19px;margin-bottom:8px}
+.sheet .body{font-size:14px;color:var(--ink-2);line-height:1.5}
+.sheet textarea{width:100%;height:150px;margin-top:12px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;
+  border:1.5px solid var(--line);border-radius:11px;padding:10px;background:var(--surface-2);color:var(--ink);resize:vertical}
+.mact{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .chartgrid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .bignum{font-size:40px}
+  .sources{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr}
+  .span2,.span3,.span4,.span5,.span6{grid-column:span 12}
+  .today{margin-left:0;text-align:left;width:100%}
+  .bars{height:170px;gap:6px}
+  .card{padding:16px}
+  .tiles{gap:10px}
+  .tile{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:12px 14px}
+  .tile .micro{grid-column:1;grid-row:1}
+  .tile .v{grid-column:2;grid-row:1 / span 2;margin-top:0;font-size:21px}
+  .tile .n{grid-column:1;grid-row:2;margin-top:3px}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .card.noprint,.btn,.iconbtn,.timer{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="embedbar" hidden>
+  <span id="embedmsg">Your entries save in this browser.</span>
+  <a href="https://heylacey.github.io/ledger/" target="_blank" rel="noopener">Open the full page ↗</a>
+</div>
+<div id="tip" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <h3 id="mTitle"></h3>
+    <div class="body" id="mBody"></div>
+    <textarea id="mText" readonly hidden></textarea>
+    <div class="mact">
+      <button class="btn soft" id="mCancel">Cancel</button>
+      <button class="btn" id="mOk">Yes, do it</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brandrow">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <g transform="translate(24,21)">
+          <g fill="#FFFFFF" stroke="#1D1B16" stroke-width="1.6">
+            <ellipse cx="0" cy="-11" rx="4.6" ry="8"/>
+            <ellipse cx="0" cy="-11" rx="4.6" ry="8" transform="rotate(45)"/>
+            <ellipse cx="0" cy="-11" rx="4.6" ry="8" transform="rotate(90)"/>
+            <ellipse cx="0" cy="-11" rx="4.6" ry="8" transform="rotate(135)"/>
+            <ellipse cx="0" cy="-11" rx="4.6" ry="8" transform="rotate(180)"/>
+            <ellipse cx="0" cy="-11" rx="4.6" ry="8" transform="rotate(225)"/>
+            <ellipse cx="0" cy="-11" rx="4.6" ry="8" transform="rotate(270)"/>
+            <ellipse cx="0" cy="-11" rx="4.6" ry="8" transform="rotate(315)"/>
+          </g>
+          <circle cx="0" cy="0" r="6.2" fill="#FFC93C" stroke="#1D1B16" stroke-width="1.6"/>
+        </g>
+      </svg>
+      <div>
+        <h1>Daisy Ledger</h1>
+        <div class="tag">Every shift, every dollar.</div>
+      </div>
+      <div class="today">
+        <div class="micro">Today</div>
+        <div class="d" id="todayLabel"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="micro">This week <span id="weekRange"></span></div>
+      <div class="bignum tnum" id="weekTotal">$0</div>
+      <div class="bigsub" id="weekSub">No shifts logged yet this week.</div>
+      <div class="goalwrap">
+        <div class="goalbar"><div class="goalfill" id="goalFill" style="width:0%"></div></div>
+        <div class="goalmeta"><span id="goalLeft">Set a weekly goal below</span><span id="goalPct"></span></div>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile">
+        <div class="micro">Set aside for taxes</div>
+        <div class="v tnum" id="tTax">$0</div>
+        <div class="n" id="tTaxNote">On self-employed pay, after mileage.</div>
+      </div>
+      <div class="tile">
+        <div class="micro">Mileage write-off</div>
+        <div class="v tnum" id="tMiles">$0</div>
+        <div class="n" id="tMilesNote">0 mi logged</div>
+      </div>
+      <div class="tile">
+        <div class="micro">Real $ / hour</div>
+        <div class="v tnum" id="tRate">—</div>
+        <div class="n" id="tRateNote">Across every source</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="card noprint">
+    <div class="cardhead">
+      <h2 id="formTitle">Log a shift</h2>
+      <span class="hint">Takes about five seconds.</span>
+      <div class="right">
+        <span class="saved" id="savedMsg">Saved ✓</span>
+        <button class="btn soft sm" id="cancelEdit" hidden>Cancel edit</button>
+      </div>
+    </div>
+
+    <div class="sources" role="group" aria-label="Income source">
+      <button class="srcbtn" data-src="doordash" aria-pressed="true">
+        <span class="dot" style="background:var(--dd)"></span>
+        <span>DoorDash<span class="sub">Dash shift · self-employed</span></span>
+      </button>
+      <button class="srcbtn" data-src="care" aria-pressed="false">
+        <span class="dot" style="background:var(--care)"></span>
+        <span>Care.com<span class="sub">Sitting / care job</span></span>
+      </button>
+      <button class="srcbtn" data-src="sub" aria-pressed="false">
+        <span class="dot" style="background:var(--sub)"></span>
+        <span>Substituting<span class="sub">School day · W-2</span></span>
+      </button>
+    </div>
+
+    <div class="timer" id="timerBox">
+      <span class="lbl" id="timerLbl">Want the hours counted for you?</span>
+      <span class="clock" id="timerClock" hidden>0:00:00</span>
+      <button class="btn daisy sm" id="timerBtn">Start shift timer</button>
+      <button class="btn soft sm" id="timerCancel" hidden>Discard</button>
+    </div>
+
+    <div class="fields">
+      <div class="f span3">
+        <label for="fDate">Date</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="f span3" id="shiftWrap">
+        <label>Shift</label>
+        <div class="seg" role="group" aria-label="Shift">
+          <button data-shift="am" aria-pressed="true">AM</button>
+          <button data-shift="pm" aria-pressed="false">PM</button>
+        </div>
+      </div>
+      <div class="f span3">
+        <label for="fAmount">Amount earned</label>
+        <input type="text" inputmode="decimal" id="fAmount" placeholder="$0.00" autocomplete="off">
+        <span class="help">Total payout, tips included</span>
+      </div>
+      <div class="f span3">
+        <label for="fHours">Hours worked</label>
+        <input type="text" inputmode="decimal" id="fHours" placeholder="2.5 or 2:30" autocomplete="off">
+        <span class="help">Clock-in to clock-out</span>
+      </div>
+      <div class="f span3" id="milesWrap">
+        <label for="fMiles">Miles driven</label>
+        <input type="text" inputmode="decimal" id="fMiles" placeholder="0" autocomplete="off">
+        <span class="help">Odometer or app total</span>
+      </div>
+      <div class="f span3" id="depWrap" hidden>
+        <label for="fDeposit">Paid by</label>
+        <input type="text" id="fDeposit" placeholder="Family name / school" autocomplete="off">
+      </div>
+      <div class="f span6">
+        <label for="fNote">Note <span style="font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-3)">(optional)</span></label>
+        <input type="text" id="fNote" placeholder="Busy dinner rush, one long catering order…" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="saveBtn">Save shift</button>
+      <button class="btn ghost" id="againBtn">Save &amp; log another</button>
+      <span class="hint" style="font-size:12.5px;color:var(--ink-3)">Press Enter to save</span>
+    </div>
+  </section>
+
+  <!-- CHARTS -->
+  <section class="chartgrid">
+    <div class="card" style="margin-top:20px">
+      <div class="cardhead">
+        <h2>Last 8 weeks</h2>
+        <div class="right">
+          <button class="btn soft sm" id="tableToggle" aria-pressed="false">Table view</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--dd)"></i>DoorDash</span>
+        <span><i style="background:var(--care)"></i>Care.com</span>
+        <span><i style="background:var(--sub)"></i>Substituting</span>
+      </div>
+      <div id="weeksChart">
+        <div class="bars" id="bars"></div>
+        <div class="axisline"></div>
+        <div id="barLabels" class="barlabels"></div>
+      </div>
+      <div id="weeksTable" hidden></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="cardhead">
+        <h2>Where it came from</h2>
+        <div class="right">
+          <select id="shareRange" aria-label="Range" style="font-family:inherit;font-size:12.5px;font-weight:600;border:1.5px solid var(--line);background:var(--surface-2);border-radius:10px;padding:7px 10px;color:var(--ink)">
+            <option value="week">This week</option>
+            <option value="month" selected>This month</option>
+            <option value="year">This year</option>
+            <option value="all">All time</option>
+          </select>
+        </div>
+      </div>
+      <div class="shares" id="shares"></div>
+    </div>
+  </section>
+
+  <!-- ENTRIES -->
+  <section class="card">
+    <div class="cardhead">
+      <h2>Shift log</h2>
+      <div class="right">
+        <div class="chips" role="group" aria-label="Filter by source">
+          <button class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button class="chip" data-filter="doordash" aria-pressed="false">DoorDash</button>
+          <button class="chip" data-filter="care" aria-pressed="false">Care.com</button>
+          <button class="chip" data-filter="sub" aria-pressed="false">Substituting</button>
+        </div>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="card noprint">
+    <div class="cardhead">
+      <h2>Your numbers</h2>
+      <span class="hint">Set these once.</span>
+      <div class="right">
+        <button class="btn soft sm" id="setToggle" aria-pressed="false">Show settings</button>
+        <button class="btn soft sm" id="exportBtn">Export CSV</button>
+        <button class="btn soft sm" id="backupBtn">Backup file</button>
+        <button class="btn soft sm" id="restoreBtn">Restore</button>
+        <input type="file" id="restoreInput" accept=".json,.csv" hidden>
+      </div>
+    </div>
+    <div class="settings" id="settings">
+      <div class="f span3">
+        <label for="sGoal">Weekly goal</label>
+        <input type="text" inputmode="decimal" id="sGoal" placeholder="$0">
+        <span class="help">What a good week looks like</span>
+      </div>
+      <div class="f span3">
+        <label for="sMile">Mileage rate</label>
+        <input type="text" inputmode="decimal" id="sMile" placeholder="0.70">
+        <span class="help">IRS cents per mile</span>
+      </div>
+      <div class="f span3">
+        <label for="sTax">Tax set-aside %</label>
+        <input type="text" inputmode="decimal" id="sTax" placeholder="25">
+        <span class="help">Of self-employed pay</span>
+      </div>
+      <div class="f span3">
+        <label for="sSub">Substituting is</label>
+        <select id="sSub">
+          <option value="w2">W-2 (taxes taken out)</option>
+          <option value="1099">1099 (I set money aside)</option>
+        </select>
+        <span class="help">Changes the tax tile</span>
+      </div>
+      <div class="span12 note">
+        Everything lives in this browser only — nothing is uploaded anywhere. Use <b>Backup file</b> before clearing your browser,
+        and <b>Restore</b> to bring it back or move it to your phone. Mileage and tax numbers are estimates to help you plan, not tax advice.
+        <div style="margin-top:12px"><button class="btn soft sm" id="wipeBtn">Delete all data</button></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Daisy Ledger · built for Lacey · saved on this device</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ constants ============ */
+var SRC = {
+  doordash:{name:"DoorDash", color:"#f47230", soft:"#FDEBE0", miles:true,  shift:true,  se:true,  unit:"shift"},
+  care:    {name:"Care.com",  color:"#00b894", soft:"#DEF5EE", miles:false, shift:false, se:true,  unit:"job"},
+  sub:     {name:"Substituting", color:"#6a4ce2", soft:"#EAE5FC", miles:false, shift:false, se:false, unit:"day"}
+};
+var ORDER = ["doordash","care","sub"];
+var KEY = "daisyLedger.v1";
+
+/* ============ state ============ */
+var state = load();
+function load(){
+  var def = {entries:[], settings:{goal:0, mileRate:0.70, taxPct:25, subType:"w2"}, timer:null};
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return def;
+    var p = JSON.parse(raw);
+    return {
+      entries: Array.isArray(p.entries)?p.entries:[],
+      settings: Object.assign(def.settings, p.settings||{}),
+      timer: p.timer||null
+    };
+  }catch(e){ return def; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ tell("Couldn't save", "This browser is blocking storage — private/incognito windows do that. Switch to a normal window and your shifts will stick."); }
+}
+
+/* ============ helpers ============ */
+var $ = function(id){ return document.getElementById(id); };
+var FRAMED = (function(){ try{ return window.self !== window.top; }catch(e){ return true; } })();
+var dlApi = null;   /* real file saves inside the Claude artifact frame, once granted */
+try{ if(window.claude && window.claude.use) window.claude.use("downloads").then(function(d){ dlApi = d; }, function(){}); }catch(e){}
+
+/* in-page dialog: alert()/confirm() are blocked inside the Claude frame */
+var mDone = null;
+function closeModal(v){
+  $("modal").hidden = true;
+  var f = mDone; mDone = null;
+  if(f) f(v);
+}
+function ask(title, body, okLabel){
+  return new Promise(function(res){
+    $("mTitle").textContent = title;
+    $("mBody").innerHTML = body;
+    $("mText").hidden = true;
+    $("mCancel").hidden = false;
+    $("mCancel").textContent = "Cancel";
+    $("mOk").hidden = false;
+    $("mOk").textContent = okLabel || "Yes, do it";
+    $("modal").hidden = false;
+    mDone = res;
+    $("mCancel").focus();
+  });
+}
+function tell(title, body){
+  $("mTitle").textContent = title;
+  $("mBody").innerHTML = body;
+  $("mText").hidden = true;
+  $("mOk").hidden = true;
+  $("mCancel").hidden = false;
+  $("mCancel").textContent = "Got it";
+  $("modal").hidden = false;
+  mDone = null;
+}
+function showText(title, body, text){
+  $("mTitle").textContent = title;
+  $("mBody").innerHTML = body;
+  $("mText").value = text;
+  $("mText").hidden = false;
+  $("mOk").hidden = false;
+  $("mOk").textContent = "Copy";
+  $("mCancel").hidden = false;
+  $("mCancel").textContent = "Close";
+  $("modal").hidden = false;
+  mDone = function(v){
+    if(v!=="copy") return;
+    var t = $("mText");
+    t.select();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t.value).then(function(){ flash("Copied ✓"); }, function(){ document.execCommand("copy"); flash("Copied ✓"); });
+    } else { try{ document.execCommand("copy"); flash("Copied ✓"); }catch(e){} }
+  };
+}
+var money = function(n){
+  return "$" + (Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:(n%1?2:0),maximumFractionDigits:2});
+};
+var money0 = function(n){ return "$" + Math.round(n).toLocaleString("en-US"); };
+function num(v){
+  if(v===null||v===undefined) return 0;
+  var s = String(v).replace(/[^0-9.\-]/g,"");
+  var n = parseFloat(s);
+  return isFinite(n)?n:0;
+}
+function hoursVal(v){
+  var s = String(v||"").trim();
+  if(s.indexOf(":")>-1){
+    var p = s.split(":");
+    return num(p[0]) + num(p[1])/60;
+  }
+  return num(s);
+}
+function todayISO(){
+  var d = new Date(), m = d.getMonth()+1, day = d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+}
+function parseISO(s){ var p = String(s).split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function isoOf(d){
+  var m = d.getMonth()+1, day = d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+}
+function weekStart(d){ var x = new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-x.getDay()); return x; }
+function addDays(d,n){ var x = new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+function fmtDay(iso){
+  var d = parseISO(iso), t = todayISO();
+  if(iso===t) return "Today";
+  if(iso===isoOf(addDays(new Date(),-1))) return "Yesterday";
+  return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+}
+function fmtShort(d){ return d.toLocaleDateString("en-US",{month:"numeric",day:"numeric"}); }
+function esc(s){ return String(s||"").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function inRange(iso, kind){
+  if(kind==="all") return true;
+  var d = parseISO(iso), now = new Date();
+  if(kind==="week"){ var ws = weekStart(now); return d>=ws && d<=addDays(ws,6); }
+  if(kind==="month") return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth();
+  if(kind==="year") return d.getFullYear()===now.getFullYear();
+  return true;
+}
+function sum(list, f){ var t=0; for(var i=0;i<list.length;i++) t+=f(list[i])||0; return t; }
+function seSources(){ return ORDER.filter(function(k){ return k==="sub" ? state.settings.subType==="1099" : SRC[k].se; }); }
+
+/* ============ form ============ */
+var form = {src:"doordash", shift:"am", editId:null};
+
+function paintForm(){
+  var btns = document.querySelectorAll(".srcbtn");
+  for(var i=0;i<btns.length;i++) btns[i].setAttribute("aria-pressed", btns[i].dataset.src===form.src ? "true":"false");
+  var sb = document.querySelectorAll("[data-shift]");
+  for(var j=0;j<sb.length;j++) sb[j].setAttribute("aria-pressed", sb[j].dataset.shift===form.shift ? "true":"false");
+  $("shiftWrap").hidden = !SRC[form.src].shift;
+  $("milesWrap").hidden = !SRC[form.src].miles;
+  $("depWrap").hidden = SRC[form.src].miles;
+  $("fAmount").placeholder = form.src==="sub" ? "$ day rate" : "$0.00";
+  $("formTitle").textContent = form.editId ? "Edit this entry" : (form.src==="doordash" ? "Log a dash" : form.src==="care" ? "Log a care job" : "Log a sub day");
+  $("cancelEdit").hidden = !form.editId;
+}
+function clearForm(keepDate){
+  if(!keepDate) $("fDate").value = todayISO();
+  $("fAmount").value=""; $("fHours").value=""; $("fMiles").value=""; $("fNote").value=""; $("fDeposit").value="";
+  form.editId = null;
+  paintForm();
+}
+function flash(msg){
+  var el = $("savedMsg");
+  el.textContent = msg || "Saved ✓";
+  el.classList.add("show");
+  setTimeout(function(){ el.classList.remove("show"); }, 1600);
+}
+
+function saveEntry(another){
+  var amount = num($("fAmount").value);
+  var date = $("fDate").value || todayISO();
+  if(!amount){ $("fAmount").focus(); flash("Add an amount first"); return; }
+  var e = {
+    id: form.editId || uid(),
+    date: date,
+    src: form.src,
+    shift: SRC[form.src].shift ? form.shift : "",
+    amount: amount,
+    hours: hoursVal($("fHours").value),
+    miles: SRC[form.src].miles ? num($("fMiles").value) : 0,
+    payer: SRC[form.src].miles ? "" : $("fDeposit").value.trim(),
+    note: $("fNote").value.trim()
+  };
+  if(form.editId){
+    for(var i=0;i<state.entries.length;i++) if(state.entries[i].id===form.editId) state.entries[i]=e;
+    flash("Updated ✓");
+  } else {
+    state.entries.push(e);
+    flash(money(amount)+" logged ✓");
+  }
+  save();
+  clearForm(!!another);
+  render();
+  if(another){
+    if(SRC[form.src].shift) form.shift = form.shift==="am" ? "pm" : "am";
+    paintForm();
+    $("fAmount").focus();
+  }
+}
+
+function editEntry(id){
+  var e = null;
+  for(var i=0;i<state.entries.length;i++) if(state.entries[i].id===id) e = state.entries[i];
+  if(!e) return;
+  form.src = e.src; form.shift = e.shift||"am"; form.editId = e.id;
+  $("fDate").value = e.date;
+  $("fAmount").value = e.amount;
+  $("fHours").value = e.hours || "";
+  $("fMiles").value = e.miles || "";
+  $("fNote").value = e.note || "";
+  $("fDeposit").value = e.payer || "";
+  paintForm();
+  window.scrollTo({top:0, behavior:"smooth"});
+  $("fAmount").focus();
+}
+function deleteEntry(id){
+  var e = null;
+  for(var i=0;i<state.entries.length;i++) if(state.entries[i].id===id) e = state.entries[i];
+  if(!e) return;
+  ask("Delete this entry?", "<b>"+SRC[e.src].name+" · "+money(e.amount)+"</b> on "+fmtDay(e.date)+". This can't be undone.", "Delete it").then(function(ok){
+    if(!ok) return;
+    state.entries = state.entries.filter(function(x){ return x.id!==id; });
+    save(); render(); flash("Deleted");
+  });
+}
+
+/* ============ timer ============ */
+var tick = null;
+function paintTimer(){
+  var on = !!state.timer;
+  $("timerClock").hidden = !on;
+  $("timerCancel").hidden = !on;
+  $("timerBtn").textContent = on ? "End shift & fill hours" : "Start shift timer";
+  $("timerBtn").className = on ? "btn sm" : "btn daisy sm";
+  $("timerLbl").textContent = on ? "Dashing since "+new Date(state.timer).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : "Want the hours counted for you?";
+  if(on && !tick) tick = setInterval(paintClock, 1000);
+  if(!on && tick){ clearInterval(tick); tick = null; }
+  paintClock();
+}
+function paintClock(){
+  if(!state.timer) return;
+  var s = Math.max(0, Math.floor((Date.now()-state.timer)/1000));
+  var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+  $("timerClock").textContent = h+":"+(m<10?"0":"")+m+":"+(ss<10?"0":"")+ss;
+}
+
+/* ============ stats ============ */
+function stats(list){
+  var mileRate = num(state.settings.mileRate) || 0.70;
+  var se = seSources();
+  var gross = sum(list,function(e){return e.amount;});
+  var hours = sum(list,function(e){return e.hours;});
+  var miles = sum(list,function(e){return e.miles;});
+  var seGross = sum(list,function(e){ return se.indexOf(e.src)>-1 ? e.amount : 0; });
+  var seMiles = sum(list,function(e){ return se.indexOf(e.src)>-1 ? e.miles : 0; });
+  var ded = miles*mileRate;
+  var taxable = Math.max(0, seGross - seMiles*mileRate);
+  return {
+    gross:gross, hours:hours, miles:miles, ded:ded,
+    perHour: hours>0 ? gross/hours : 0,
+    perMile: miles>0 ? sum(list,function(e){return e.miles?e.amount:0;})/miles : 0,
+    tax: taxable * (num(state.settings.taxPct)/100),
+    count:list.length
+  };
+}
+
+/* ============ render ============ */
+function render(){
+  var now = new Date(), ws = weekStart(now), we = addDays(ws,6);
+  var wk = state.entries.filter(function(e){ var d=parseISO(e.date); return d>=ws && d<=we; });
+  var s = stats(wk);
+
+  $("todayLabel").textContent = now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+  $("weekRange").textContent = "· "+fmtShort(ws)+"–"+fmtShort(we);
+  $("weekTotal").textContent = money0(s.gross);
+  $("weekSub").textContent = s.count
+    ? s.count+(s.count===1?" shift":" shifts")+" · "+(Math.round(s.hours*10)/10)+" hrs"+(s.miles?" · "+Math.round(s.miles)+" mi":"")
+    : "No shifts logged yet this week.";
+
+  var goal = num(state.settings.goal);
+  var pct = goal>0 ? Math.min(100, s.gross/goal*100) : 0;
+  $("goalFill").style.width = pct+"%";
+  if(goal>0){
+    var left = goal - s.gross;
+    $("goalLeft").textContent = left>0 ? money0(left)+" to go" : "Goal smashed — "+money0(-left)+" over 🎉";
+    $("goalPct").textContent = Math.round(pct)+"% of "+money0(goal);
+  } else {
+    $("goalLeft").textContent = "Set a weekly goal in Your numbers";
+    $("goalPct").textContent = "";
+  }
+
+  $("tTax").textContent = money0(s.tax);
+  $("tTaxNote").textContent = state.settings.taxPct+"% of self-employed pay, after mileage.";
+  $("tMiles").textContent = money0(s.ded);
+  $("tMilesNote").textContent = Math.round(s.miles)+" mi this week at "+(num(state.settings.mileRate).toFixed(2))+"/mi";
+  $("tRate").textContent = s.perHour ? money(Math.round(s.perHour*100)/100)+"/hr" : "—";
+  $("tRateNote").textContent = s.perMile ? money(Math.round(s.perMile*100)/100)+" per mile driven" : "Add hours to see this";
+
+  renderWeeks();
+  renderShares();
+  renderList();
+  renderSettings();
+}
+
+/* --- last 8 weeks, stacked --- */
+var weeksData = [];
+function renderWeeks(){
+  var ws = weekStart(new Date());
+  weeksData = [];
+  for(var i=7;i>=0;i--){
+    var start = addDays(ws, -7*i), end = addDays(start,6);
+    var list = state.entries.filter(function(e){ var d=parseISO(e.date); return d>=start && d<=end; });
+    var row = {start:start, end:end, total:sum(list,function(e){return e.amount;}), parts:{}};
+    ORDER.forEach(function(k){ row.parts[k] = sum(list,function(e){ return e.src===k?e.amount:0; }); });
+    weeksData.push(row);
+  }
+  var max = Math.max.apply(null, weeksData.map(function(r){return r.total;}).concat([1]));
+  var bars = "", labels = "";
+  weeksData.forEach(function(r, idx){
+    var h = r.total/max*100;
+    var segs = "";
+    ORDER.forEach(function(k){
+      if(r.parts[k]<=0) return;
+      segs += '<div class="seg-fill" style="background:'+SRC[k].color+';height:'+(r.parts[k]/r.total*100)+'%"></div>';
+    });
+    bars += '<div class="barcol'+(r.total?"":" empty")+'" data-i="'+idx+'" tabindex="0">'
+         +   (r.total?'<div class="barval">'+money0(r.total)+'</div>':'')
+         +   '<div class="barstack" style="height:'+(r.total?h:0)+'%">'+segs+'</div>'
+         + '</div>';
+    labels += '<div class="barlabel">'+(idx===7?"This wk":fmtShort(r.start))+'</div>';
+  });
+  $("bars").innerHTML = bars;
+  $("barLabels").innerHTML = labels;
+
+  var rows = '<table class="data"><thead><tr><th>Week of</th><th>DoorDash</th><th>Care.com</th><th>Substituting</th><th>Total</th></tr></thead><tbody>';
+  weeksData.slice().reverse().forEach(function(r){
+    rows += '<tr><td>'+fmtShort(r.start)+'</td><td>'+money0(r.parts.doordash)+'</td><td>'+money0(r.parts.care)+'</td><td>'+money0(r.parts.sub)+'</td><td><b>'+money0(r.total)+'</b></td></tr>';
+  });
+  $("weeksTable").innerHTML = rows+'</tbody></table>';
+}
+
+/* --- source share --- */
+function renderShares(){
+  var kind = $("shareRange").value;
+  var list = state.entries.filter(function(e){ return inRange(e.date, kind); });
+  var total = sum(list,function(e){return e.amount;});
+  var html = "";
+  ORDER.forEach(function(k){
+    var mine = list.filter(function(e){ return e.src===k; });
+    var amt = sum(mine,function(e){return e.amount;});
+    var hrs = sum(mine,function(e){return e.hours;});
+    var pct = total>0 ? amt/total*100 : 0;
+    var meta = mine.length
+      ? mine.length+" "+SRC[k].unit+(mine.length===1?"":"s")+(hrs?" · "+money(Math.round(amt/hrs*100)/100)+"/hr":"")
+      : "nothing logged";
+    html += '<div class="share">'
+      + '<div class="top"><span style="display:flex;align-items:center;gap:8px"><i style="width:10px;height:10px;border-radius:3px;display:block;background:'+SRC[k].color+'"></i>'+SRC[k].name+'</span>'
+      + '<span class="amt">'+money0(amt)+' <span class="pct">'+Math.round(pct)+'%</span></span></div>'
+      + '<div class="track"><div class="fill" style="width:'+pct+'%;background:'+SRC[k].color+'"></div></div>'
+      + '<div class="meta">'+meta+'</div></div>';
+  });
+  var st = stats(list);
+  html += '<div style="border-top:1px solid var(--line);padding-top:14px;margin-top:2px">'
+    + '<div class="top" style="display:flex;font-size:14px;font-weight:700"><span>Total</span><span class="amt" style="margin-left:auto">'+money0(total)+'</span></div>'
+    + '<div class="meta" style="font-size:11.5px;color:var(--ink-2);margin-top:6px">'
+    + (st.hours?(Math.round(st.hours)+" hrs · "+money(Math.round(st.perHour*100)/100)+"/hr avg"):"add hours for an hourly rate")
+    + (st.miles?" · "+Math.round(st.miles)+" mi · "+money0(st.ded)+" write-off":"")
+    + '</div></div>';
+  $("shares").innerHTML = html;
+}
+
+/* --- shift log --- */
+var filter = "all";
+function renderList(){
+  var list = state.entries.filter(function(e){ return filter==="all" || e.src===filter; });
+  if(!list.length){
+    $("list").innerHTML = '<div class="empty"><div class="display">'
+      + (state.entries.length ? "Nothing under that filter." : "Your log is empty — add your first shift above.")
+      + '</div><div style="font-size:13px">'
+      + (state.entries.length ? "" : "Want to see what it looks like full? <button class=\"btn soft sm\" id=\"sampleBtn\" style=\"margin-left:6px\">Load 2 weeks of sample data</button>")
+      + '</div></div>';
+    var sb = $("sampleBtn"); if(sb) sb.onclick = loadSample;
+    return;
+  }
+  list.sort(function(a,b){ return a.date===b.date ? 0 : (a.date<b.date?1:-1); });
+  var byDay = {}, days = [];
+  list.forEach(function(e){ if(!byDay[e.date]){ byDay[e.date]=[]; days.push(e.date);} byDay[e.date].push(e); });
+
+  var html = "";
+  days.forEach(function(d){
+    var es = byDay[d];
+    var dayTotal = sum(es,function(e){return e.amount;});
+    html += '<div class="daygroup"><div class="dayhead"><span class="dd">'+fmtDay(d)+'</span>'
+      + '<span class="micro">'+es.length+(es.length===1?" entry":" entries")+'</span>'
+      + '<span class="dt">'+money(dayTotal)+'</span></div>';
+    es.forEach(function(e){
+      var det = [];
+      if(e.shift) det.push(e.shift.toUpperCase());
+      if(e.hours) det.push((Math.round(e.hours*100)/100)+" hrs");
+      if(e.miles) det.push(Math.round(e.miles)+" mi");
+      if(e.hours) det.push(money(Math.round(e.amount/e.hours*100)/100)+"/hr");
+      if(e.payer) det.push(esc(e.payer));
+      if(e.note) det.push(esc(e.note));
+      html += '<div class="row">'
+        + '<div class="bar" style="background:'+SRC[e.src].color+'"></div>'
+        + '<div><div class="who">'+SRC[e.src].name+'</div><div class="det">'+det.join(" · ")+'</div></div>'
+        + '<div class="amt">'+money(e.amount)+'</div>'
+        + '<div class="tools"><button class="iconbtn" data-edit="'+e.id+'" title="Edit" aria-label="Edit entry">✎</button>'
+        + '<button class="iconbtn" data-del="'+e.id+'" title="Delete" aria-label="Delete entry">✕</button></div>'
+        + '</div>';
+    });
+    html += '</div>';
+  });
+
+  var st = stats(list);
+  html += '<div style="border-top:2px solid var(--ink);margin-top:14px;padding-top:14px;display:flex;flex-wrap:wrap;gap:18px;font-size:13px;font-weight:600">'
+    + '<span>'+st.count+' entries</span>'
+    + '<span class="tnum">'+Math.round(st.hours*10)/10+' hrs</span>'
+    + (st.miles?'<span class="tnum">'+Math.round(st.miles)+' mi</span>':'')
+    + '<span style="margin-left:auto" class="tnum">'+money(st.gross)+' total</span></div>';
+  $("list").innerHTML = html;
+}
+
+/* --- settings --- */
+function renderSettings(){
+  if(document.activeElement && document.activeElement.closest && document.activeElement.closest(".settings")) return;
+  $("sGoal").value = state.settings.goal ? state.settings.goal : "";
+  $("sMile").value = state.settings.mileRate;
+  $("sTax").value  = state.settings.taxPct;
+  $("sSub").value  = state.settings.subType;
+}
+
+/* ============ sample + data io ============ */
+function loadSample(){
+  var ws = weekStart(new Date()), out = [];
+  for(var w=1;w>=0;w--){
+    for(var d=0;d<6;d++){
+      var day = addDays(ws, -7*w + d);
+      if(day > new Date()) continue;
+      var iso = isoOf(day);
+      if(d%6!==5){
+        out.push({id:uid(),date:iso,src:"doordash",shift:"am",amount:Math.round((52+Math.random()*34)*100)/100,hours:Math.round((3+Math.random())*10)/10,miles:Math.round(38+Math.random()*22),payer:"",note:""});
+        out.push({id:uid(),date:iso,src:"doordash",shift:"pm",amount:Math.round((61+Math.random()*44)*100)/100,hours:Math.round((3.5+Math.random())*10)/10,miles:Math.round(44+Math.random()*26),payer:"",note:d===2?"Dinner rush was unreal":""});
+      }
+      if(d===1||d===3) out.push({id:uid(),date:iso,src:"sub",shift:"",amount:125,hours:7,miles:0,payer:"District",note:""});
+      if(d===4) out.push({id:uid(),date:iso,src:"care",shift:"",amount:Math.round((80+Math.random()*60)*100)/100,hours:4,miles:0,payer:"The Bells",note:""});
+    }
+  }
+  state.entries = state.entries.concat(out);
+  if(!state.settings.goal) state.settings.goal = 900;
+  save(); render(); flash("Sample data loaded — delete it any time");
+}
+
+function deliver(text, name, type, title){
+  if(!FRAMED){ download(text, name, type); flash("Saved to your downloads ✓"); return; }
+  var fallback = function(){
+    showText(title, "Copy this and paste it wherever you keep records — Notes, an email to yourself, a spreadsheet.", text);
+  };
+  if(dlApi && dlApi.save){
+    try{
+      dlApi.save({filename:name, data:text}).then(function(){ flash("Saved ✓"); }, fallback);
+      return;
+    }catch(e){}
+  }
+  fallback();
+}
+function exportCSV(){
+  var rows = [["date","source","shift","amount","hours","miles","paid_by","note"]];
+  state.entries.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(e){
+    rows.push([e.date, SRC[e.src].name, e.shift, e.amount, e.hours, e.miles, e.payer||"", (e.note||"").replace(/"/g,"'")]);
+  });
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c)+'"'; }).join(","); }).join("\n");
+  deliver(csv, "daisy-ledger-"+todayISO()+".csv", "text/csv", "Your ledger as CSV");
+}
+function backup(){
+  deliver(JSON.stringify(state,null,2), "daisy-ledger-backup-"+todayISO()+".json", "application/json", "Backup file");
+}
+function download(text, name, type){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text],{type:type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function restore(file){
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var txt = String(r.result);
+      if(file.name.slice(-5).toLowerCase()===".json"){
+        var p = JSON.parse(txt);
+        if(!p.entries) throw 0;
+        ask("Restore this backup?", "It holds <b>"+p.entries.length+" entries</b>. Everything currently in this ledger will be replaced.", "Restore").then(function(ok){
+          if(!ok) return;
+          state.entries = p.entries;
+          state.settings = Object.assign(state.settings, p.settings||{});
+          save(); render(); flash("Restored ✓");
+        });
+        return;
+      } else {
+        var lines = txt.split(/\r?\n/).filter(function(l){return l.trim();});
+        var added = [];
+        for(var i=1;i<lines.length;i++){
+          var c = lines[i].match(/("([^"]|"")*"|[^,]*)/g).filter(function(x,ix){ return ix%2===0; }).map(function(x){ return x.replace(/^"|"$/g,""); });
+          if(c.length<4) continue;
+          var key = ORDER.filter(function(k){ return SRC[k].name.toLowerCase()===String(c[1]).toLowerCase(); })[0] || "doordash";
+          added.push({id:uid(),date:c[0],src:key,shift:c[2]||"",amount:num(c[3]),hours:num(c[4]),miles:num(c[5]),payer:c[6]||"",note:c[7]||""});
+        }
+        if(!added.length){ tell("Nothing to import", "Couldn't read any rows out of that file."); return; }
+        ask("Import this CSV?", "It holds <b>"+added.length+" entries</b>. They'll be added to what's already here.", "Add them").then(function(ok){
+          if(!ok) return;
+          state.entries = state.entries.concat(added);
+          save(); render(); flash("Imported ✓");
+        });
+        return;
+      }
+    }catch(e){ tell("Couldn't read that file", "It didn't look like a Daisy Ledger backup or CSV export."); }
+  };
+  r.readAsText(file);
+}
+
+/* ============ tooltip ============ */
+var tip = $("tip");
+function showTip(html, x, y){
+  tip.innerHTML = html;
+  tip.style.opacity = 1;
+  var r = tip.getBoundingClientRect();
+  var left = Math.min(Math.max(8, x - r.width/2), window.innerWidth - r.width - 8);
+  var top = y - r.height - 14;
+  if(top < 8) top = y + 18;
+  tip.style.left = left+"px";
+  tip.style.top = top+"px";
+}
+function hideTip(){ tip.style.opacity = 0; }
+
+/* ============ wiring ============ */
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest ? ev.target.closest("[data-src],[data-shift],[data-filter],[data-edit],[data-del]") : null;
+  if(!t) return;
+  if(t.dataset.src){ form.src = t.dataset.src; paintForm(); $("fAmount").focus(); }
+  else if(t.dataset.shift){ form.shift = t.dataset.shift; paintForm(); }
+  else if(t.dataset.filter){
+    filter = t.dataset.filter;
+    var chips = document.querySelectorAll(".chip");
+    for(var i=0;i<chips.length;i++) chips[i].setAttribute("aria-pressed", chips[i].dataset.filter===filter?"true":"false");
+    renderList();
+  }
+  else if(t.dataset.edit) editEntry(t.dataset.edit);
+  else if(t.dataset.del) deleteEntry(t.dataset.del);
+});
+
+$("saveBtn").onclick = function(){ saveEntry(false); };
+$("againBtn").onclick = function(){ saveEntry(true); };
+$("cancelEdit").onclick = function(){ clearForm(); flash("Edit cancelled"); };
+document.querySelector(".fields").addEventListener("keydown", function(ev){
+  if(ev.key==="Enter"){ ev.preventDefault(); saveEntry(false); }
+});
+
+$("timerBtn").onclick = function(){
+  if(state.timer){
+    var hrs = (Date.now()-state.timer)/3600000;
+    $("fHours").value = Math.round(hrs*100)/100;
+    state.timer = null; save(); paintTimer();
+    $("fAmount").focus(); flash("Hours filled in");
+  } else {
+    state.timer = Date.now();
+    var h = new Date().getHours();
+    if(SRC[form.src].shift){ form.shift = h<15 ? "am" : "pm"; paintForm(); }
+    save(); paintTimer();
+  }
+};
+$("timerCancel").onclick = function(){ state.timer = null; save(); paintTimer(); };
+
+$("shareRange").onchange = renderShares;
+$("tableToggle").onclick = function(){
+  var on = this.getAttribute("aria-pressed")==="true";
+  this.setAttribute("aria-pressed", on?"false":"true");
+  this.textContent = on ? "Table view" : "Chart view";
+  $("weeksChart").hidden = !on;
+  $("weeksTable").hidden = on;
+};
+$("setToggle").onclick = function(){
+  var on = $("settings").classList.toggle("open");
+  this.setAttribute("aria-pressed", on?"true":"false");
+  this.textContent = on ? "Hide settings" : "Show settings";
+};
+["sGoal","sMile","sTax","sSub"].forEach(function(id){
+  $(id).addEventListener("change", function(){
+    state.settings.goal = num($("sGoal").value);
+    state.settings.mileRate = num($("sMile").value) || 0.70;
+    state.settings.taxPct = num($("sTax").value);
+    state.settings.subType = $("sSub").value;
+    save(); render(); flash("Saved ✓");
+  });
+});
+$("exportBtn").onclick = exportCSV;
+$("backupBtn").onclick = backup;
+$("restoreBtn").onclick = function(){ $("restoreInput").click(); };
+$("restoreInput").onchange = function(){ if(this.files[0]) restore(this.files[0]); this.value=""; };
+$("wipeBtn").onclick = function(){
+  var n = state.entries.length;
+  ask("Delete everything?", "All <b>"+n+" entries</b> and your settings will be erased from this device. This cannot be undone — back up first if you might want them.", "Delete it all").then(function(ok){
+    if(!ok) return;
+    return ask("Last check", "Really erase all "+n+" entries?", "Yes, erase").then(function(sure){
+      if(!sure) return;
+      state = {entries:[], settings:{goal:0,mileRate:0.70,taxPct:25,subType:"w2"}, timer:null};
+      save(); render(); flash("All data deleted");
+    });
+  });
+};
+
+$("mOk").onclick = function(){ closeModal($("mText").hidden ? true : "copy"); };
+$("mCancel").onclick = function(){ closeModal(false); };
+$("modal").addEventListener("click", function(ev){ if(ev.target===this) closeModal(false); });
+document.addEventListener("keydown", function(ev){ if(ev.key==="Escape" && !$("modal").hidden) closeModal(false); });
+
+/* chart hover */
+$("bars").addEventListener("mouseover", function(ev){
+  var col = ev.target.closest(".barcol"); if(!col) return;
+  var r = weeksData[+col.dataset.i]; if(!r) return;
+  var rows = ORDER.filter(function(k){ return r.parts[k]>0; }).map(function(k){
+    return '<div class="row"><i style="background:'+SRC[k].color+'"></i>'+SRC[k].name+'<span>'+money0(r.parts[k])+'</span></div>';
+  }).join("");
+  var box = col.getBoundingClientRect();
+  showTip('<b>Week of '+fmtShort(r.start)+'</b><div style="opacity:.7;margin-bottom:5px">'+money(r.total)+' total</div>'+(rows||'<div style="opacity:.7">nothing logged</div>'),
+          box.left+box.width/2, box.top);
+});
+$("bars").addEventListener("mouseout", hideTip);
+$("bars").addEventListener("focusout", hideTip);
+
+/* embedded on her site: storage inside a cross-site frame can be partitioned or blocked,
+   so say so plainly and keep a door to the full page */
+var EMBEDDED = FRAMED && /heylacey\.github\.io$/i.test(location.hostname);
+if(EMBEDDED){
+  var storageOK = (function(){
+    try{ localStorage.setItem("__probe","1"); localStorage.removeItem("__probe"); return true; }
+    catch(e){ return false; }
+  })();
+  if(!storageOK){
+    $("embedbar").className = "warn";
+    $("embedmsg").textContent = "This browser won't let the embedded ledger remember anything —";
+  }
+  $("embedbar").hidden = false;
+}
+
+/* boot */
+$("fDate").value = todayISO();
+if(new Date().getHours()>=15) form.shift = "pm";
+paintForm(); paintTimer(); render();
+window.addEventListener("storage", function(){ state = load(); render(); paintTimer(); });
+})();
+</script>
+</body>
+</html>
