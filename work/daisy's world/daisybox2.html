@@ -130,6 +130,63 @@
             z-index: 2;
         }
 
+        /* Placeholder: shown when a song has no video clips yet (empty playlist). */
+        .tv-screen-stack .tv-placeholder {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 40%, #30261a 0%, #15110b 58%, #070605 100%);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.65s ease-in-out, visibility 0s linear 0.65s;
+        }
+
+        .tv-screen-stack .tv-placeholder.is-on {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.65s ease-in-out, visibility 0s linear 0s;
+        }
+
+        #tv-placeholder-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            filter: contrast(1.04) saturate(1.06);
+        }
+
+        #tv-placeholder-img.is-on { display: block; }
+
+        .tv-placeholder-card {
+            position: relative;
+            padding: 0 8%;
+            color: #f3dca6;
+        }
+
+        .tv-placeholder-card .tv-placeholder-title {
+            font-family: 'Shrikhand', cursive;
+            font-size: clamp(0.85rem, 3.6vmin, 2rem);
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+            text-shadow: 0 0 14px rgba(218, 188, 102, 0.55), 0 2px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .tv-placeholder-card .tv-placeholder-sub {
+            margin-top: 0.5em;
+            font-family: monospace;
+            font-size: clamp(0.5rem, 1.7vmin, 0.9rem);
+            letter-spacing: 0.22em;
+            color: #bda56e;
+            text-shadow: 0 0 8px rgba(218, 188, 102, 0.4);
+        }
+
         .tv-crt-overlays {
             position: absolute;
             inset: 0;
@@ -212,7 +269,8 @@
             pointer-events: none;
         }
 
-        #tv-screen-stack.tv-off #tv-static-canvas {
+        #tv-screen-stack.tv-off #tv-static-canvas,
+        #tv-screen-stack.tv-off .tv-placeholder {
             opacity: 0 !important;
             pointer-events: none;
         }
@@ -759,86 +817,7 @@
             max-height: min(92vh, 960px);
         }
 
-        /* —— Intro gate (choice → main site, no creature clip) —— */
-        #intro-layer {
-            position: fixed;
-            inset: 0;
-            z-index: 5000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            background: #000;
-            transition: opacity 0.85s ease;
-        }
-
-        #intro-layer.is-done {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        #intro-choice {
-            text-align: center;
-            padding: 24px;
-            max-width: 90vw;
-        }
-
-        .intro-tagline {
-            font-family: 'Shrikhand', cursive;
-            color: rgba(219, 176, 124, 0.55);
-            font-size: clamp(0.9rem, 3vw, 1.1rem);
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            margin: 0 0 12px;
-        }
-
-        .intro-heading {
-            font-family: 'Shrikhand', cursive;
-            color: #f5ecd8;
-            font-size: clamp(1.75rem, 6vw, 2.75rem);
-            font-weight: 400;
-            margin: 0 0 32px;
-            text-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
-        }
-
-        .intro-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            justify-content: center;
-        }
-
-        .intro-btn {
-            font-family: 'Shrikhand', cursive;
-            font-size: clamp(1rem, 3.5vw, 1.35rem);
-            padding: 14px 28px;
-            border-radius: 999px;
-            border: 2px solid #dbb07c;
-            background: rgba(219, 176, 124, 0.18);
-            color: #dbb07c;
-            cursor: pointer;
-            transition: transform 0.2s, background 0.2s, color 0.2s;
-        }
-
-        .intro-btn:hover {
-            background: #dbb07c;
-            color: #1a1208;
-            transform: scale(1.04);
-        }
-
-        .intro-btn--ghost {
-            background: transparent;
-            color: rgba(245, 236, 216, 0.85);
-            border-color: rgba(245, 236, 216, 0.35);
-        }
-
-        .intro-btn--ghost:hover {
-            background: rgba(255, 255, 255, 0.08);
-            color: #fff;
-            border-color: rgba(255, 255, 255, 0.5);
-        }
-
-        /* Cold open: black → fade into intro / scene (pointer-events none so UI stays usable) */
+        /* Cold open: black → fade into the scene (pointer-events none so UI stays usable) */
         #opening-fade {
             position: fixed;
             inset: 0;
@@ -861,17 +840,6 @@
 
     <div id="opening-fade" aria-hidden="true"></div>
 
-    <div id="intro-layer">
-        <div id="intro-choice">
-            <p class="intro-tagline">MAX RETRO TV</p>
-            <h1 class="intro-heading">What do you want to do?</h1>
-            <div class="intro-buttons">
-                <button type="button" class="intro-btn" id="intro-tv-on">Turn on the TV</button>
-                <button type="button" class="intro-btn intro-btn--ghost" id="intro-tv-off">Leave it off</button>
-            </div>
-        </div>
-    </div>
-
     <div id="bg-back" aria-hidden="true"></div>
     <div id="bg"></div>
 
@@ -880,6 +848,13 @@
             <div class="tv-screen-inner">
                 <video id="tv-video-a" class="tv-video is-on" muted playsinline preload="auto"></video>
                 <video id="tv-video-b" class="tv-video" muted playsinline preload="auto"></video>
+                <div id="tv-placeholder" class="tv-placeholder">
+                    <img id="tv-placeholder-img" alt="">
+                    <div class="tv-placeholder-card">
+                        <div class="tv-placeholder-title">Video coming soon</div>
+                        <div class="tv-placeholder-sub">STAY TUNED</div>
+                    </div>
+                </div>
                 <div class="tv-crt-overlays">
                     <div class="tv-crt-scanlines"></div>
                     <div class="tv-crt-fishbowl"></div>
@@ -974,28 +949,18 @@
                 'https://video.wixstatic.com/video/0caac7_6443e8afaf88418eb581b400cfc6492e/720p/mp4/file.mp4',
                 'https://video.wixstatic.com/video/0caac7_8ee3f6627143481cbc8b37302a21020c/720p/mp4/file.mp4'
             ],
-            /* Song 2 — clips play full length, loop the list until the track ends (same as CH 1). */
-            [
-                'https://video.wixstatic.com/video/0caac7_57213713df93418eb1cf1e8a75dbdcc2/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_509ff48844d64531a2e7ba291b46f560/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_3a2539d33b4d470ebdfd9555745bb260/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_b763d6e9a56f433491bfe658bff7cecd/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_c133c2bfc0104a3294020f82151143e6/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_101f57de53be48a8b7e019f32fbfa076/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_0a28cb5d081f44738f5fa25f47401538/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_e4491555ae6f4894bcd1ae6f3a18749f/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_91399ffb00c243a499c162fbacc432ab/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_1b709fa89034450cb47ee56cd0fb8c66/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_edcb7401ab804a56b9547bd5e5b12769/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_f223806e353b4c93b2e6a98e9125390b/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_c77564c82f434de496d3bdf7f4701b42/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_411fb7c0c6784cff8fb59e074ffadb00/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_5d92894cda294ec7be4cc5ab3764c4d2/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_a585b545a691405dbe532112532be9b5/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_f08f52dadcca4422bb69a8b6b6355611/720p/mp4/file.mp4',
-                'https://video.wixstatic.com/video/0caac7_885b4292f72347f0b4b5452a687e9c56/720p/mp4/file.mp4'
-            ]
+            /* Song 2 — no clips yet: shows the "Video coming soon" placeholder. Paste mp4 URLs here. */
+            [],
+            /* Song 3 — no clips yet: shows the "Video coming soon" placeholder. Paste mp4 URLs here. */
+            []
+            /* To add a song: put its mp3 in audioTracks below, then add a clip list here in the
+               same position. An empty list — [] — shows the placeholder on the TV while that
+               song plays, so a song can go up before its videos exist. */
         ];
+
+        /** Optional: paste an image URL here to use your own picture as the TV placeholder
+            instead of the built-in "Video coming soon" card. Leave '' for the card. */
+        const TV_PLACEHOLDER_IMAGE = '';
 
         const stickerGallery = [
             { id: '0', src: 'https://static.wixstatic.com/media/0caac7_8f64fee4d3d8495d896eef41fc60cb64~mv2.png', label: 'Open All Three' },
@@ -1009,12 +974,9 @@
             { id: '8', src: 'https://static.wixstatic.com/media/0caac7_152558d99755492a9807423cadcbea00~mv2.png', label: 'Open My Radio' },
         ];
 
-        const introLayer = document.getElementById('intro-layer');
-        const introChoice = document.getElementById('intro-choice');
         const openingFade = document.getElementById('opening-fade');
         let siteStarted = false;
-        let shouldAutoPlayMusic = false;
-        /** False after intro “Leave it off” — no picture, no CRT glow loop, switchSource no-ops. */
+        /** False while the tube is powered down — no picture, no CRT glow loop, switchSource no-ops. */
         let tvPowerOn = true;
 
         let curChan = 0;
@@ -1037,15 +999,49 @@
         tvGlowSample.width = 16;
         tvGlowSample.height = 10;
 
+        const tvPlaceholder = document.getElementById('tv-placeholder');
+        const tvPlaceholderImg = document.getElementById('tv-placeholder-img');
+        if (tvPlaceholderImg && TV_PLACEHOLDER_IMAGE) {
+            tvPlaceholderImg.src = TV_PLACEHOLDER_IMAGE;
+            tvPlaceholderImg.classList.add('is-on');
+        }
+
         function setTvOn(slot) {
             tvVideos.forEach((v, i) => v.classList.toggle('is-on', i === slot));
+        }
+
+        /** Clips for the current channel; [] when that song has no videos yet. */
+        function currentClips() {
+            const list = playlists[curChan];
+            return Array.isArray(list) ? list : [];
+        }
+
+        function setPlaceholderOn(on) {
+            if (tvPlaceholder) tvPlaceholder.classList.toggle('is-on', !!on);
         }
 
         function switchSource() {
             document.getElementById('ch-display').innerText = `CH: ${curChan + 1}`;
             if (!tvPowerOn) return;
 
-            const url = playlists[curChan][curVid];
+            const clips = currentClips();
+            if (!clips.length) {
+                // No videos for this song yet — show the placeholder instead of a dead screen.
+                ++tvLoadGen;
+                lastTvClipUrl = '';
+                tvVideos.forEach((v) => {
+                    v.pause();
+                    v.removeAttribute('src');
+                    v.load();
+                    v.classList.remove('is-on');
+                });
+                setPlaceholderOn(true);
+                return;
+            }
+            setPlaceholderOn(false);
+            if (curVid >= clips.length) curVid = 0;
+
+            const url = clips[curVid];
             const myGen = ++tvLoadGen;
             const outgoing = tvVideos[tvActiveSlot];
             const inSlot = 1 - tvActiveSlot;
@@ -1355,14 +1351,10 @@
             startTvGlowLoop();
         }
 
+        /** The TV comes on by itself now — no intro gate. */
         function enterMainSite() {
             if (siteStarted) return;
             siteStarted = true;
-            introChoice.style.display = 'none';
-            introLayer.classList.add('is-done');
-            setTimeout(() => {
-                introLayer.style.display = 'none';
-            }, 900);
 
             applyTvPowerVisuals();
             if (tvPowerOn) {
@@ -1370,19 +1362,10 @@
                 switchSource();
                 startTvGlowLoop();
             }
-            if (shouldAutoPlayMusic) playMusicFromCurrentTrack();
+            /* Try the music too. Browsers block autoplay until the visitor clicks something,
+               so if it is refused the button just stays on PLAY. */
+            playMusicFromCurrentTrack();
         }
-
-        document.getElementById('intro-tv-on').addEventListener('click', () => {
-            tvPowerOn = true;
-            shouldAutoPlayMusic = true;
-            enterMainSite();
-        });
-        document.getElementById('intro-tv-off').addEventListener('click', () => {
-            tvPowerOn = false;
-            shouldAutoPlayMusic = false;
-            enterMainSite();
-        });
 
         (function runOpeningFade() {
             if (!openingFade) return;
@@ -1415,7 +1398,8 @@
 
         const audioTracks = [
             'https://static.wixstatic.com/mp3/0caac7_ecca884ddf794695a82aa99183715be9.mp3',
-            'https://static.wixstatic.com/mp3/0caac7_41ced2347eac49369214a8bf15a26d1b.mp3'
+            'https://static.wixstatic.com/mp3/0caac7_a2c5a945d2624b3ab88df342a92ae7d9.mp3',
+            'https://static.wixstatic.com/mp3/0caac7_1b40b335ea3e4d9898a8222e17cce344.mp3'
         ];
 
         const imgVinyl = new Image();
@@ -1428,12 +1412,9 @@
         let musicTrackIdx = 0;
         let daisyRot = 0;
 
-        /** First N audio tracks use playlists[0…N-1] on the TV; play/pause follows audio. Each clip runs full length; `ended` advances (wraps) until the song ends. */
-        const MUSIC_VIDEO_SYNC_COUNT = 2;
-
+        /** Each audio track uses the playlist at the same index; play/pause follows audio. Each clip runs full length; `ended` advances (wraps) until the song ends. A song with no clips shows the placeholder instead. */
         function tvAudioSyncActive() {
             return (
-                musicTrackIdx < MUSIC_VIDEO_SYNC_COUNT &&
                 musicTrackIdx < playlists.length &&
                 playlists[musicTrackIdx] &&
                 playlists[musicTrackIdx].length > 0
@@ -1441,18 +1422,16 @@
         }
 
         function syncTvToCurrentSong() {
-            if (musicTrackIdx < MUSIC_VIDEO_SYNC_COUNT && musicTrackIdx < playlists.length) {
-                curChan = musicTrackIdx;
-                curVid = 0;
-                switchSource();
-            }
+            curChan = musicTrackIdx;
+            curVid = 0;
+            switchSource();
         }
 
         tvVideos.forEach((v) => {
             v.addEventListener('ended', () => {
                 if (!tvPowerOn) return;
                 if (tvVideos[tvActiveSlot] !== v) return;
-                const n = playlists[curChan].length;
+                const n = currentClips().length;
                 if (!n) return;
                 curVid = (curVid + 1) % n;
                 switchSource();
@@ -1517,8 +1496,8 @@
 
         audioEngine.addEventListener('playing', () => {
             audioHasStartedPlaying = true;
+            wakeTvForMusic();
             if (tvAudioSyncActive()) {
-                wakeTvForMusic();
                 tvVideos[tvActiveSlot].play().catch(() => {});
             }
         });
@@ -1751,6 +1730,9 @@
                 window.setInterval(next, 14000);
             }
         })();
+
+        /* Last thing: turn the TV on. Runs here, at the end, so every const above exists. */
+        enterMainSite();
     </script>
 </body>
 </html>
