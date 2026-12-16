@@ -299,27 +299,29 @@ main{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax
 {
 /* =========================================================
    THE DOLLS
-   To add a new doll, copy one line and change the name and
-   the Wix image code (the part between "0caac7_" and "~mv2").
+   The art lives with this page, in the art/ folder, so the
+   page can never go blank if the Wix media library changes.
+   To add a new doll: drop the PNG in art/ and copy one line
+   below, changing the name and the file name.
    ========================================================= */
-const wix = code => `https://static.wixstatic.com/media/0caac7_${code}~mv2.png`;
+const art = file => `art/${file}`;
 
 /* The room behind everything: the workshop table. TABLE_EDGE is how far down
    the picture the front edge of the tabletop sits (0 = top, 1 = bottom),
    so the doll can stand right on it. */
 /* The celebration video that plays when all nine pins are in one doll */
-const CELEBRATION = 'https://video.wixstatic.com/video/0caac7_a440a0791c5c464f97c0ab2f8701c687/1080p/mp4/file.mp4';
+const CELEBRATION = art('celebration-1080p.mp4');
 
-const BACKDROP = { src: wix('9e190e4432fa4862aa13127bd2dfcd1d'), w: 1672, h: 941, TABLE_EDGE: .655 };
+const BACKDROP = { src: art('backdrop-workshop-table.png'), w: 1672, h: 941, TABLE_EDGE: .655 };
 /* The doll that greets people when the page opens. It is not in the list below. */
-const OPENING_DOLL = { name: 'The Original', src: wix('81c058182642490b97db744e197aa517') };
+const OPENING_DOLL = { name: 'The Original', src: art('doll-the-original.png') };
 
 const DOLLS = [
-  { name: 'Porcelain Undertaker', src: wix('e37b6f505f0f431881abdf2a2f6fa883') },
-  { name: 'Cherry Diner Ghost',   src: wix('adb45fc334fe45f2af4293a600e32d3a') },
-  { name: 'Desert Roadrunner',    src: wix('baa439faa1b747f5a09ea1437c2262bc') },
-  { name: 'Beetle Baron',         src: wix('a4f374174a7244a99e6fec5346ae1833') },
-  { name: 'The Foghorn Walrus',   src: wix('ffdb19fb83604c99a68604a427d5e296') },
+  { name: 'Porcelain Undertaker', src: art('doll-porcelain-undertaker.png') },
+  { name: 'Cherry Diner Ghost',   src: art('doll-cherry-diner-ghost.png') },
+  { name: 'Desert Roadrunner',    src: art('doll-desert-roadrunner.png') },
+  { name: 'Beetle Baron',         src: art('doll-beetle-baron.png') },
+  { name: 'The Foghorn Walrus',   src: art('doll-foghorn-walrus.png') },
 ];
 
 /* =========================================================
