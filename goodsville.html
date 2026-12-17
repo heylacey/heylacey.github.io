@@ -148,7 +148,8 @@ const actionPoses=[{"x":0,"y":0,"width":627,"height":627,"anchor":307,"bottom":6
 const keys=new Set(),touches=new Map();let w=1,h=1,scale=1,tile=1,world=1,x=0,camera=0,facing=1,elapsed=0,last=0,ready=false,started=false,altitude=0,vy=0,landing=0,jumpRequested=false,signVisible=true,signAlpha=1,signX=0;
 const held=(...names)=>names.some(n=>keys.has(n)||[...touches.values()].includes(n));
 const grounded=()=>altitude<=0 && vy<=0;
-function resize(){const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;scale=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);ctx.setTransform(scale,0,0,scale,0,0);const old=tile;tile=h*1672/941;world=coastX()+2.5*h;if(started&&old>1)x=x/old*tile;else{x=w*.15;started=true;}x=Math.max(h*.08,Math.min(world-h*.08,x));camera=Math.max(0,Math.min(world-w,x-w*.5));if(signVisible)signX=camera+w*.58;}
+function resize(){const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;scale=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);ctx.setTransform(scale,0,0,scale,0,0);const old=tile;tile=h*1672/941;world=coastX()+2.5*h;if(started&&old>1)x=x/old*tile;else{x=w*.15;started=true;}x=Math.max(h*.08,Math.min(world-h*.08,x));camera=Math.max(0,Math.min(world-w,x-w*.5));if(signVisible)signX=camera+welcomeCenter();}
+function welcomeCenter(){return Math.max(w*.375,signWidth()/2+w*.065)}
 const signWidth=()=>Math.min(w*.66,h*.94);
 function direction(){return Number(held('ArrowRight','d','right'))-Number(held('ArrowLeft','a','left'))}
 const jigButton=document.querySelector('#jig');
@@ -600,7 +601,7 @@ canvas.addEventListener('pointerdown',e=>{
  if(e.button===0&&hit(e)>=0){e.preventDefault();approach(hit(e));return}if(e.pointerType==='mouse')return;manual();e.preventDefault();canvas.setPointerCapture(e.pointerId);gestures.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:'walk'});touches.set(e.pointerId,e.clientX<w/2?'left':'right')});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')canvas.style.cursor=onLacey(e)||hit(e)>=0?'pointer':'';const g=gestures.get(e.pointerId);if(!g)return;const dy=e.clientY-g.y,dx=e.clientX-g.x;if(g.mode==='walk'&&Math.abs(dy)>26&&Math.abs(dy)>Math.abs(dx)*.8){if(dy<0){g.mode='jump';jumpRequested=true;}else{g.mode='crouch';touches.set(e.pointerId,'crouch');}}else if(g.mode==='walk'&&Math.abs(dx)>22){touches.set(e.pointerId,dx<0?'left':'right');}});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{gestures.delete(e.pointerId);touches.delete(e.pointerId)});
-document.querySelector('#reset').addEventListener('click',()=>{release();manual();intro=true;greeting=false;x=w*.15;camera=Math.max(0,Math.min(world-w,x-w*.5));facing=1;elapsed=0;altitude=0;vy=0;landing=0;signVisible=true;signAlpha=1;signX=camera+w*.58;document.querySelector('#reset').blur()});
+document.querySelector('#reset').addEventListener('click',()=>{release();manual();intro=true;greeting=false;x=w*.15;camera=Math.max(0,Math.min(world-w,x-w*.5));facing=1;elapsed=0;altitude=0;vy=0;landing=0;signVisible=true;signAlpha=1;signX=camera+welcomeCenter();document.querySelector('#reset').blur()});
 async function prepareSeason(name){
  const landscape=new Image();
  landscape.src=packed[seasonPaths[name]];
