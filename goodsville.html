@@ -74,7 +74,35 @@
 #speech strong{font-size:20px;color:#833b26}#speech p{margin:7px auto 10px;font:17px/1.35 Georgia}#speech button{margin:2px;padding:8px 14px}#speech #dismiss{position:absolute;top:0;right:0;background:none;box-shadow:none;border:0;color:#563123;font-size:22px;padding:3px 10px}
 @media(prefers-reduced-motion:reduce){#desk i{animation:none}}
 </style></head><body>
-<main id="game" aria-label="Goodsville walking game"><canvas id="view" aria-label="Goodsville entrance and walking Lacey. Keyboard: A and D or left and right arrows to walk, space to jump, S or down arrow to crouch. Touch: hold either side of the screen to walk, swipe up to jump or swipe down and hold to crouch."></canvas><header class="top"><div class="brand">itsforagoodcause.</div><select id="season" class="season-selector" aria-label="Choose Goodsville season"><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Fall</option><option value="winter" selected>Winter</option></select></header><div id="welcome"><span class="welcome-kicker">WELCOME TO</span><h1><button id="jig" aria-label="Goodsville — dance with Lacey and advance to the next season" title="Dance into the next season">GOODSVILLE</button></h1><p>A little town built for a cause.</p></div><button class="reset" id="reset">Reset</button><div id="loading" class="load">Opening Goodsville…</div><button id="enterHall" hidden>Enter Community Hall</button></main>
+<main id="game" aria-label="Goodsville walking game"><canvas id="view" aria-label="Goodsville entrance and walking Lacey. Keyboard: A and D or left and right arrows to walk, space to jump, S or down arrow to crouch. Touch: hold either side of the screen to walk, swipe up to jump or swipe down and hold to crouch."></canvas><header class="top"><div class="brand">itsforagoodcause.</div><select id="season" class="season-selector" aria-label="Choose Goodsville season"><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Fall</option><option value="winter" selected>Winter</option></select></header><div id="welcome"><span class="welcome-kicker">WELCOME TO</span><h1><button id="jig" aria-label="Goodsville — dance with Lacey and advance to the next season" title="Dance into the next season">GOODSVILLE</button></h1><p>A little town built for a cause.</p></div><button class="reset" id="reset">Reset</button><div id="loading" class="load">Opening Goodsville…</div><button id="enterHall" hidden>Enter Community Hall</button><button id="pickSign" hidden aria-label="People’s Pick — vote for this month" title="People’s Pick • Cast your vote"></button></main><style>
+#poll39{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(440px,94vw);max-width:94vw;max-height:94dvh;overflow:auto;padding:25px clamp(16px,5vw,32px);text-align:center;background:linear-gradient(110deg,#fff9ea,#f5e6ca);color:#233e33;border:5px double #ae8954;border-radius:9px;box-shadow:0 16px 70px #160e09aa;font:16px Georgia,serif;touch-action:pan-y}
+#poll39::backdrop{background:#151b19a8;backdrop-filter:blur(4px)}
+#poll39 button{cursor:pointer;box-sizing:border-box;position:relative;letter-spacing:normal;transform:none;margin:0;border:none;background:none;box-shadow:none;font:700 17px Georgia;color:inherit}
+#poll39 button:focus-visible,#pickSign:focus-visible{outline:3px solid #d89b37}
+#poll39 .quit{position:absolute;right:3px;top:1px;font-size:24px;padding:5px 10px}
+#poll39 small{display:block;letter-spacing:2px;font:bold 11px Arial;color:#794c29;text-transform:uppercase}
+#poll39 h2{font:bold clamp(32px,8vw,43px) Georgia;margin:7px 0 0;color:#822f22}
+#poll39 em{font-size:19px}
+#poll39 p{font:15px/1.35 Georgia;margin:12px 0}
+#poll39 .row{display:flex;padding:12px;width:100%;text-align:left;justify-content:space-between;align-items:center;border:1px solid #bfa780;border-radius:5px;margin:7px 0;background:linear-gradient(90deg,#e6d4ac var(--p),#fffaf0 var(--p))}
+#poll39 .row:hover{border-color:#815e2e}
+#poll39 .row[aria-pressed=true]{outline:2px solid #275740;background:#e3ebd8}
+#poll39 .row span{font:14px Georgia}
+#poll39 .submit{margin-top:6px;background:#214d3e;color:ivory;padding:13px;width:100%;border-radius:5px}
+#poll39 .submit:disabled{opacity:.65;cursor:default}
+#poll39 footer{font:12px/1.5 system-ui;color:#654c37;margin-top:12px}
+#pickSign{position:absolute;cursor:pointer;background:transparent;border:0;box-shadow:none;transform:none;padding:0;touch-action:manipulation}
+#pickSign:after{content:'✦';position:absolute;right:4%;top:-9%;color:#fff4ae;text-shadow:0 0 5px orange,0 1px 4px #723616;font-size:17px}
+#pickSign:hover:after,#pickSign:focus-visible:after{content:'Vote';background:#762f20;color:#fff5ca;border:1px solid #ddb474;padding:4px 10px;border-radius:4px;top:-24px;text-shadow:none}
+</style>
+<dialog id="poll39" aria-labelledby="pickTitle"><button class="quit" aria-label="Close ballot">×</button>
+<small id="month39">Goodsville • Town ballot</small><h2 id="pickTitle">People’s Pick</h2>
+<em>You pick it. I’ll pack it.</em>
+<p>Which item should I buy the most of on my next shopping trip? Tied winners share the spotlight.</p>
+<div id="rows39"></div><p id="status39" role="status">Opening the ballot…</p>
+<button class="submit" disabled>Cast my vote</button>
+<footer id="note39"></footer></dialog>
+
 <section id="foyer" aria-label="Inside Community Hall" hidden>
  <div id="pan"><div id="desk"><img alt="Mayor Rick behind the Community Hall counter" draggable="false"><i></i><i></i></div></div>
  <div id="hinges" aria-hidden="true"><div></div><div></div></div>
@@ -258,7 +286,14 @@ function harborScene(t){
  }
  ctx.restore()
 }
+const pickSign=document.querySelector('#pickSign');
+pickSign.onclick=()=>{approaching=false;ballot()};
 function street(time){
+ const side=hallSize(),px=hallX()-camera-side*.275,py=h*.827-side*.211;
+ const pw=Math.max(45,side*.205),ph=Math.max(44,side*.177);
+ pickSign.hidden=travelling||inside||px+pw/2<0||px-pw/2>w;
+ if(!pickSign.hidden)Object.assign(pickSign.style,{left:px-pw/2+'px',top:py-ph/2+'px',width:pw+'px',height:ph+'px'});
+
  const t=still?0:time*.001,size=hallSize(),base=h*.827;
  harborScene(t);
  near=-1;
@@ -374,19 +409,57 @@ function say(title,line,options={}){
  }
  speech.scrollTop=0;
 }
-let pick='';
-try{pick=localStorage.getItem('goodsville-preview-pick')||''}catch{}
+const poll39=document.querySelector('#poll39');
 function ballot(){
- const options={};
- for(const item of ['Coats','Hats','Gloves','Socks'])options[item]=()=>{
- pick=item;try{localStorage.setItem('goodsville-preview-pick',item)}catch{}
- say('People’s Pick','You picked '+item.toLowerCase()+'. Only you can see this practice vote.',{'Change my pick':ballot,'View the ledger':ledger})};
- say('People’s Pick','What should we collect first for winter?'+(pick?' Your practice pick is '+pick.toLowerCase()+'.':' This is a practice poll.'),options)
+ if(poll39.open)return;
+ if(typeof release==='function'){release();speech.hidden=true}
+ poll39.showModal();
+ const $=s=>poll39.querySelector(s),rows=$('#rows39'),status=$('#status39'),save=$('.submit'),note=$('#note39');
+ const host='https://goodsville-peoples-pick.barry-framin-6448.chatgpt.site';
+ let id,data,selected,busy=false,closed=false;
+ $('.quit').onclick=()=>poll39.close();
+ poll39.onclose=()=>{closed=true};
+ rows.replaceChildren();save.disabled=true;save.textContent='Cast my vote';note.textContent='';status.textContent='Opening the ballot…';
+ try{id=localStorage.getItem('pick39');if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('pick39',id)}}catch{id=null}
+ function draw(){
+ const total=data.counts.reduce((a,b)=>a+b,0),voted=data.mine!==null;
+ rows.replaceChildren();
+ data.items.forEach((name,i)=>{
+ const row=document.createElement('button'),num=document.createElement('span');
+ row.className='row';row.setAttribute('aria-pressed',String(selected===i));
+ row.textContent=(selected===i?'✓ ':'')+name;
+ const pct=total?Math.round(100*data.counts[i]/total):0;
+ num.textContent=voted?data.counts[i]+' · '+pct+'%':selected===i?'Selected':'○';
+ row.style.setProperty('--p',(voted?pct:0)+'%');row.append(num);
+ row.onclick=()=>{if(!busy){selected=i;draw();rows.children[i].focus({preventScroll:true})}};rows.append(row)
+ });
+ save.disabled=selected===null||selected===data.mine||!id;
+ save.textContent=selected===null?'Cast my vote':selected===data.mine?'✓ Vote recorded':(voted?'Switch to ':'Vote for ')+data.items[selected];
+ status.textContent=!id?'Enable browser storage to vote.':(voted?'Your vote is in for '+data.items[data.mine]+'. ':'')+total+(total===1?' vote':' votes')+' this month';
+ note.textContent='One vote per browser. Change it through the last day of the month, Eastern time.'+(data.previous.length?' Last month’s pick — '+data.previous.join(' & ')+'.':'');
+ }
+ async function send(item){
+ busy=true;save.disabled=true;
+ try{
+ const r=await fetch(host+'/vote',id?{method:'POST',body:JSON.stringify({id,month:data?.month,item}),signal:AbortSignal.timeout(10000)}:{});
+ if(!r.ok)throw Error();
+ data=await r.json();if(closed)return;
+ selected=data.mine;
+ $('#month39').textContent='Goodsville • '+new Date(data.month+'-01T12:00Z').toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+ draw()
+ }catch{
+ if(closed)return;
+ status.textContent='Couldn’t confirm the tally. Reopen to check your vote.';
+ note.replaceChildren();const link=document.createElement('a');link.href=host+'/';link.target='_blank';link.rel='noopener';link.textContent='Open the town ballot directly ↗';note.append(link);
+ }finally{busy=false}
+ }
+ save.onclick=()=>{if(!busy&&selected!==null){status.textContent='Counting your vote…';send(selected)}};
+ send()
 }
 function ledger(){say('Open Ledger','No purchases recorded yet. Redacted receipts will go here.',{'How do targets work?':()=>say('Above & Beyond','We aim to meet the target or spend just above it, within an approved cap.',{'See town records':inventory})})}
 function inventory(){say('Town Records','No items logged yet. We’ll count donated, purchased and sponsored items separately.',{'Delivery log':delivery})}
 function delivery(){say('Delivery Log','No deliveries recorded yet. This log will show the date, items and destination.',{'Check receipts':ledger})}
-function greet(){say('Mayor Rick · Goodsville','Come on in! Is this your first visit to the Hall?',{'First time':()=>say('Let me show you around','See the red box? That’s where you can help choose what we collect. The book beside me is where you can check our spending.',{'Try a ballot':ballot,'Open the ledger':ledger}),'Show me around':explore,'Next shop':()=>exitHall(true)})}
+function greet(){say('Mayor Rick · Goodsville','Come on in! Is this your first visit to the Hall?',{'First time':()=>say('Let me show you around','See the red box? That’s where you can choose what I buy the most of. The book beside me is where you can check our spending.',{'Cast a vote':ballot,'Open the ledger':ledger}),'Show me around':explore,'Next shop':()=>exitHall(true)})}
 let sound;
 function ring(){try{sound??=new AudioContext();sound.resume();for(const f of [1120,2246,3333]){const o=sound.createOscillator(),v=sound.createGain();o.frequency.value=f;v.gain.value=.042;v.gain.exponentialRampToValueAtTime(.0001,sound.currentTime+1.55);o.connect(v).connect(sound.destination);o.start();o.stop(sound.currentTime+1.6)}}catch{}greet()}
 const objects={};
@@ -459,7 +532,7 @@ function buildLayers(){
  desk.insertBefore(under,roomPhoto);roomPhoto.remove()
 }
 entry.onclick=()=>approach(near);
-function render(time){if(!ready)return;if(inside||chat.open){last=time;requestAnimationFrame(render);return}const dt=Math.min((time-(last||time))/1000,.05);last=time;
+function render(time){if(!ready)return;if(poll39.open||inside||chat.open){last=time;requestAnimationFrame(render);return}const dt=Math.min((time-(last||time))/1000,.05);last=time;
 if(jumpRequested){if(grounded()){vy=.78;altitude=.001;landing=0}jumpRequested=false;}
 if(!grounded()){vy-=2.05*dt;altitude+=vy*dt;if(altitude<=0){altitude=0;vy=0;landing=.12;}}else landing=Math.max(0,landing-dt);
 const crouched=grounded()&&held('ArrowDown','s','crouch');if(queued&&grounded()){dance=0;queued=false;landing=0}
@@ -482,7 +555,7 @@ else{const frame=dir?1+Math.floor(elapsed*9)%5:0,p=poses[frame];ctx.drawImage(sp
 ctx.restore();ctx.restore();requestAnimationFrame(render);}
 const normalize=e=>e.key.length===1?e.key.toLowerCase():e.key;
 const allowed=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','w','s',' '];
-window.addEventListener('resize',()=>{resize();if(inside||travelling){x=hallX();camera=x-w/2;sizeDesk()}});window.addEventListener('keydown',e=>{if(inside){if(e.key==='Escape'){if(!speech.hidden)speech.hidden=true;else exitHall()}return}if(travelling||chat.open)return;if(e.key==='Enter'&&nearHall&&e.target===document.body){e.preventDefault();approach(near);return}if(e.target===seasonSelect||(e.target instanceof HTMLButtonElement&&(e.key===' '||e.key==='Enter')))return;const k=normalize(e);if(allowed.includes(k)){manual();e.preventDefault();if(!keys.has(k)&&['ArrowUp','w',' '].includes(k))jumpRequested=true;keys.add(k)}});window.addEventListener('keyup',e=>keys.delete(normalize(e)));
+window.addEventListener('resize',()=>{resize();if(inside||travelling){x=hallX();camera=x-w/2;sizeDesk()}});window.addEventListener('keydown',e=>{if(poll39.open)return;if(inside){if(e.key==='Escape'){if(!speech.hidden)speech.hidden=true;else exitHall()}return}if(travelling||chat.open)return;if(e.key==='Enter'&&nearHall&&e.target===document.body){e.preventDefault();approach(near);return}if(e.target===seasonSelect||(e.target instanceof HTMLButtonElement&&(e.key===' '||e.key==='Enter')))return;const k=normalize(e);if(allowed.includes(k)){manual();e.preventDefault();if(!keys.has(k)&&['ArrowUp','w',' '].includes(k))jumpRequested=true;keys.add(k)}});window.addEventListener('keyup',e=>keys.delete(normalize(e)));
 function release(){keys.clear();touches.clear();gestures.clear();jumpRequested=false;document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
 window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
 // No visible controls: press-and-hold either side to walk. Swipe up to jump,
