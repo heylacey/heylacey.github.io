@@ -105,7 +105,7 @@
 </script>
 <button id="enterHall" hidden>Enter Community Hall</button><button id="sponsorSign" hidden aria-label="Sponsors"></button><button id="pickSign" hidden aria-label="People’s Pick — vote for this month"></button></main><style>
 #sponsorSign{position:absolute;background:transparent;cursor:pointer;border:0;padding:0;box-shadow:none;touch-action:manipulation}
-#sponsorSign:focus-visible{outline:2px solid gold}
+#sponsorSign,#sponsorSign:focus,#sponsorSign:focus-visible,#sponsorSign:active{outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}#sponsorSign:focus-visible:before{content:"";position:absolute;left:-10px;top:42%;border-left:8px solid #274536;border-top:6px solid transparent;border-bottom:6px solid transparent}
 #sponsors{background:linear-gradient(105deg,#462313,#99542a 26%,#663717 58%,#9b6037 90%,#492210);padding:clamp(7px,1.2vw,16px);border:4px ridge #aa7341;border-radius:8px;box-shadow:0 16px 70px #170c03ab;max-width:96vw;width:min(890px,94vw,112dvh);max-height:94dvh;margin:auto;color:#fff1ca;text-align:center}
 #sponsors::backdrop{background:#141915a8;backdrop-filter:blur(4px)}
 #sponsors h2{margin:0;padding:9px 36px;background:#1e4035;color:#fff1cd;border:3px double #d2a262;font:bold clamp(20px,3.2vw,34px) Georgia;letter-spacing:.06em}
