@@ -995,7 +995,7 @@
   <button type="button" class="help-key-btn" id="helpKeyBtn" aria-label="How to play" title="How to play">
     <img
       class="help-key-img"
-      src="https://static.wixstatic.com/media/0caac7_35a9892ae3f04f03923440c335906fd2~mv2.png"
+      src="/art/the-meadow/helpkeybtn.webp"
       alt=""
       width="128"
       height="128"
@@ -1051,7 +1051,7 @@
               <img
                 class="entrance-hero"
                 id="titleArt"
-                src="https://static.wixstatic.com/media/0caac7_2a80b80073a940fc87ad3c77b4988a00~mv2.png"
+                src="/art/the-meadow/lacey-daisy.webp"
                 alt="Lacey Daisy"
                 width="800"
                 height="600"
@@ -1149,57 +1149,57 @@
   <script>
 (function () {
   const ASSETS = {
-    walk: "https://static.wixstatic.com/media/0caac7_ed273b9679be490489e3e3b97a9ebcf4~mv2.png",
-    walk2: "https://static.wixstatic.com/media/0caac7_4a050b1c22284ac585a7887bab535021~mv2.png",
-    jump: "https://static.wixstatic.com/media/0caac7_e9fbf09aaee442e1a7662fbb96007e61~mv2.png",
-    squat: "https://static.wixstatic.com/media/0caac7_eb2c7426b9ea4d6a97db97bb2436b12e~mv2.png",
-    bird1: "https://static.wixstatic.com/media/0caac7_9d2dc3193fcb46ba9d703cbf0e3b83a6~mv2.png",
-    bird2: "https://static.wixstatic.com/media/0caac7_4ab09bc172dc454bb3df1d8f9b139533~mv2.png",
-    rabbit1: "https://static.wixstatic.com/media/0caac7_ae971c7df68b4874adce3f76484d3534~mv2.png",
-    rabbit2: "https://static.wixstatic.com/media/0caac7_7ea10464e76b4e1e9719599053d3695b~mv2.png",
-    iceCreamTrolley: "https://static.wixstatic.com/media/0caac7_eb5a2cb33c414581a142ea57ee0d0406~mv2.png",
-    easterEgg: "https://static.wixstatic.com/media/0caac7_82deece07b504cbd971102849128ae10~mv2.png",
-    treehouseRecordStore: "https://static.wixstatic.com/media/0caac7_ca7387e9c06541febf4efd42731fdc34~mv2.png",
-    wwStand: "https://static.wixstatic.com/media/0caac7_89cc460bd88f48a7a78e329b7dad6f69~mv2.png",
-    wwSquat: "https://static.wixstatic.com/media/0caac7_327ea87908f84302881158c5eb229427~mv2.png",
-    wwJump: "https://static.wixstatic.com/media/0caac7_d9edc5e1dab94f82b82d4e6366318070~mv2.png",
-    wwWalk: "https://static.wixstatic.com/media/0caac7_41e37f0d51f44de99763c711d7a7d8c0~mv2.png",
-    wwWalk2: "https://static.wixstatic.com/media/0caac7_f0d3af45cd2f4f7ea6dd1389affc72f6~mv2.png",
+    walk: "/art/the-meadow/laceybiomodaldismiss-2.webp",
+    walk2: "/art/the-meadow/laceybiomodaldismiss.webp",
+    jump: "/art/the-meadow/art-007e61.webp",
+    squat: "/art/the-meadow/art-36b12e.webp",
+    bird1: "/art/the-meadow/art-3b83a6.webp",
+    bird2: "/art/the-meadow/art-139533.webp",
+    rabbit1: "/art/the-meadow/art-4d3534.webp",
+    rabbit2: "/art/the-meadow/art-d3695b.webp",
+    iceCreamTrolley: "/art/the-meadow/art-0d0406.webp",
+    easterEgg: "/art/the-meadow/art-28ae10.webp",
+    treehouseRecordStore: "/art/the-meadow/art-1fdc34.webp",
+    wwStand: "/art/the-meadow/art-ad6f69.webp",
+    wwSquat: "/art/the-meadow/art-229427.webp",
+    wwJump: "/art/the-meadow/art-318070.webp",
+    wwWalk: "/art/the-meadow/five-sisters.webp",
+    wwWalk2: "/art/the-meadow/five-sisters-2.webp",
   };
 
   const PATCH_ENTRIES = [
-    { title:'Five Sisters', imgUrl:'https://static.wixstatic.com/media/6c593b_0bbdb26158c546c8ae97868857e82395~mv2.png', linkUrl:'https://winthropbythesea.com/fivesisters' },
-    { title:'peemail', imgUrl:'https://static.wixstatic.com/media/6c593b_044f544458bb4ae6971be63a82792037~mv2.png', linkUrl:'https://winthropbythesea.com/peemail' },
-    { title:'Birdcalls', imgUrl:'https://static.wixstatic.com/media/6c593b_47f7a215ad164eaaa5f091054c7555d0~mv2.png', linkUrl:'https://winthropbythesea.com/birdcalls' },
-    { title:'Fishing', imgUrl:'https://static.wixstatic.com/media/6c593b_ea0b0e2ba1f0434aa18119729085250b~mv2.png', linkUrl:'https://winthropbythesea.com/fishing' },
-    { title:'Eat', imgUrl:'https://static.wixstatic.com/media/6c593b_95e9cba19a494a34abe1815f70afa13b~mv2.png', linkUrl:'https://winthropbythesea.com/eat' },
-    { title:'Asteroid Show', imgUrl:'https://static.wixstatic.com/media/0caac7_220e8e6ef69745d8819efa7e2a6afeff~mv2.png', linkUrl:'https://winthropbythesea.com/asteroid-show', coinUrl:'https://static.wixstatic.com/media/c626e3_3084fcb3b7f64b0e80dd13df86fa5438~mv2.png' },
-    { title:'Galax-O-Matic', imgUrl:'https://static.wixstatic.com/media/0caac7_4533b120f366491e802c1bf90751325e~mv2.png', linkUrl:'https://winthropbythesea.com/galax-o-matic', coinUrl:'https://static.wixstatic.com/media/c626e3_063df1d90f454ccd8a7e20707b6d185b~mv2.png' },
-    { title:'Blue Pill', imgUrl:'https://static.wixstatic.com/media/0caac7_36ac5ee4c6d24966bee6a11381e4bff9~mv2.png', linkUrl:'https://winthropbythesea.com/blue-pill', coinUrl:'https://static.wixstatic.com/media/6c593b_4cb12add94bc44c4a28ded8ee317a033~mv2.png' },
-    { title:'Yaaargh', imgUrl:'https://static.wixstatic.com/media/0caac7_aacd32d3331c4443a28b72ea30ec2fe3~mv2.png', linkUrl:'https://winthropbythesea.com/yaaargh', coinUrl:'https://static.wixstatic.com/media/c626e3_2c8ec57ca14f458c8dfcf109e6f880dd~mv2.png' },
-    { title:'Tornad-O-Matic', imgUrl:'https://static.wixstatic.com/media/0caac7_6194f562676b44c98714c71de9c29050~mv2.png', linkUrl:'https://winthropbythesea.com/tornad-o-matic', coinUrl:'https://static.wixstatic.com/media/6c593b_a26dfb03e16d4199ae70524457c63352~mv2.png' },
-    { title:'Aqua Feels', imgUrl:'https://static.wixstatic.com/media/6c593b_6d0efe3ade9b438592ed5c6b99c822d1~mv2.png', linkUrl:'https://winthropbythesea.com/aqua-feels', coinUrl:'https://static.wixstatic.com/media/c626e3_ba5c936366c140a49e02fb4370067921~mv2.png' },
-    { title:'Bogswamp', imgUrl:'https://static.wixstatic.com/media/0caac7_d48a0c233b554a22af7a07eda0ba6707~mv2.png', linkUrl:'https://winthropbythesea.com/bogswampmarshbayouglade', coinUrl:'https://static.wixstatic.com/media/c626e3_6f9a5fb23b154196933d11866d4cf0b7~mv2.png' },
-    { title:'IDCILI', imgUrl:'https://static.wixstatic.com/media/6c593b_f76e1313167d468590726aa11c829f77~mv2.png', linkUrl:'https://winthropbythesea.com/idcili' },
-    { title:"You Can't Type", imgUrl:'https://static.wixstatic.com/media/6c593b_357f315c7b9b4b0ca9ae42cf692cd4cc~mv2.png', linkUrl:'https://winthropbythesea.com/transcribosaurus' },
-    { title:'TFRTA Blog', imgUrl:'https://static.wixstatic.com/media/6c593b_4e6aa8969db749509dd5ffd0793a6525~mv2.png', linkUrl:'https://tfrta.com/blog' },
-    { title:'Fire Starter', imgUrl:'https://static.wixstatic.com/media/0caac7_d3d8b483d9b346ef99fc1e5adb594324~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/c626e3_4ea4e0a449834ec5bce60d79e4213336~mv2.png' },
-    { title:'Narwhal', imgUrl:'https://static.wixstatic.com/media/0caac7_2c93995455114977a4a7c197b3ed1c8a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/c626e3_c76bcd06b0f649f58fc6f27ef24e4c38~mv2.png' },
-    { title:'Trails', imgUrl:'https://static.wixstatic.com/media/0caac7_89006c814de9450a96687e606d0806ed~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/c626e3_d72d95c519af44088c07efb14d82f4cb~mv2.png' },
-    { title:'Venus Fly Trap', imgUrl:'https://static.wixstatic.com/media/0caac7_ab9793a0cd7b42f3ada5dd7432a126fb~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Single Light Town', imgUrl:'https://static.wixstatic.com/media/0caac7_c6be828306a442ff8cfe10f5cca83faf~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Post Apocalyptic', imgUrl:'https://static.wixstatic.com/media/0caac7_03084d41eb6b41489d27384e9711d753~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Psychedelic Scapes', imgUrl:'https://static.wixstatic.com/media/0caac7_e1405120a7b341e3aa38541ecd3d619a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Mall Scenes', imgUrl:'https://static.wixstatic.com/media/0caac7_c6fddccc83fc4e24ae44514358e753bf~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Mad Scientist', imgUrl:'https://static.wixstatic.com/media/0caac7_bf09348694bd44c484313f345861055a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Kitchen of Futures Past', imgUrl:'https://static.wixstatic.com/media/0caac7_b9211f3609fa4396865f30114363c8f7~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Liminal Spaces', imgUrl:'https://static.wixstatic.com/media/0caac7_734df008286e4fe8bd99ea8b5b6e3a0a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Horror', imgUrl:'https://static.wixstatic.com/media/0caac7_916fdc0b69ce4992b42503169dbc8db7~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Fireworks', imgUrl:'https://static.wixstatic.com/media/0caac7_baa3082c9dea4c6a8bd57d94a6c4ed40~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Aquarium', imgUrl:'https://static.wixstatic.com/media/0caac7_f51ee404a2744416820612b223cc9f93~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Alien Botanicals', imgUrl:'https://static.wixstatic.com/media/0caac7_774a82d57acd43898d15bf04f488f64f~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/c626e3_b539976aabc5444b89e2a6c9e871a94b~mv2.png' },
-    { title:'Candy Land', imgUrl:'https://static.wixstatic.com/media/0caac7_825d380d1def46bd80ae4fec13d6442f~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
-    { title:'Cuckoo Clock', imgUrl:'https://static.wixstatic.com/media/0caac7_ed6754dcc495423989773527d80b802a~mv2.png', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'https://static.wixstatic.com/media/6c593b_8befd52c60a3418bb83745b762eebdf3~mv2.png' },
+    { title:'Five Sisters', imgUrl:'/art/the-meadow/five-sisters-4.webp', linkUrl:'https://winthropbythesea.com/fivesisters' },
+    { title:'peemail', imgUrl:'/art/the-meadow/five-sisters-3.webp', linkUrl:'https://winthropbythesea.com/peemail' },
+    { title:'Birdcalls', imgUrl:'/art/the-meadow/peemail.webp', linkUrl:'https://winthropbythesea.com/birdcalls' },
+    { title:'Fishing', imgUrl:'/art/the-meadow/birdcalls.webp', linkUrl:'https://winthropbythesea.com/fishing' },
+    { title:'Eat', imgUrl:'/art/the-meadow/fishing.webp', linkUrl:'https://winthropbythesea.com/eat' },
+    { title:'Asteroid Show', imgUrl:'/art/the-meadow/eat.webp', linkUrl:'https://winthropbythesea.com/asteroid-show', coinUrl:'/art/the-meadow/asteroid-show-2.webp' },
+    { title:'Galax-O-Matic', imgUrl:'/art/the-meadow/asteroid-show.webp', linkUrl:'https://winthropbythesea.com/galax-o-matic', coinUrl:'/art/the-meadow/galax-o-matic-2.webp' },
+    { title:'Blue Pill', imgUrl:'/art/the-meadow/galax-o-matic.webp', linkUrl:'https://winthropbythesea.com/blue-pill', coinUrl:'/art/the-meadow/blue-pill-2.webp' },
+    { title:'Yaaargh', imgUrl:'/art/the-meadow/blue-pill.webp', linkUrl:'https://winthropbythesea.com/yaaargh', coinUrl:'/art/the-meadow/yaaargh-2.webp' },
+    { title:'Tornad-O-Matic', imgUrl:'/art/the-meadow/yaaargh.webp', linkUrl:'https://winthropbythesea.com/tornad-o-matic', coinUrl:'/art/the-meadow/tornad-o-matic-2.webp' },
+    { title:'Aqua Feels', imgUrl:'/art/the-meadow/tornad-o-matic.webp', linkUrl:'https://winthropbythesea.com/aqua-feels', coinUrl:'/art/the-meadow/aqua-feels-2.webp' },
+    { title:'Bogswamp', imgUrl:'/art/the-meadow/aqua-feels.webp', linkUrl:'https://winthropbythesea.com/bogswampmarshbayouglade', coinUrl:'/art/the-meadow/bogswamp-2.webp' },
+    { title:'IDCILI', imgUrl:'/art/the-meadow/bogswamp.webp', linkUrl:'https://winthropbythesea.com/idcili' },
+    { title:"You Can't Type", imgUrl:'/art/the-meadow/idcili.webp', linkUrl:'https://winthropbythesea.com/transcribosaurus' },
+    { title:'TFRTA Blog', imgUrl:'/art/the-meadow/you-can.webp', linkUrl:'https://tfrta.com/blog' },
+    { title:'Fire Starter', imgUrl:'/art/the-meadow/tfrta-blog.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/fire-starter-2.webp' },
+    { title:'Narwhal', imgUrl:'/art/the-meadow/fire-starter.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/narwhal-2.webp' },
+    { title:'Trails', imgUrl:'/art/the-meadow/narwhal.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/trails-2.webp' },
+    { title:'Venus Fly Trap', imgUrl:'/art/the-meadow/trails.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Single Light Town', imgUrl:'/art/the-meadow/venus-fly-trap.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Post Apocalyptic', imgUrl:'/art/the-meadow/single-light-town.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Psychedelic Scapes', imgUrl:'/art/the-meadow/post-apocalyptic.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Mall Scenes', imgUrl:'/art/the-meadow/psychedelic-scapes.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Mad Scientist', imgUrl:'/art/the-meadow/mall-scenes.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Kitchen of Futures Past', imgUrl:'/art/the-meadow/mad-scientist.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Liminal Spaces', imgUrl:'/art/the-meadow/kitchen-of-futures-past.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Horror', imgUrl:'/art/the-meadow/liminal-spaces.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Fireworks', imgUrl:'/art/the-meadow/horror.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Aquarium', imgUrl:'/art/the-meadow/fireworks.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Alien Botanicals', imgUrl:'/art/the-meadow/aquarium.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/alien-botanicals-2.webp' },
+    { title:'Candy Land', imgUrl:'/art/the-meadow/alien-botanicals.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
+    { title:'Cuckoo Clock', imgUrl:'/art/the-meadow/candy-land.webp', linkUrl:'https://winthropbythesea.com/comingsoon', coinUrl:'/art/the-meadow/venus-fly-trap-2.webp' },
   ];
 
   const patchImgs = {};

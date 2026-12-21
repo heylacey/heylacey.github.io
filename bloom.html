@@ -469,36 +469,35 @@ $('enterBtn').onclick = () => {
 addEventListener('scroll', ()=>{ if(scrollY<4 && dropAnim && !auto){ dropAnim.cancel(); dropAnim=null; } }, {passive:true});
 
 /* THE FALL: Lacey's own stickers drift up past you as you fall */
-const W = id => `https://static.wixstatic.com/media/0caac7_${id}~mv2.png/v1/fit/w_400,h_400/a.png`;
 const FALL = [
   /* [image, x across the screen 0-1, size, depth]  (they pass in this order, top to bottom) */
-  [W("2e00ce91c92a44beadbd94d0c8ad2889"), .14, 150, 1.25],  /* controller */
+  ["icons/controller.webp", .14, 150, 1.25],  /* controller */
   ["icons/ladybug.png",                   .74, 170, 1.1],   /* ladybug in headphones */
   ["icons/puzzle-piece.png",              .44, 120, .8],    /* puzzle piece */
-  [W("74dc7cabcdae46c591ee6c707a8b8635"), .30, 170, .9],    /* jukebox */
+  ["icons/jukebox.webp", .30, 170, .9],    /* jukebox */
   ["icons/butterfly.png",                 .86, 140, .8],    /* butterfly */
   ["icons/refocus-dog.png",               .08, 170, 1.2],   /* refocus dog */
   ["icons/octopus.png",                   .62, 160, 1.15],  /* octopus */
-  [W("152558d99755492a9807423cadcbea00"), .40, 120, .85],   /* headphones */
+  ["icons/headphones.webp", .40, 120, .85],   /* headphones */
   ["icons/pew.png",                       .80, 200, 1.3],   /* pew */
   ["icons/house-key.png",                 .12, 120, .85],   /* house key */
-  [W("afb244898d0c4f2190fc71ab75b7b789"), .26, 160, 1.0],   /* teacup flytrap */
+  ["icons/teacup-flytrap.webp", .26, 160, 1.0],   /* teacup flytrap */
   ["icons/nutshell.png",                  .88, 110, .8],    /* nutshell */
   ["icons/blues-mic.png",                 .64, 150, 1.05],  /* blues microphone */
-  [W("96208299e6924a1c8fc1563fa14c7502"), .06, 160, .95],   /* sandwich */
+  ["icons/sandwich.webp", .06, 160, .95],   /* sandwich */
   ["icons/skateboard.png",                .46, 150, 1.25],  /* skateboard */
   ["icons/paw.png",                       .74, 110, .85],   /* paw */
-  [W("10b68f4354bb429faf69a42a9da6c3ff"), .90, 110, .8],    /* voodoo doll */
+  ["icons/voodoo-doll.webp", .90, 110, .8],    /* voodoo doll */
   ["icons/benji.png",                     .18, 170, 1.15],  /* benji */
   ["icons/retro-tv.png",                  .56, 170, 1.2],   /* retro tv */
-  [W("1d46caf3bd994a31944e6ddafc1a40a5"), .82, 170, 1.0],   /* gold frame */
+  ["icons/gold-frame.webp", .82, 170, 1.0],   /* gold frame */
   ["icons/traffic-light.png",             .04, 130, .9],    /* traffic light */
   ["icons/icecream-cart.png",             .34, 180, 1.3],   /* ice-cream cart */
   ["icons/easter-bunny.png",              .70, 150, 1.05],  /* easter bunny */
-  [W("ce97df6c03664c4887c041f505859232"), .86, 200, 1.35],  /* ark */
+  ["icons/ark.webp", .86, 200, 1.35],  /* ark */
   ["icons/pig.png",                       .20, 140, .95],   /* pig */
   ["icons/wagon.png",                     .08, 190, 1.1],   /* wagon */
-  [W("ee24f5e241c741fda0c5eab117b92d29"), .52, 150, 1.0],   /* angel bear */
+  ["icons/angel-bear.webp", .52, 150, 1.0],   /* angel bear */
 ];
 const fallSec=$('fall'), fallLayer=$('fallLayer');
 const fallers = FALL.map(([src,x,size,depth],i) => {
