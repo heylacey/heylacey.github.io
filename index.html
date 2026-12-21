@@ -142,15 +142,22 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,6vw,4.2rem);l
 .filters button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:clamp(18px,2.4vw,30px)}
 .whisper{font-family:var(--serif);font-style:italic;font-size:clamp(1rem,2vw,1.2rem);color:var(--mute);margin-top:14px;letter-spacing:.02em}
-.room{display:block;background:var(--ink-2);border:1px solid var(--line);transition:transform .5s ease, border-color .5s}
+.room{display:flex;flex-direction:column;background:var(--ink-2);border:1px solid var(--line);transition:transform .5s ease, border-color .5s}
 .room:hover{transform:translateY(-4px);border-color:rgba(218,185,120,.5)}
 .room .pic{aspect-ratio:16/10;overflow:hidden;background:var(--ink-3);position:relative}
 .room .pic img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.86);transition:transform 1.2s ease, filter .6s}
 .room:hover .pic img{transform:scale(1.04);filter:none}
 .room .pic .none{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-style:italic;color:var(--dim)}
-/* a room whose cover is a little film: it fades up over the still when you hover */
+/* a room whose cover is a little film: it fades up on hover and keeps playing from then on */
 .room .pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease;pointer-events:none}
 .room.playing .pic video{opacity:1}
+/* A cover that carries its own title. The words are real text in the site's own serif, set over
+   the art, so they stay sharp at any size and reflow on a phone - and the card needs no caption
+   underneath, which lets the picture fill the whole card the way a record sleeve would. */
+.room.cover .pic{aspect-ratio:auto;flex:1 1 auto;min-height:200px}
+.room .pic .cover-title{position:absolute;inset:0;display:flex;align-items:center;padding-left:8%;z-index:2;pointer-events:none}
+.room .pic .cover-title span{font-family:var(--serif);font-weight:300;font-size:clamp(1.05rem,2.3vw,1.62rem);line-height:1.15;letter-spacing:.07em;color:#f4ecdc;text-shadow:0 2px 20px rgba(0,0,0,.6),0 0 60px rgba(0,0,0,.45)}
+.room .pic .cover-title em{display:block;font-style:italic;color:var(--gold-hi);letter-spacing:.05em;padding-left:.1em;margin-top:.06em}
 .room .txt{padding:20px 22px 24px}
 .room .kind{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lo)}
 .room h3{font-family:var(--serif);font-weight:400;font-size:1.65rem;line-height:1.1;margin:8px 0 8px}
@@ -343,18 +350,28 @@ kinds.forEach((k, i) => {
     grid.querySelectorAll('.room').forEach(c => c.classList.toggle('hide', k !== 'All' && c.dataset.kind !== k)); };
   filters.appendChild(b);
 });
-/* Some rooms have a little film for a cover instead of a still. It sleeps until you hover,
-   wakes, and goes back to sleep when you leave. The still stays underneath it the whole time,
-   so the card still reads if the film never loads - and on a phone, where nothing hovers,
-   the still is simply what you get. Keyed by the thumb name, so adding one is a single line. */
+/* Some rooms have a little film for a cover instead of a still. It sleeps until you hover, and
+   from the moment it wakes it keeps playing - move away and it carries on, so a room you have
+   once looked at stays alive on the page. The still sits underneath it the whole time, so the
+   card still reads if the film never loads - and on a phone, where nothing hovers, the still is
+   simply what you get. Keyed by the thumb name, so adding one is a single line. */
 const CLIPS = {
   "DP_dw_insideherhead": "thumbs/inside-her-head.mp4"
 };
 
+/* Covers whose art carries no words of its own, so the title is set over them here instead.
+   These cards drop the caption underneath - the title is already on the picture. */
+const TITLED = new Set([
+  "DP_dw_insideherhead"
+]);
+
 ROOMS.forEach(([kind, title, line, href, thumb]) => {
   const a = document.createElement('a'); a.className = 'room reveal'; a.href = href; a.dataset.kind = kind;
-  a.innerHTML = `<div class="pic"><img loading="lazy" alt="" src="${T}${encodeURIComponent(thumb)}.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'a space'}))"></div>
-    <div class="txt"><h3>${title}</h3></div>`;
+  const titled = TITLED.has(thumb);
+  if (titled) a.classList.add('cover');
+  a.innerHTML = `<div class="pic"><img loading="lazy" alt="" src="${T}${encodeURIComponent(thumb)}.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'a space'}))">`
+    + (titled ? `<div class="cover-title"><span>${title}</span></div>` : '') + `</div>`
+    + (titled ? '' : `<div class="txt"><h3>${title}</h3></div>`);
   grid.appendChild(a);
 
   const clip = CLIPS[thumb];
@@ -363,16 +380,16 @@ ROOMS.forEach(([kind, title, line, href, thumb]) => {
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
     v.setAttribute('aria-hidden','true'); v.src = clip;
     a.querySelector('.pic').appendChild(v);
-    let wake = null;
+    let wake = null, woken = false;
     a.addEventListener('pointerenter', e => {
-      if (e.pointerType === 'touch') return;          /* a tap is not a hover */
-      clearTimeout(wake);
-      wake = setTimeout(() => { v.play().then(() => a.classList.add('playing')).catch(() => {}); }, 90);
-    });                                               /* 90ms: a cursor sweeping past wakes nothing */
-    a.addEventListener('pointerleave', () => {
-      clearTimeout(wake); a.classList.remove('playing');
-      setTimeout(() => { if (!a.classList.contains('playing')){ v.pause(); v.currentTime = 0; } }, 450);
-    });                                               /* let it finish fading before it jumps to the start */
+      if (e.pointerType === 'touch' || woken) return; /* a tap is not a hover; and it only wakes once */
+      wake = setTimeout(() => {
+        woken = true;
+        v.play().then(() => a.classList.add('playing')).catch(() => { woken = false; });
+      }, 90);                                         /* 90ms: a cursor sweeping past wakes nothing */
+    });
+    a.addEventListener('pointerleave', () => clearTimeout(wake));
+    /* leaving only cancels a wake that has not happened yet - it never stops one that has */
   }
 });
 
