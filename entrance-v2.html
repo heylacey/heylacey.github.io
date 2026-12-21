@@ -700,10 +700,33 @@ const doorMagic = (()=>{
     setTimeout(()=>{
       if (state!=='running') return;
       const d=door.getBoundingClientRect(), kx=d.left+d.width*.74, ky=d.top+d.height*.56, t0=performance.now();
+      const motes=[]; let burst=false, shown=false, prev=t0;
       const tw=now=>{
-        const f=(now-t0)/800; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,innerWidth,innerHeight);
-        if (f<1 && state==='running'){ ctx.globalCompositeOperation='lighter'; const g=Math.sin(Math.PI*f); star(kx,ky,.8+3.2*g,g,f*Math.PI*.8); raf=requestAnimationFrame(tw); }
-        else { ctx.clearRect(0,0,innerWidth,innerHeight); if (state==='running'){ state='done'; show(); } }
+        const f=(now-t0)/1150, dt=Math.min((now-prev)/1000,.05); prev=now;
+        ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,innerWidth,innerHeight);
+        if (state!=='running') return;
+        ctx.globalCompositeOperation='lighter';
+        /* it gathers quickly, holds its shine, and shrinks away with the light still up */
+        if (f<1){
+          const grow = f<.3 ? Math.sin((f/.3)*Math.PI/2) : Math.pow(1-(f-.3)/.7, 2.2);
+          const h=ctx.createRadialGradient(kx,ky,0,kx,ky,34);
+          h.addColorStop(0,`rgba(255,250,235,${.75*grow})`); h.addColorStop(.18,`rgba(255,236,190,${.38*grow})`); h.addColorStop(1,'rgba(243,213,142,0)');
+          ctx.fillStyle=h; ctx.beginPath(); ctx.arc(kx,ky,34,0,Math.PI*2); ctx.fill();
+          star(kx,ky,1+7*grow,1,f*Math.PI*.9);
+          star(kx,ky,.6+3.4*grow,.75,Math.PI/4 - f*Math.PI*.6);
+          if (f>.28 && !burst){ burst=true; for(let i=0;i<9;i++){ const a=i/9*Math.PI*2+Math.random()*.3, sp=38+Math.random()*34;
+            motes.push({x:kx,y:ky,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:.7+Math.random()*.5,r:i%2?2.6:1.3,tw:Math.random()*9,rot:Math.random()*3}); } }
+        } else if (!shown){ shown=true; show(); }
+        /* the dust it throws drifts on a moment after the star itself is gone */
+        for (let i=motes.length-1;i>=0;i--){
+          const m=motes[i]; m.life+=dt; const q=m.life/m.max; if (q>=1){ motes.splice(i,1); continue; }
+          m.x+=m.vx*dt; m.y+=m.vy*dt; m.vx*=.93; m.vy=m.vy*.93+10*dt;
+          const s=.5+.5*Math.sin(m.life*16+m.tw);
+          if (m.r>2.4) star(m.x,m.y,m.r*(1-q*.5),(1-q)*(.5+.5*s),m.rot+m.life);
+          else { ctx.globalAlpha=(1-q)*(.4+.6*s); ctx.fillStyle='#ffe9b8'; ctx.beginPath(); ctx.arc(m.x,m.y,m.r*(1-q*.5),0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; }
+        }
+        if (f<1 || motes.length) raf=requestAnimationFrame(tw);
+        else { ctx.clearRect(0,0,innerWidth,innerHeight); state='done'; if (!shown) show(); }
       };
       raf=requestAnimationFrame(tw);
     }, 3200);

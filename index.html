@@ -148,6 +148,9 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,6vw,4.2rem);l
 .room .pic img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.86);transition:transform 1.2s ease, filter .6s}
 .room:hover .pic img{transform:scale(1.04);filter:none}
 .room .pic .none{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-style:italic;color:var(--dim)}
+/* a room whose cover is a little film: it fades up over the still when you hover */
+.room .pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease;pointer-events:none}
+.room.playing .pic video{opacity:1}
 .room .txt{padding:20px 22px 24px}
 .room .kind{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lo)}
 .room h3{font-family:var(--serif);font-weight:400;font-size:1.65rem;line-height:1.1;margin:8px 0 8px}
@@ -340,11 +343,37 @@ kinds.forEach((k, i) => {
     grid.querySelectorAll('.room').forEach(c => c.classList.toggle('hide', k !== 'All' && c.dataset.kind !== k)); };
   filters.appendChild(b);
 });
+/* Some rooms have a little film for a cover instead of a still. It sleeps until you hover,
+   wakes, and goes back to sleep when you leave. The still stays underneath it the whole time,
+   so the card still reads if the film never loads - and on a phone, where nothing hovers,
+   the still is simply what you get. Keyed by the thumb name, so adding one is a single line. */
+const CLIPS = {
+  "DP_dw_insideherhead": "thumbs/inside-her-head.mp4"
+};
+
 ROOMS.forEach(([kind, title, line, href, thumb]) => {
   const a = document.createElement('a'); a.className = 'room reveal'; a.href = href; a.dataset.kind = kind;
   a.innerHTML = `<div class="pic"><img loading="lazy" alt="" src="${T}${encodeURIComponent(thumb)}.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'a space'}))"></div>
     <div class="txt"><h3>${title}</h3></div>`;
   grid.appendChild(a);
+
+  const clip = CLIPS[thumb];
+  if (clip && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+    v.setAttribute('aria-hidden','true'); v.src = clip;
+    a.querySelector('.pic').appendChild(v);
+    let wake = null;
+    a.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return;          /* a tap is not a hover */
+      clearTimeout(wake);
+      wake = setTimeout(() => { v.play().then(() => a.classList.add('playing')).catch(() => {}); }, 90);
+    });                                               /* 90ms: a cursor sweeping past wakes nothing */
+    a.addEventListener('pointerleave', () => {
+      clearTimeout(wake); a.classList.remove('playing');
+      setTimeout(() => { if (!a.classList.contains('playing')){ v.pause(); v.currentTime = 0; } }, 450);
+    });                                               /* let it finish fading before it jumps to the start */
+  }
 });
 
 /* Fade rooms in as you wander */
