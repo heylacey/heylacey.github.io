@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
 <script>
+/* front door: the bloom runs once per visit, and only for a cold arrival at "/" */
+try{
+  var _h = location.hash,
+      _through = sessionStorage.getItem('ld-through'),
+      _bloomed = sessionStorage.getItem('ld-bloomed'),
+      _inside  = document.referrer && document.referrer.indexOf(location.origin) === 0;
+  if (!_h && !_through && !_bloomed && !_inside){
+    sessionStorage.setItem('ld-bloomed','1');
+    location.replace('bloom.html');
+  }
+}catch(e){}
+</script>
+<script>
 /* arriving through the door: start inside the same cream light the entrance faded into */
 try{ if (sessionStorage.getItem('ld-through')){ sessionStorage.removeItem('ld-through'); document.documentElement.classList.add('arriving'); } }catch(e){}
 </script>
@@ -310,21 +323,12 @@ const ROOMS = [
   ["Worlds", "The <em>Pew</em>", "A rainbow experience, one seat at a time.", "spaces/the-pew/", "DP_chairexperience"],
   ["Worlds", "The <em>Ark</em>", "Two by two, and a gift shop at the end.", "spaces/the-ark/", "DP_dw_ark2"],
   ["Worlds", "The Pew <em>Band</em>", "Six pews, six players. Tap a seat and it plays.", "spaces/pew-band/", "DP_chairexperience"],
-  ["Games", "Sunrise <em>Meadowlark</em>", "Wander the stalls, gather what you love, choose when to fight.", "spaces/sunrise-meadowlark/", "DP_dw_laceydaisygame"],
   ["Games", "The <em>Meadow</em>", "A stroll through tall grass, ending at the ice-cream cart.", "spaces/the-meadow/", "DP_dw_grassy-field-game"],
-  ["Games", "Butterfly <em>Flight</em>", "Float, drift, and don't look down.", "spaces/butterfly-flight/", "DP_dw_butterflygame"],
-  ["Games", "Puzzle <em>Gallery</em>", "Pieces of Daisy's world, waiting to be put back.", "spaces/puzzle-gallery/", "DP_dw_puzzle_hub"],
-  ["Games", "Easter Bunny <em>Experience</em>", "Follow the ears. Mind the eggs.", "spaces/easter-bunny/", "DP_easterbunny2"],
   ["Games", "Oregon <em>Trail</em>", "The long haul, the way it was played on a school computer.", "spaces/oregon-trail/", "NL_oregontrail"],
-  ["Learning", "Read a Book with <em>Benji Bear</em>", "Story time, page by page.", "spaces/benji-bear/", "DP_read-a-book-with-benji-bear"],
-  ["Learning", "The 52-Week <em>Journey</em>", "A year of Sunday school, one week at a time.", "spaces/52-week-journey/", "DP_sundayschool"],
   ["Music", "Well Ain't That A <em>Daisy</em>", "My radio. Press play and summon the visuals.", "spaces/aint-that-a-daisy/", "DP_dw_myradio"],
-  ["Music", "<em>Résumé</em>", "Everything I've done, laid out like a record sleeve.", "spaces/resume/", "DP_dw_resume"],
   ["Stories", "<em>Sandwiches?</em>", "A diner story.", "spaces/sandwiches/", "DP_dw_sandwiches"],
   ["Stories", "Little <em>Bears</em>", "Goodnight prayers, said small.", "spaces/little-bears/", "DP_dw_goodnight-prayers"],
-  ["For business", "Sandy <em>Paws</em>", "Winthrop's premier dog atelier.", "spaces/sandy-paws/", "DP_sandypaws"],
   ["For business", "Pig <em>Project</em>", "A whole brand, built for a client, start to finish.", "spaces/pig-project/", "DP_Work_for_P_pigproject"],
-  ["Experiments", "Max Retro <em>TV</em>", "Change the channel. Then change it again.", "spaces/max-retro-tv/", "DP_dw_daisybox2"],
   ["Experiments", "All New <em>VooDoo</em>", "Nine pins, nine fruits of the Spirit. Every curse is a blessing.", "spaces/all-new-voodoo/", "positive-voodoo"],
 ];
 
