@@ -26,7 +26,9 @@
     font-family:'DM Sans',system-ui,sans-serif;font-weight:300;
     background:linear-gradient(rgba(13,12,11,.92),rgba(13,12,11,0));
     opacity:1;transition:opacity .5s ease;pointer-events:none}
-  #bar.away{opacity:0}
+  /* gone means gone: a faded bar must not keep catching clicks meant for the page under it */
+  #bar.away{opacity:0;pointer-events:none}
+  #bar.away a{pointer-events:none}
   #bar a{pointer-events:auto;color:#a39a89;text-decoration:none;font-size:.68rem;
     letter-spacing:.26em;text-transform:uppercase;transition:color .3s;
     padding:6px 2px;-webkit-tap-highlight-color:transparent}
@@ -38,7 +40,10 @@
     pointer-events:none;opacity:.85}
   @media (max-width:560px){ #bar .name{display:none} }
   /* a sliver at the top you can always reach for */
-  #reach{position:fixed;top:0;left:0;right:0;height:64px;z-index:9}
+  /* a sliver at the top you can always reach for. it sits in the MIDDLE, because a page's
+     own buttons live in the corners - full width, this strip swallowed every one of them. */
+  #reach{position:fixed;top:0;left:50%;transform:translateX(-50%);
+    width:min(260px,40vw);height:52px;z-index:9}
 </style>
 </head>
 <body>
