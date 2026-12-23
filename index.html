@@ -155,8 +155,17 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,6vw,4.2rem);l
    the art, so they stay sharp at any size and reflow on a phone - and the card needs no caption
    underneath, which lets the picture fill the whole card the way a record sleeve would. */
 .room.cover .pic{aspect-ratio:auto;flex:1 1 auto;min-height:200px}
+/* A soft shadow washed in from the left, so the title holds whatever the art does.
+   Without it the words cross lit petals or pale linen and disappear. It fades out by
+   two thirds, so the subject on the right is never dimmed. */
+.room.cover .pic::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to right,rgba(8,7,6,.62) 0%,rgba(8,7,6,.55) 30%,rgba(8,7,6,.2) 55%,rgba(8,7,6,0) 74%)}
+/* a narrow card crops tighter, so more of the bright subject lands under the words */
+@media (max-width:700px){
+  .room.cover .pic::after{background:linear-gradient(to right,rgba(8,7,6,.76) 0%,rgba(8,7,6,.68) 40%,rgba(8,7,6,.28) 64%,rgba(8,7,6,0) 82%)}
+}
 .room .pic .cover-title{position:absolute;inset:0;display:flex;align-items:center;padding-left:8%;z-index:2;pointer-events:none}
-.room .pic .cover-title span{font-family:var(--serif);font-weight:300;font-size:clamp(1.05rem,2.3vw,1.62rem);line-height:1.15;letter-spacing:.07em;color:#f4ecdc;text-shadow:0 2px 20px rgba(0,0,0,.6),0 0 60px rgba(0,0,0,.45)}
+.room .pic .cover-title span{font-family:var(--serif);font-weight:300;font-size:clamp(1.05rem,2.3vw,1.62rem);line-height:1.15;letter-spacing:.07em;color:#f4ecdc;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7),0 2px 26px rgba(0,0,0,.45)}
 .room .pic .cover-title em{display:block;font-style:italic;color:var(--gold-hi);letter-spacing:.05em;padding-left:.1em;margin-top:.06em}
 .room .txt{padding:20px 22px 24px}
 .room .kind{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lo)}
@@ -274,7 +283,7 @@ footer{text-align:center;padding:50px 16px 60px;font-family:var(--serif);font-st
       <div class="offer"><div class="n">i.</div><h3>A website that feels like <em>you</em></h3><p>Your business, your shop, your thing. Walking in should feel like walking into your actual place.</p><div class="eg">Like Pig Project</div></div>
       <div class="offer"><div class="n">ii.</div><h3>An <em>experience</em></h3><p>A launch, an invite, a tribute, a night out. Something people step inside instead of scrolling past.</p><div class="eg">Like Inside Her Head, Refocus Room, The Ark</div></div>
       <div class="offer"><div class="n">iii.</div><h3>Learning that's <em>fun</em></h3><p>Reading, puzzles, quests. Kids learn best when they don't realize they're learning.</p><div class="eg">Like Oregon Trail, The Meadow</div></div>
-      <div class="offer"><div class="n">iv.</div><h3>Music you can <em>see</em></h3><p>Players and radios for anybody with songs worth a better home.</p><div class="eg">Like Well Ain't That A Daisy, The Pew Band</div></div>
+      <div class="offer"><div class="n">iv.</div><h3>Music you can <em>see</em></h3><p>Players and radios for anybody with songs worth a better home.</p><div class="eg">Like Well Ain't That A Daisy</div></div>
       <div class="offer"><div class="n">v.</div><h3>Your story, told <em>right</em></h3><p>Memories, tributes, the people who matter. The stuff you don't want to lose.</p><div class="eg">Like Little Bears, Sandwiches?</div></div>
       <div class="offer"><div class="n">vi.</div><h3>Something <em>weird</em></h3><p>Doesn't fit in a box? Good. Me neither.</p><div class="eg">Like All New VooDoo</div></div>
     </div>
@@ -330,7 +339,6 @@ const ROOMS = [
   ["Worlds", "Refocus <em>Room</em>", "A quiet room with a jukebox, a dog and nowhere to be.", "spaces/refocus-room/", "DP_refocusroom"],
   ["Worlds", "The <em>Pew</em>", "A rainbow experience, one seat at a time.", "spaces/the-pew/", "DP_chairexperience"],
   ["Worlds", "The <em>Ark</em>", "Two by two, and a gift shop at the end.", "spaces/the-ark/", "DP_dw_ark2"],
-  ["Worlds", "The Pew <em>Band</em>", "Six pews, six players. Tap a seat and it plays.", "spaces/pew-band/", "DP_chairexperience"],
   ["Games", "The <em>Meadow</em>", "A stroll through tall grass, ending at the ice-cream cart.", "spaces/the-meadow/", "DP_dw_grassy-field-game"],
   ["Games", "Oregon <em>Trail</em>", "The long haul, the way it was played on a school computer.", "spaces/oregon-trail/", "NL_oregontrail"],
   ["Music", "Well Ain't That A <em>Daisy</em>", "My radio. Press play and summon the visuals.", "spaces/aint-that-a-daisy/", "DP_dw_myradio"],
@@ -355,14 +363,16 @@ kinds.forEach((k, i) => {
    simply what you get. Keyed by the thumb name, so adding one is a single line. */
 const CLIPS = {
   "DP_dw_insideherhead": "thumbs/inside-her-head.mp4",
-  "DP_refocusroom":      "thumbs/refocus-room.mp4"
+  "DP_refocusroom":      "thumbs/refocus-room.mp4",
+  "DP_chairexperience":  "thumbs/the-pew.mp4"
 };
 
 /* Covers whose art carries no words of its own, so the title is set over them here instead.
    These cards drop the caption underneath - the title is already on the picture. */
 const TITLED = new Set([
   "DP_dw_insideherhead",
-  "DP_refocusroom"
+  "DP_refocusroom",
+  "DP_chairexperience"
 ]);
 
 ROOMS.forEach(([kind, title, line, href, thumb]) => {
