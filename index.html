@@ -328,8 +328,6 @@ const T = "thumbs/";
 const ROOMS = [
   ["Worlds", "Inside Her <em>Head</em>", "Same street, headphones on. What she hears, you hear.", "spaces/inside-her-head/", "DP_dw_insideherhead"],
   ["Worlds", "Refocus <em>Room</em>", "A quiet room with a jukebox, a dog and nowhere to be.", "spaces/refocus-room/", "DP_refocusroom"],
-  ["Worlds", "The Garden <em>Society</em>", "A cast of characters who live in the garden.", "spaces/garden-society/", "DP_dw_garden"],
-  ["Worlds", "One Night <em>Only</em>", "Take your seat. The house goes dark when you enter.", "spaces/one-night-only/", "DP_blues"],
   ["Worlds", "The <em>Pew</em>", "A rainbow experience, one seat at a time.", "spaces/the-pew/", "DP_chairexperience"],
   ["Worlds", "The <em>Ark</em>", "Two by two, and a gift shop at the end.", "spaces/the-ark/", "DP_dw_ark2"],
   ["Worlds", "The Pew <em>Band</em>", "Six pews, six players. Tap a seat and it plays.", "spaces/pew-band/", "DP_chairexperience"],
@@ -356,13 +354,15 @@ kinds.forEach((k, i) => {
    card still reads if the film never loads - and on a phone, where nothing hovers, the still is
    simply what you get. Keyed by the thumb name, so adding one is a single line. */
 const CLIPS = {
-  "DP_dw_insideherhead": "thumbs/inside-her-head.mp4"
+  "DP_dw_insideherhead": "thumbs/inside-her-head.mp4",
+  "DP_refocusroom":      "thumbs/refocus-room.mp4"
 };
 
 /* Covers whose art carries no words of its own, so the title is set over them here instead.
    These cards drop the caption underneath - the title is already on the picture. */
 const TITLED = new Set([
-  "DP_dw_insideherhead"
+  "DP_dw_insideherhead",
+  "DP_refocusroom"
 ]);
 
 ROOMS.forEach(([kind, title, line, href, thumb]) => {
