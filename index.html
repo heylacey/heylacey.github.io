@@ -365,7 +365,8 @@ const CLIPS = {
   "DP_dw_insideherhead": "thumbs/inside-her-head.mp4",
   "DP_refocusroom":      "thumbs/refocus-room.mp4",
   "DP_chairexperience":  "thumbs/the-pew.mp4",
-  "DP_dw_ark2":          "thumbs/the-ark.mp4"
+  "DP_dw_ark2":          "thumbs/the-ark.mp4",
+  "DP_dw_grassy-field-game": "thumbs/the-meadow.mp4"
 };
 
 /* Covers whose art carries no words of its own, so the title is set over them here instead.
@@ -374,7 +375,8 @@ const TITLED = new Set([
   "DP_dw_insideherhead",
   "DP_refocusroom",
   "DP_chairexperience",
-  "DP_dw_ark2"
+  "DP_dw_ark2",
+  "DP_dw_grassy-field-game"
 ]);
 
 /* Most covers put their subject in the middle, so the default centre crop is right. These do not:
@@ -383,7 +385,8 @@ const TITLED = new Set([
    never jump when the film wakes. The Ark sits hard right on open water - anchoring right keeps
    the whole hull on screen AND drops the title onto the dark water, which is where it reads. */
 const CROP = {
-  "DP_dw_ark2": "right center"
+  "DP_dw_ark2": "right center",
+  "DP_dw_grassy-field-game": "right center"
 };
 
 ROOMS.forEach(([kind, title, line, href, thumb]) => {
