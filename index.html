@@ -364,7 +364,8 @@ kinds.forEach((k, i) => {
 const CLIPS = {
   "DP_dw_insideherhead": "thumbs/inside-her-head.mp4",
   "DP_refocusroom":      "thumbs/refocus-room.mp4",
-  "DP_chairexperience":  "thumbs/the-pew.mp4"
+  "DP_chairexperience":  "thumbs/the-pew.mp4",
+  "DP_dw_ark2":          "thumbs/the-ark.mp4"
 };
 
 /* Covers whose art carries no words of its own, so the title is set over them here instead.
@@ -372,14 +373,25 @@ const CLIPS = {
 const TITLED = new Set([
   "DP_dw_insideherhead",
   "DP_refocusroom",
-  "DP_chairexperience"
+  "DP_chairexperience",
+  "DP_dw_ark2"
 ]);
+
+/* Most covers put their subject in the middle, so the default centre crop is right. These do not:
+   the card is squarer than the 16:9 film, so a centred crop would slice the subject off the edge.
+   The value is a CSS object-position, and it is applied to the still and the film alike so the two
+   never jump when the film wakes. The Ark sits hard right on open water - anchoring right keeps
+   the whole hull on screen AND drops the title onto the dark water, which is where it reads. */
+const CROP = {
+  "DP_dw_ark2": "right center"
+};
 
 ROOMS.forEach(([kind, title, line, href, thumb]) => {
   const a = document.createElement('a'); a.className = 'room reveal'; a.href = href; a.dataset.kind = kind;
   const titled = TITLED.has(thumb);
   if (titled) a.classList.add('cover');
-  a.innerHTML = `<div class="pic"><img loading="lazy" alt="" src="${T}${encodeURIComponent(thumb)}.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'a space'}))">`
+  const crop = CROP[thumb];
+  a.innerHTML = `<div class="pic"><img loading="lazy" alt=""${crop?` style="object-position:${crop}"`:''} src="${T}${encodeURIComponent(thumb)}.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'a space'}))">`
     + (titled ? `<div class="cover-title"><span>${title}</span></div>` : '') + `</div>`
     + (titled ? '' : `<div class="txt"><h3>${title}</h3></div>`);
   grid.appendChild(a);
@@ -389,6 +401,7 @@ ROOMS.forEach(([kind, title, line, href, thumb]) => {
     const v = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
     v.setAttribute('aria-hidden','true'); v.src = clip;
+    if (crop) v.style.objectPosition = crop;   /* the film is framed exactly like the still */
     a.querySelector('.pic').appendChild(v);
     let wake = null, woken = false;
     a.addEventListener('pointerenter', e => {
