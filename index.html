@@ -168,8 +168,11 @@ h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,6vw,4.2rem);l
    leaves the words swimming in it, so these get a deeper one that carries a little way across
    the whole card instead of clearing by three quarters. */
 .room.cover.deep .pic::after{background:linear-gradient(to right,rgba(8,7,6,.89) 0%,rgba(8,7,6,.82) 34%,rgba(8,7,6,.48) 60%,rgba(8,7,6,.2) 82%,rgba(8,7,6,.14) 100%)}
+/* On a phone the cards are half as wide, so a long title ("Well Ain't That A Daisy")
+   runs almost to the right edge - past where the wash above has faded out. The narrow
+   version therefore keeps real weight all the way to 100%. */
 @media (max-width:700px){
-  .room.cover.deep .pic::after{background:linear-gradient(to right,rgba(8,7,6,.92) 0%,rgba(8,7,6,.86) 42%,rgba(8,7,6,.56) 68%,rgba(8,7,6,.24) 88%,rgba(8,7,6,.16) 100%)}
+  .room.cover.deep .pic::after{background:linear-gradient(to right,rgba(8,7,6,.92) 0%,rgba(8,7,6,.88) 44%,rgba(8,7,6,.62) 70%,rgba(8,7,6,.34) 88%,rgba(8,7,6,.28) 100%)}
 }
 .room .pic .cover-title{position:absolute;inset:0;display:flex;align-items:center;padding-left:8%;z-index:2;pointer-events:none}
 .room .pic .cover-title span{font-family:var(--serif);font-weight:300;font-size:clamp(1.05rem,2.3vw,1.62rem);line-height:1.15;letter-spacing:.07em;color:#f4ecdc;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7),0 2px 26px rgba(0,0,0,.45)}
@@ -374,7 +377,8 @@ const CLIPS = {
   "DP_dw_ark2":          "thumbs/the-ark.mp4",
   "DP_dw_grassy-field-game": "thumbs/the-meadow.mp4",
   "NL_oregontrail":      "thumbs/texas-trail.mp4",
-  "DP_dw_myradio":       "thumbs/daisy-radio.mp4"
+  "DP_dw_myradio":       "thumbs/daisy-radio.mp4",
+  "DP_dw_goodnight-prayers": "thumbs/little-bears.mp4"
 };
 
 /* Covers whose art carries no words of its own, so the title is set over them here instead.
@@ -386,7 +390,8 @@ const TITLED = new Set([
   "DP_dw_ark2",
   "DP_dw_grassy-field-game",
   "NL_oregontrail",
-  "DP_dw_myradio"
+  "DP_dw_myradio",
+  "DP_dw_goodnight-prayers"
 ]);
 
 /* Most covers put their subject in the middle, so the default centre crop is right. These do not:
