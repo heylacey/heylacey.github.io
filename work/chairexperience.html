@@ -105,7 +105,6 @@
       flex-direction: column;
       align-items: center;
       cursor: inherit;
-      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
     }
     .img-container {
       position: relative;
@@ -118,7 +117,15 @@
       transition: opacity 0.8s ease;
     }
     .pew-card:hover .jesus-overlay-img { opacity: 1; }
-    .pew-card:hover { transform: translateY(-20px) scale(1.02); }
+    /* The lift belongs to what is INSIDE the card, never to the card itself. Transform
+       the card and its own bottom edge rises past the pointer that is hovering it: it
+       unhovers, drops back, hovers again, and sits there blinking - which you can see in
+       the picture and, once there is sound, hear. The card's box now stays put and only
+       the picture and its label move. */
+    .pew-card .img-container,
+    .pew-card .mood-label { transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+    .pew-card:hover .img-container,
+    .pew-card:hover .mood-label { transform: translateY(-20px) scale(1.02); }
 
     /* SYMPHONY MODE */
     .symphony-active .jesus-overlay-img { opacity: 1 !important; }
@@ -314,12 +321,55 @@
       { color: 'indigo', balance: 0.7, mood: 'The Search for Purpose', video: 'https://video.wixstatic.com/video/0caac7_c4380e3b045e4349bb3d90f836a6b071/720p/mp4/file.mp4', url: '/art/the-pew/indigo.webp', hoverUrl: '/art/the-pew/indigo-hover.webp', row: 'bottom', verse: {t: "I am with you always.", r: "Matthew 28:20"} }
     ];
 
+    /* One touch of sound on hover: the single strum, breath or hit of whatever that card
+       is holding, played once as he fades in. The files live in /art/the-pew/sfx/.
+       It keeps quiet when something else is already sounding - a revelation video, the
+       symphony - and on touch screens, where hovering is not a thing you can do.
+       The short delay is deliberate: sweeping the mouse across the grid on the way
+       somewhere else should not set six instruments off. */
+    const pewHover = (function () {
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const VOLUME = 0.60;   /* the clips are levelled to -20 dBFS, so this lands about -24 */
+      const INTENT = 110;              /* ms the pointer must settle before it sounds */
+      let playing = null;
+      function busy() {
+        return isSymphonyPlaying ||
+               document.getElementById('revelationModal').classList.contains('visible');
+      }
+      return { attach: function (card, item) {
+        if (!canHover) return;
+        const a = new Audio('/art/the-pew/sfx/' + item.color + '.mp3');
+        a.preload = 'auto'; a.volume = VOLUME;
+        let timer = null, armed = true, rearm = null;
+        card.addEventListener('mouseenter', function () {
+          clearTimeout(rearm); clearTimeout(timer);
+          if (!armed) return;
+          timer = setTimeout(function () {
+            if (busy()) return;
+            armed = false;
+            /* only ever one instrument at a time */
+            if (playing && playing !== a) { playing.pause(); playing.currentTime = 0; }
+            playing = a; a.currentTime = 0;
+            const r = a.play();
+            if (r && r.catch) r.catch(function () {});
+          }, INTENT);
+        });
+        /* leaving does not cut the note - a strum is allowed to ring out */
+        card.addEventListener('mouseleave', function () {
+          clearTimeout(timer);
+          clearTimeout(rearm);
+          rearm = setTimeout(function () { armed = true; }, 400);
+        });
+      } };
+    })();
+
     // Build grid
     config.forEach(item => {
       const card = document.createElement('div');
       card.className = 'pew-card';
       card.innerHTML = `<div class="img-container"><img style="width:100%" src="${item.url}"><img class="jesus-overlay-img" src="${item.hoverUrl}"></div><div class="mood-label">${item.mood}</div>`;
       card.onclick = () => showRevelation(item);
+      pewHover.attach(card, item);
       (item.row === 'top' ? document.getElementById('pewRowTop') : document.getElementById('pewRowBottom')).appendChild(card);
       const a = new Audio(item.video); a.loop = true; a.volume = 0;
       symphonyTracks.push({ audio: a, targetVol: item.balance });
