@@ -126,14 +126,189 @@
     .pew-card .mood-label { transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
     .pew-card:hover .img-container,
     .pew-card:hover .mood-label { transform: translateY(-20px) scale(1.02); }
-
     /* SYMPHONY MODE */
     .symphony-active .jesus-overlay-img { opacity: 1 !important; }
-    .symphony-playing .pew-card {
-        animation: divine-pulse 4s ease-in-out infinite alternate;
+
+    /* ---------- THE SYMPHONY: a scene you can walk into ---------- */
+    .sym-stage {
+      position: fixed; inset: 0; z-index: 2000;
+      display: none; align-items: center; justify-content: center;
+      background: #07090c;
+      opacity: 0; transition: opacity 1.2s ease;
     }
-    @keyframes divine-pulse {
-        from { transform: scale(1.02); filter: brightness(1); }
+    .sym-stage.visible { display: flex; opacity: 1; }
+
+    /* The frame holds the scene's exact proportions, so every hotspot below
+       can be placed as a percentage and still land on the right figure at
+       any window size. */
+    .sym-frame {
+      position: relative;
+      width: min(100vw, calc(100vh * 1671 / 941));
+      aspect-ratio: 1671 / 941;
+      overflow: hidden;
+    }
+    .sym-frame .sym-scene { width: 100%; height: 100%; display: block; object-fit: cover; }
+    /* the sun breathing over the far ridge */
+    .sym-frame::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 88% 22%, rgba(255,196,120,0.16), transparent 55%);
+      animation: sym-sun 14s ease-in-out infinite alternate;
+    }
+    @keyframes sym-sun { from { opacity: 0.4; } to { opacity: 1; } }
+
+    .sym-hot {
+      position: absolute;
+      background: none; border: 0; padding: 0; margin: 0;
+      cursor: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sym-hot:focus { outline: none; }
+    /* he lights up: a soft ellipse of brightness over him alone */
+    .sym-hot::before {
+      content: ''; position: absolute; inset: -8% -14%;
+      -webkit-backdrop-filter: brightness(1.22) saturate(1.18);
+      backdrop-filter: brightness(1.22) saturate(1.18);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, rgba(0,0,0,0) 70%);
+      mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, rgba(0,0,0,0) 70%);
+      opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
+    }
+    /* and a lantern-warm halo gathers around him */
+    .sym-hot::after {
+      content: ''; position: absolute; inset: -10% -16%;
+      background: radial-gradient(ellipse at 50% 45%, rgba(212,175,55,0.28), rgba(212,175,55,0) 68%);
+      opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
+    }
+    .sym-hot:hover::before, .sym-hot:focus-visible::before,
+    .sym-hot:hover::after,  .sym-hot:focus-visible::after { opacity: 1; }
+
+    /* ---------- the plaque that rises over his head ---------- */
+    .sym-pop {
+      position: absolute;
+      left: var(--ax); bottom: calc(100% - var(--ay));
+      transform: translate(-50%, -10px) scale(0.94);
+      transform-origin: 50% 100%;
+      min-width: 13.5rem;
+      padding: 0.95rem 1.5rem 0.85rem;
+      text-align: center;
+      white-space: nowrap;
+      background: linear-gradient(180deg, rgba(18,16,13,0.94), rgba(10,9,7,0.94));
+      border: 1px solid rgba(212,175,55,0.45);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.04);
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .sym-hot:hover .sym-pop, .sym-hot:focus-visible .sym-pop {
+      opacity: 1; transform: translate(-50%, -22px) scale(1);
+    }
+    /* the small gold diamond that points back down at him */
+    .sym-pop::after {
+      content: ''; position: absolute; left: 50%; bottom: -5px;
+      width: 9px; height: 9px; margin-left: -5px;
+      background: rgba(10,9,7,0.94);
+      border-right: 1px solid rgba(212,175,55,0.45);
+      border-bottom: 1px solid rgba(212,175,55,0.45);
+      transform: rotate(45deg);
+    }
+    .sym-pop .sym-kicker {
+      display: block;
+      font-family: "Outfit", sans-serif; font-weight: 300;
+      font-size: 0.56rem; letter-spacing: 0.42em; text-transform: uppercase;
+      color: #D4AF37; margin-bottom: 0.45rem; padding-left: 0.42em;
+    }
+    .sym-pop .sym-mood {
+      display: block;
+      font-family: "Cormorant Garamond", serif; font-style: italic;
+      font-size: 1.3rem; line-height: 1.2; color: #f4efe4;
+    }
+    .sym-pop .sym-rule {
+      display: block; width: 2.4rem; height: 1px; margin: 0.7rem auto 0.55rem;
+      background: linear-gradient(90deg, transparent, rgba(212,175,55,0.9), transparent);
+    }
+    .sym-pop .sym-cue {
+      display: block;
+      font-family: "Outfit", sans-serif; font-weight: 300;
+      font-size: 0.56rem; letter-spacing: 0.34em; text-transform: uppercase;
+      color: rgba(244,239,228,0.52); padding-left: 0.34em;
+    }
+    /* A finger cannot hover. There, the first tap names him and the second
+       one plays him, so only ever one plaque is open. */
+    .sym-pop .sym-cue-tap { display: none; }
+    @media (hover: none) {
+      .sym-pop .sym-cue { display: none; }
+      .sym-pop .sym-cue-tap { display: block; }
+      .sym-hot.shown .sym-pop { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+      .sym-hot.shown::before, .sym-hot.shown::after { opacity: 1; }
+    }
+
+    /* On a narrow screen the scene would shrink to a thin strip, so instead it
+       keeps its height and the platform is swiped along, left to right. */
+    @media (max-width: 820px) {
+      .sym-stage { overflow-x: auto; overflow-y: hidden; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
+      .sym-frame { width: auto; height: 62vh; flex: 0 0 auto; }
+      .sym-frame .sym-scene { width: auto; height: 100%; }
+      .sym-title { top: 1.4rem; }
+      .sym-title .t1 { font-size: 1.5rem; }
+      .sym-title .t2 { font-size: 0.55rem; letter-spacing: 0.3em; padding-left: 0.3em; }
+      .sym-pop { min-width: 0; padding: 0.75rem 1.1rem 0.7rem; }
+      .sym-pop .sym-mood { font-size: 1.05rem; }
+    }
+
+    .sym-title {
+      position: fixed; top: 2.2rem; left: 50%; transform: translateX(-50%);
+      z-index: 5; text-align: center; pointer-events: none;
+      opacity: 0; transition: opacity 1.6s ease 0.6s;
+    }
+    .sym-stage.visible .sym-title { opacity: 1; }
+    .sym-title .t1 {
+      display: block; font-family: "Cormorant Garamond", serif; font-style: italic;
+      font-size: 2rem; color: #f4efe4; text-shadow: 0 2px 24px rgba(0,0,0,0.8);
+    }
+    .sym-title .t2 {
+      display: block; margin-top: 0.7rem;
+      font-family: "Outfit", sans-serif; font-weight: 300;
+      font-size: 0.62rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: rgba(244,239,228,0.62); padding-left: 0.4em;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.85);
+    }
+    .sym-close {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      z-index: 5;
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(244,239,228,0.28);
+      color: rgba(244,239,228,0.78);
+      padding: 0.7rem 2.4rem 0.7rem calc(2.4rem + 0.3em);
+      font-family: "Outfit", sans-serif; font-weight: 300;
+      font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase;
+      cursor: inherit; transition: 0.45s;
+    }
+    .sym-close:hover { background: rgba(0,0,0,0.6); color: #f4efe4; border-color: rgba(212,175,55,0.6); }
+
+    /* ---------- his music video ---------- */
+    .sym-player {
+      position: fixed; inset: 0; z-index: 2100;
+      display: none; align-items: center; justify-content: center;
+      background: #000;
+      opacity: 0; transition: opacity 0.9s ease;
+    }
+    .sym-player.visible { display: flex; opacity: 1; }
+    .sym-player video { width: 100%; height: 100%; object-fit: contain; }
+    .sym-nowplaying {
+      position: absolute; top: 2rem; left: 50%; transform: translateX(-50%);
+      text-align: center; pointer-events: none;
+      opacity: 1; transition: opacity 1.6s ease;
+    }
+    .sym-player.faded .sym-nowplaying { opacity: 0; }
+    .sym-nowplaying .n1 {
+      display: block; font-family: "Outfit", sans-serif; font-weight: 300;
+      font-size: 0.56rem; letter-spacing: 0.42em; text-transform: uppercase;
+      color: #D4AF37; padding-left: 0.42em;
+    }
+    .sym-nowplaying .n2 {
+      display: block; margin-top: 0.55rem;
+      font-family: "Cormorant Garamond", serif; font-style: italic;
+      font-size: 1.6rem; color: #f4efe4; text-shadow: 0 2px 20px rgba(0,0,0,0.85);
+    }
         to { transform: scale(1.06); filter: brightness(1.1) drop-shadow(0 0 25px rgba(212, 175, 55, 0.35)); }
     }
 
@@ -305,9 +480,31 @@
     </div>
   </div>
 
+  <!-- THE SYMPHONY: her scene of six, each one a doorway -->
+  <div class="sym-stage" id="symStage">
+    <div class="sym-frame" id="symFrame">
+      <img class="sym-scene" src="/art/the-pew/symphony/scene.webp"
+           alt="Six figures playing harp, keyboard, flute, guitar, drum and cello together on a wooden platform above a waterfall at sunrise">
+    </div>
+    <div class="sym-title">
+      <span class="t1">A Symphony of Grace</span>
+      <span class="t2">Every one of them is playing for you</span>
+    </div>
+    <button type="button" class="sym-close" id="symClose">Back to the Pews</button>
+  </div>
+
+  <div class="sym-player" id="symPlayer">
+    <video id="symVideo" playsinline></video>
+    <div class="sym-nowplaying">
+      <span class="n1" id="symNowKicker"></span>
+      <span class="n2" id="symNowMood"></span>
+    </div>
+    <button type="button" class="btn-skip visible" id="symPlayerClose"
+            style="left: 2rem; right: auto;">Back to the Scene (Esc)</button>
+  </div>
+
   <script>
     const visitedPews = new Set();
-    const symphonyTracks = [];
     let isSymphonyPlaying = false;
 
     // CONFIGURATION - 6 PEWS TOTAL
@@ -537,15 +734,14 @@
       card.onclick = () => showRevelation(item);
       pewHover.attach(card, item);
       (item.row === 'top' ? document.getElementById('pewRowTop') : document.getElementById('pewRowBottom')).appendChild(card);
-      const a = new Audio(item.video); a.loop = true; a.volume = 0;
-      symphonyTracks.push({ audio: a, targetVol: item.balance });
+
     });
 
     const vid = document.getElementById('mainVideo');
     const skipBtn = document.getElementById('btnSkipVideo');
 
     function showRevelation(item) {
-      if (isSymphonyPlaying) stopSymphony();
+      if (isSymphonyPlaying) closeSymphony();
       visitedPews.add(item.color);
       vid.src = item.video;
       document.getElementById('revelationModal').classList.add('visible');
@@ -581,28 +777,141 @@
         }
     };
 
+    /* ---------- THE SYMPHONY ----------
+       Her scene of six. Hovering over one of them names what he is carrying;
+       clicking plays his music video.
+
+       Until each film is made, every figure plays the placeholder song over his
+       own instrument clip. To give one of them his real music video: point
+       `film` at the new file and set `score` to null, one line, and the film
+       then carries its own sound.
+
+       The box is where he stands in the scene, as a percentage of it, so the
+       hotspots land on him at any window size. ax/ay is where his head is
+       inside that box - the plaque rises from there. */
+    const SYMPHONY_SCORE = '/art/the-pew/symphony/before-you-were-angry.mp3';
+    const SYMPHONY = [
+      { color: 'orange', instrument: 'Harp', mood: 'The Need for Strength',
+        box: [14.961, 26.567, 11.251, 36.344], ax: 68.1, ay: 23.4,
+        film: '/art/the-pew/video/orange.mp4', score: SYMPHONY_SCORE },
+      { color: 'yellow', instrument: 'Keyboard', mood: 'The Fog of Anxiety',
+        box: [26.332, 24.442, 6.942, 32.094], ax: 66.4, ay: 11.9,
+        film: '/art/the-pew/video/yellow.mp4', score: SYMPHONY_SCORE },
+      { color: 'blue', instrument: 'Flute', mood: 'The Burden of Sorrow',
+        box: [33.333, 31.031, 10.772, 32.412], ax: 50.6, ay: 13.1,
+        film: '/art/the-pew/video/blue.mp4', score: SYMPHONY_SCORE },
+      { color: 'red', instrument: 'Guitar', mood: 'The Weight of Anger',
+        box: [44.165, 27.843, 13.764, 35.6], ax: 35.7, ay: 11.9,
+        film: '/art/the-pew/video/red.mp4', score: SYMPHONY_SCORE },
+      { color: 'green', instrument: 'Drum', mood: 'The Search for Growth',
+        box: [58.767, 25.08, 9.037, 34.006], ax: 49.7, ay: 11.2,
+        film: '/art/the-pew/video/green.mp4', score: SYMPHONY_SCORE },
+      { color: 'indigo', instrument: 'Cello', mood: 'The Search for Purpose',
+        box: [67.983, 28.48, 10.533, 38.257], ax: 48.9, ay: 8.9,
+        film: '/art/the-pew/video/indigo.mp4', score: SYMPHONY_SCORE },
+    ];
+
+    const symStage  = document.getElementById('symStage');
+    const symFrame  = document.getElementById('symFrame');
+    const symPlayer = document.getElementById('symPlayer');
+    const symVideo  = document.getElementById('symVideo');
+    let symScore = null;        /* the placeholder song, for as long as there is one */
+    let symFadeTimer = null;
+    const coarsePointer = window.matchMedia('(hover: none)').matches;
+    let shownFigure = null;     /* on a touch screen, the one whose plaque is open */
+
+    SYMPHONY.forEach(function (fig) {
+      const hot = document.createElement('button');
+      hot.type = 'button';
+      hot.className = 'sym-hot';
+      hot.dataset.color = fig.color;
+      hot.style.left   = fig.box[0] + '%';
+      hot.style.top    = fig.box[1] + '%';
+      hot.style.width  = fig.box[2] + '%';
+      hot.style.height = fig.box[3] + '%';
+      hot.style.setProperty('--ax', fig.ax + '%');
+      hot.style.setProperty('--ay', fig.ay + '%');
+      hot.setAttribute('aria-label', fig.mood + ' \u2014 play the ' + fig.instrument);
+      hot.innerHTML =
+        '<span class="sym-pop">' +
+          '<span class="sym-kicker">' + fig.instrument + '</span>' +
+          '<span class="sym-mood">' + fig.mood + '</span>' +
+          '<span class="sym-rule"></span>' +
+          '<span class="sym-cue">Play</span>' +
+          '<span class="sym-cue sym-cue-tap">Tap again to play</span>' +
+        '</span>';
+      hot.addEventListener('click', function () {
+        hot.blur();
+        if (coarsePointer && shownFigure !== fig.color) {
+          /* the first tap only names him */
+          shownFigure = fig.color;
+          symFrame.querySelectorAll('.sym-hot').forEach(function (h) {
+            h.classList.toggle('shown', h === hot);
+          });
+          return;
+        }
+        shownFigure = null;
+        symFrame.querySelectorAll('.sym-hot').forEach(function (h) { h.classList.remove('shown'); });
+        playFilm(fig);
+      });
+      symFrame.appendChild(hot);
+    });
+
+    function openSymphony() {
+      isSymphonyPlaying = true;          /* this also keeps the hover sounds quiet */
+      symStage.classList.add('visible');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSymphony() {
+      closeFilm();
+      symStage.classList.remove('visible');
+      document.body.style.overflow = '';
+      isSymphonyPlaying = false;
+    }
+
+    function playFilm(fig) {
+      document.getElementById('symNowKicker').innerText = fig.instrument;
+      document.getElementById('symNowMood').innerText = fig.mood;
+      symPlayer.classList.remove('faded');
+      symPlayer.classList.add('visible');
+      /* whatever was sounding a moment ago stops here, so two songs can
+         never end up playing over each other */
+      if (symScore) { symScore.onended = null; symScore.pause(); symScore = null; }
+      symVideo.src = fig.film;
+      if (fig.score) {
+        /* placeholder: his instrument clip runs silent and loops under her song */
+        symVideo.muted = true; symVideo.loop = true; symVideo.onended = null;
+        symScore = new Audio(fig.score);
+        symScore.volume = 0.9;
+        symScore.onended = closeFilm;
+        const s = symScore.play(); if (s && s.catch) s.catch(function () {});
+      } else {
+        /* his real music video, carrying its own sound */
+        symVideo.muted = false; symVideo.loop = false; symVideo.onended = closeFilm;
+      }
+      const p = symVideo.play(); if (p && p.catch) p.catch(function () {});
+      /* the title steps out of the way once he is playing */
+      clearTimeout(symFadeTimer);
+      symFadeTimer = setTimeout(function () { symPlayer.classList.add('faded'); }, 5000);
+    }
+    function closeFilm() {
+      clearTimeout(symFadeTimer);
+      symPlayer.classList.remove('visible');
+      symVideo.pause(); symVideo.onended = null;
+      symVideo.removeAttribute('src'); symVideo.load();
+      if (symScore) { symScore.onended = null; symScore.pause(); symScore = null; }
+    }
+
+    document.getElementById('symClose').onclick = closeSymphony;
+    document.getElementById('symPlayerClose').onclick = closeFilm;
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (symPlayer.classList.contains('visible')) closeFilm();
+      else if (symStage.classList.contains('visible')) closeSymphony();
+    });
+
     const btnSymp = document.getElementById('btnPlaySymphony');
-    btnSymp.onclick = () => { if (!isSymphonyPlaying) startSymphony(); else stopSymphony(); };
-    function startSymphony() {
-        isSymphonyPlaying = true;
-        btnSymp.innerText = "Silence the Symphony";
-        btnSymp.classList.add('playing');
-        document.getElementById('rainbowExperience').classList.add('symphony-playing');
-        symphonyTracks.forEach((track, i) => {
-            track.audio.currentTime = 0; track.audio.play();
-            setTimeout(() => {
-                let vol = 0;
-                let interval = setInterval(() => { vol += 0.05; track.audio.volume = vol * track.targetVol; if (vol >= 1) clearInterval(interval); }, 100);
-            }, i * 200);
-        });
-    }
-    function stopSymphony() {
-        isSymphonyPlaying = false;
-        btnSymp.innerText = "Enter the Symphony";
-        btnSymp.classList.remove('playing');
-        document.getElementById('rainbowExperience').classList.remove('symphony-playing');
-        symphonyTracks.forEach(t => { t.audio.pause(); t.audio.volume = 0; });
-    }
+    btnSymp.onclick = openSymphony;
 
     const btnEnter = document.getElementById('btnEnter');
     btnEnter.onmouseenter = () => document.getElementById('heroContainer').classList.add('show-jesus');
