@@ -114,18 +114,14 @@
     .jesus-overlay-img {
       position: absolute;
       top: -11%; left: 0; width: 100%; opacity: 0;
-      transition: opacity 0.8s ease;
+      /* No transition, her call 2026-12-31: he is there or he is not. */
     }
     .pew-card:hover .jesus-overlay-img { opacity: 1; }
-    /* The lift belongs to what is INSIDE the card, never to the card itself. Transform
-       the card and its own bottom edge rises past the pointer that is hovering it: it
-       unhovers, drops back, hovers again, and sits there blinking - which you can see in
-       the picture and, once there is sound, hear. The card's box now stays put and only
-       the picture and its label move. */
-    .pew-card .img-container,
-    .pew-card .mood-label { transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
-    .pew-card:hover .img-container,
-    .pew-card:hover .mood-label { transform: translateY(-20px) scale(1.02); }
+    /* Nothing moves on hover - her call, 2026-12-31. The card holds perfectly still
+       and he simply is or isn't there. This also retires the blink the old lift caused:
+       transforming the card carried its own bottom edge up past the pointer, so it
+       unhovered, dropped, hovered again. Nothing moves now, so nothing can chase the
+       pointer. Any hover effect added here later must not move the hovered box. */
     /* SYMPHONY MODE */
     .symphony-active .jesus-overlay-img { opacity: 1 !important; }
 
