@@ -692,7 +692,8 @@
        somewhere else should not set six instruments off. */
     const pewHover = (function () {
       const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      const VOLUME = 0.60;   /* the clips are levelled to -20 dBFS, so this lands about -24 */
+      const VOLUME = 0.78;   /* all six clips are matched to -21 LUFS momentary, so this one
+                                 knob moves every instrument together and keeps them level */
       const INTENT = 110;              /* ms the pointer must settle before it sounds */
       let playing = null;
       function busy() {
